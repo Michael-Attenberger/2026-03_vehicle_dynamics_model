@@ -1,0 +1,8 @@
+# Python-Umgebung und Zwischendateien
+.venv/
+__pycache__/
+*.pyc
+# Ergebnisse und eigene Fahrzeuge bleiben auf dem eigenen Computer
+ergebnisse/
+daten/eigene_fahrzeuge.json
+.DS_Store

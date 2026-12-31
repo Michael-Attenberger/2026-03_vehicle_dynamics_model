@@ -5,7 +5,8 @@ Stand: 31.12.2026
 Kennzeichnung im Text:
 
 - **(Annahme)**: nicht abgefragt, sinnvoll festgelegt und jederzeit änderbar
-- **(Prototyp)**: mit einem kleinen Testprogramm des Modells nachgerechnet
+- **(Prototyp)**: vor dem Programmieren mit einem kleinen Testprogramm des Modells nachgerechnet
+- **(Umsetzung)**: beim Programmieren gemessen oder festgelegt
 - Ohne Kennzeichnung: vom Auftraggeber entschieden oder direkt daraus abgeleitet
 
 ## 1. Zweck
@@ -33,7 +34,7 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 | M1 | **Fahrzeugmodell:** Zweispurmodell mit 14 Freiheitsgraden. Es berechnet die Bewegung des Aufbaus und jedes Rad einzeln. |
 | M2 | **Fahrzeug wählen:** Kleinwagen, Limousine und SUV mit typischen Werten. |
 | M3 | **Fahrzeugdaten ändern:** Regler für Masse, Schwerpunkt, Federn, Dämpfer, Stabilisatoren, Reifen und Antriebsart. Ein Knopf stellt die Ausgangswerte wieder her. |
-| M4 | **Fahrbahn wählen:** trocken, nass, Schnee oder Eis. Linke und rechte Seite lassen sich getrennt einstellen (µ-Split). |
+| M4 | **Fahrbahn wählen:** trocken, nass, Schnee oder Eis. Linke und rechte Seite lassen sich getrennt einstellen (µ-Split). Bei Kreisfahrten ist links innen und rechts außen. |
 | M5 | **Stationäre Kreisfahrt:** Das Auto fährt im Kreis und wird langsam schneller, bis es den Kreis nicht mehr halten kann. |
 | M6 | **Lenksprung:** Das Auto fährt geradeaus, dann wird plötzlich eingelenkt. |
 | M7 | **Doppelter Spurwechsel:** Ausweichen und zurück in die Spur („Elchtest“). Ein berechneter Fahrer lenkt. Das Programm zählt berührte Pylonen. |
@@ -134,7 +135,7 @@ Die Manöver lehnen sich an bekannte Prüfnormen an. Sie ersetzen keine Prüfung
 
 | Manöver | Vorbild | Startwerte **(Annahme)** | Einstellbar | Ende |
 |---|---|---|---|---|
-| Stationäre Kreisfahrt | ISO 4138 | Radius 100 m, ab 30 km/h langsam schneller | Radius 30 bis 200 m | Auto ist 1,5 m neben dem Kreis |
+| Stationäre Kreisfahrt | ISO 4138 | Radius 100 m, ab 30 km/h langsam schneller | Radius 30 bis 200 m | Auto ist 1,5 m neben dem Kreis oder wird nicht mehr schneller |
 | Lenksprung | ISO 7401 | 80 km/h, Lenkwinkel für 4 m/s² Querbeschleunigung | Tempo, Lenkwinkel | 5 s nach dem Einlenken |
 | Doppelter Spurwechsel | ISO 3888-2 | 50 km/h, Fuß vom Gas ab der Einfahrt | Tempo 30 bis 100 km/h | Ende der Strecke oder Stillstand |
 | Vollbremsung geradeaus | – | 100 km/h, Lenkrad fest | Tempo, ABS an/aus | Stillstand |
@@ -156,7 +157,7 @@ Strecke für den doppelten Spurwechsel, `b` ist die Fahrzeugbreite:
 - **CSV:** eine Zeile pro 0,01 s. Trennzeichen Semikolon, Dezimalkomma, UTF-8. So öffnet deutsches Excel die Datei direkt, und R liest sie mit `read.csv2`. Die erste Zeile enthält Name und Einheit, zum Beispiel `Gierrate [Grad/s]`.
 - **Inhalt der CSV:** Zeit, Position, Geschwindigkeit, Längs- und Querbeschleunigung, Gierwinkel, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Gas und Bremse. Dazu für jedes Rad: Radlast, Längskraft, Seitenkraft, Schlupf, Schräglaufwinkel, Drehzahl und Federweg.
 - **Einstellungen:** Neben jeder CSV-Datei liegt eine JSON-Datei mit Fahrzeug, Fahrbahn und Manöver. Damit lässt sich die Fahrt später genau wiederholen.
-- **PNG:** Animation in Bildschirmgröße oder 1920 x 1080, Diagramme mit weißem Hintergrund.
+- **PNG:** Animation 1920 x 1080, Diagramme 2000 x 1280 mit weißem Hintergrund.
 - **MP4:** 1920 x 1080, 30 Bilder pro Sekunde. Bei Zeitlupe läuft auch das Video langsam.
 - **Dateiname:** Datum, Uhrzeit, Fahrzeug und Manöver, zum Beispiel `2026-12-31_1405_Limousine_Spurwechsel.csv`. Vorhandene Dateien werden nie überschrieben.
 
@@ -215,14 +216,14 @@ Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein
 - Das Auto besteht aus einfachen, neutralen Körpern: Karosserie, Fenster, vier Räder. Größe und Form passen zu Kleinwagen, Limousine und SUV.
 - Die Räder drehen sich, lenken und federn sichtbar ein.
 - Die Straße hat ein Raster und Markierungen, damit Bewegung erkennbar ist. Nass, Schnee und Eis sehen unterschiedlich aus und sind beschriftet.
-- Kraftpfeile haben überall denselben Maßstab. Eine Legende erklärt Farbe und Länge.
+- Kraftpfeile haben überall denselben Maßstab. Eine Legende erklärt Farbe und Länge. Im Cockpit fehlen die Pfeile, weil sie dort die Sicht verdecken. **(Umsetzung)**
 - Ein blockiertes oder abhebendes Rad wird farbig markiert und als Text gemeldet.
 - Fahrt A und Fahrt B unterscheiden sich in Farbe und Linienart, nicht nur in der Farbe.
 
 ### Bedienung
 
 - **Feste Manöver:** Das Programm berechnet zuerst die ganze Fahrt und spielt sie dann ab. Dadurch sind Zeitlupe, Zurückspringen und Vergleich möglich.
-- **Freies Fahren:** Pfeiltasten oder W, A, S, D. Die Leertaste ist die Vollbremsung, R setzt das Auto zurück. Das Lenkrad dreht sich beim Drücken schrittweise und stellt sich beim Loslassen zurück. Nach der Fahrt lässt sie sich wie ein festes Manöver ansehen und speichern.
+- **Freies Fahren:** Pfeiltasten oder W, A, S, D. Die Leertaste ist die Vollbremsung, R setzt das Auto zurück. Das Lenkrad dreht sich beim Drücken schrittweise und stellt sich beim Loslassen zurück. Esc beendet die Fahrt. Danach lässt sie sich wie ein festes Manöver ansehen und speichern.
 - **Wiedergabe:** Die Leertaste schaltet zwischen Start und Pause um. Die Geschwindigkeit reicht von 0,1-fach bis 1-fach. Pfeiltasten springen ein Einzelbild vor oder zurück.
 - **Diagramme:** Zwei Diagramme sind sichtbar. In jedem ist die Größe frei wählbar: Geschwindigkeit, Längs- und Querbeschleunigung, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Radlasten, Schräglaufwinkel oder Schlupf.
 - **Ergebnis in Worten:** Nach jeder Fahrt steht dort ein Satz, zum Beispiel „Bremsweg 42,7 m“ oder „3 Pylonen berührt“.
@@ -233,7 +234,7 @@ Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein
 ### Programmiersprache und Bibliotheken
 
 - Python und Qt. Die Oberfläche ist in QML geschrieben, das gehört zu Qt.
-- Nötig ist **Python 3.12 oder neuer**, weil die aktuellen Versionen von NumPy und SciPy das verlangen. Auf dem Mac des Auftraggebers sind bisher nur 3.9 und 3.11 installiert.
+- Nötig ist **Python 3.12 oder neuer**, weil die aktuellen Versionen von NumPy und SciPy das verlangen. Auf dem Mac des Auftraggebers läuft das Programm mit Python 3.13 in einer eigenen Umgebung.
 - Das Programm läuft in einer eigenen Python-Umgebung (venv) auf Mac mit Apple-Chip und auf Windows 10 und 11. **(Annahme)**
 
 Der Auftraggeber hat diese drei Bibliotheken am 31.12.2026 genehmigt. Jede weitere braucht eine neue Genehmigung.
@@ -244,7 +245,7 @@ Der Auftraggeber hat diese drei Bibliotheken am 31.12.2026 genehmigt. Jede weite
 | NumPy 2.6 | Messwerte speichern und auswerten | reines Python, langsamer bei großen Datenmengen | gering: sehr weit verbreitet, BSD-Lizenz |
 | SciPy 1.18 | Startzustand berechnen, eigenen Rechenweg mit fertigem Löser prüfen | eigene Verfahren, dann aber ohne unabhängige Kontrolle | gering: sehr weit verbreitet, BSD-Lizenz |
 
-Die Versionen werden in `requirements.txt` fest eingetragen, mit Prüfsummen. So wird kein verändertes Paket installiert. Automatische Tests laufen mit `unittest`, das in Python enthalten ist.
+Die Versionen werden in `requirements.txt` fest eingetragen, mit Prüfsummen. So wird kein verändertes Paket installiert. Von PySide6 werden nur die Teile `PySide6_Essentials`, `PySide6_Addons` und `shiboken6` installiert. Das Sammelpaket brächte zusätzlich einen ganzen Browser mit, den das Programm nicht braucht. Automatische Tests laufen mit `unittest`, das in Python enthalten ist.
 
 ### Fahrzeugmodell
 
@@ -272,14 +273,14 @@ B = Schräglaufsteifigkeit / (C · µ · Fz)
 
 **Bremse und ABS:** Bremskraft 70 % vorn, 30 % hinten. Das ABS ist ein vereinfachter Schlupfregler für jedes Rad. Unter 4 km/h ist es aus.
 
-**Fahrer:** Beim Spurwechsel schaut der berechnete Fahrer 0,45 s voraus und lenkt nach dem Abstand zur Solllinie. Das Lenkrad dreht sich höchstens mit 600 Grad pro Sekunde. Bei der Kreisfahrt hält er den Radius.
+**Fahrer:** Beim Spurwechsel lenkt der berechnete Fahrer nach der Krümmung der Solllinie, mit 0,14 s Vorhalt. Dazu korrigiert er Abstand und Richtung. Das Lenkrad dreht sich höchstens mit 600 Grad pro Sekunde. Bei der Kreisfahrt schaut er 0,45 s voraus und hält den Radius. Das Auto wird dabei mit 0,5 · √(Fahrbahnfaktor) m/s² schneller. **(Umsetzung)**
 
-**Weitere Kräfte:** Luftwiderstand (cw · A = 0,65 m²), Rollwiderstand (1,1 %) und Begrenzung durch die Motorleistung.
+**Weitere Kräfte:** Luftwiderstand (cw · A = 0,65 m²), Rollwiderstand (1,1 %) und Begrenzung durch die Motorleistung. Drehen die Antriebsräder durch, begrenzt das Programm ihre Drehzahl auf 50 km/h oder das 1,5-fache des Fahrzeugtempos. **(Umsetzung)**
 
 ### Berechnung
 
 - Eigenes Runge-Kutta-Verfahren 4. Ordnung mit festem Schritt von 1 ms. Dasselbe Modell und derselbe Rechenweg gelten für feste Manöver und freies Fahren.
-- Im Prototyp dauerte 1 s Fahrt auf dem Mac des Auftraggebers (Apple M1) rund 0,04 s Rechenzeit. Freies Fahren in Echtzeit ist damit möglich. **(Prototyp)**
+- Im Prototyp dauerte 1 s Fahrt auf dem Mac des Auftraggebers (Apple M1) rund 0,04 s Rechenzeit. Freies Fahren in Echtzeit ist damit möglich. **(Prototyp)** Das fertige Modell braucht rund 0,08 s. **(Umsetzung)**
 - Die kleinen Formeln pro Rad laufen in reinem Python. NumPy ist erst bei langen Zahlenreihen schneller.
 - Die Animation berechnet nichts selbst. Sie zeigt nur die Werte aus dem Modell.
 
@@ -292,7 +293,8 @@ manoever/             Manöver, Strecke, Fahrer, freies Fahren
 oberflaeche/          QML-Dateien: Fenster, 3D-Szene, Kameras, Diagramme
 ausgabe/              CSV, PNG, MP4
 daten/fahrzeuge.json  Fahrzeugwerte
-tests/                Prüfungen des Modells
+tests/                Prüfungen von Modell und Oberfläche
+ergebnisse/           gespeicherte Dateien, bleibt auf dem eigenen Computer
 ```
 
 Das Modell läuft ohne Oberfläche. So lässt es sich allein prüfen.
@@ -308,20 +310,21 @@ Das Repo ist öffentlich und steht unter der MIT-Lizenz. Qt Quick 3D und Qt Grap
 ### Grenzen
 
 - **Typische Werte:** Das Modell zeigt richtiges Verhalten, aber nicht das Verhalten eines bestimmten Autos.
-- **Starke Neigung:** Das Modell gilt für kleine Wank- und Nickwinkel. Heben beide Räder einer Seite ab oder überschreitet der Wankwinkel 15 Grad, stoppt die Berechnung mit der Meldung „Auto kippt“. Das Umkippen selbst wird nicht berechnet.
+- **Starke Neigung:** Das Modell gilt für kleine Wank- und Nickwinkel. Heben beide Räder einer Seite länger als 50 ms ab oder überschreitet der Wankwinkel 15 Grad, stoppt die Berechnung mit der Meldung „Auto kippt“. Das Umkippen selbst wird nicht berechnet.
 - **Sehr langsame Fahrt:** Unter etwa 4 km/h sind Reifenkräfte ungenau. Der Bremsweg endet deshalb bei 0,5 km/h.
 - **Eis und Schnee:** Nur der Reibwert ändert sich. Echte Winterreifen verhalten sich anders.
 - **Kein ESP:** Moderne Autos bleiben in vielen Situationen stabiler als das Modell. Die Hilfe weist darauf hin.
 - **Vier Bilder gleichzeitig** brauchen mehr Grafikleistung. Ist der Computer zu langsam, verringert das Programm zuerst Schatten und Kantenglättung.
-- **Video:** Das Speichern läuft Bild für Bild und kann länger dauern als die Fahrt.
+- **Video:** Das Speichern läuft Bild für Bild und kann länger dauern als die Fahrt. Ist das Fenster minimiert, pausiert es.
 
 ### Offene Punkte
 
 | Nr. | Punkt | Wann klären |
 |---|---|---|
-| O1 | Maße der Spurwechsel-Strecke mit der gekauften Norm ISO 3888-2:2025 vergleichen. Die Maße in Abschnitt 4 sind noch nicht am Normtext geprüft, weil die Norm kostenpflichtig ist. | vor dem Bau von M7 |
-| O2 | Python 3.12 oder neuer installieren | vor dem Start |
-| O3 | Bildrate mit vier Bildern auf dem Mac messen. Sie wurde im Prototyp nicht geprüft. | nach dem ersten 3D-Bild |
+| O1 | Maße der Spurwechsel-Strecke mit der gekauften Norm ISO 3888-2:2025 vergleichen. Die Maße in Abschnitt 4 sind noch nicht am Normtext geprüft, weil die Norm kostenpflichtig ist. M7 ist mit diesen Maßen gebaut. Sie stehen gesammelt in `manoever/strecke.py`. | bevor Ergebnisse als „nach ISO 3888-2“ gezeigt werden |
+| O2 | Programm auf Windows prüfen (Start, Bild, Video). Bisher lief es nur auf dem Mac. | vor dem ersten Einsatz auf Windows |
+
+Erledigt: Python 3.13 ist in einer eigenen Umgebung eingerichtet. Die Bildrate auf dem Mac liegt bei 60 Bildern pro Sekunde, mit einem und mit vier Bildern.
 
 ## 7. Abnahmekriterien
 

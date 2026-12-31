@@ -1,0 +1,41 @@
+{
+  "hinweis": "Typische Werte, nicht an einem echten Auto gemessen. Einheiten stehen im Namen.",
+  "fahrzeuge": [
+    {
+      "name": "Kleinwagen", "form": "klein",
+      "masse_kg": 1150, "masse_je_rad_kg": 35,
+      "laenge_m": 4.00, "breite_m": 1.72, "hoehe_m": 1.47,
+      "radstand_m": 2.50, "schwerpunkt_hinter_vorderachse_m": 1.00, "schwerpunkt_hoehe_m": 0.54, "spurweite_m": 1.47,
+      "traegheit_wanken_kgm2": 400, "traegheit_nicken_kgm2": 1400, "traegheit_gieren_kgm2": 1600,
+      "feder_N_mm": [22, 20], "daempfer_Ns_m": [1700, 1600], "stabilisator_N_mm": [7, 2],
+      "wankzentrum_m": [0.05, 0.12],
+      "reifenradius_m": 0.30, "traegheit_rad_kgm2": 0.8, "reifenfeder_N_mm": 200,
+      "schraeglaufsteifigkeit_kN_rad": [59.2, 54.2], "reibwert": 1.00,
+      "lenkuebersetzung": 15.5, "antrieb": "vorn", "leistung_kW": 60
+    },
+    {
+      "name": "Limousine", "form": "limousine",
+      "masse_kg": 1600, "masse_je_rad_kg": 40,
+      "laenge_m": 4.70, "breite_m": 1.83, "hoehe_m": 1.45,
+      "radstand_m": 2.80, "schwerpunkt_hinter_vorderachse_m": 1.32, "schwerpunkt_hoehe_m": 0.55, "spurweite_m": 1.57,
+      "traegheit_wanken_kgm2": 600, "traegheit_nicken_kgm2": 2500, "traegheit_gieren_kgm2": 2800,
+      "feder_N_mm": [28, 30], "daempfer_Ns_m": [2300, 2400], "stabilisator_N_mm": [11, 6],
+      "wankzentrum_m": [0.06, 0.12],
+      "reifenradius_m": 0.32, "traegheit_rad_kgm2": 1.1, "reifenfeder_N_mm": 220,
+      "schraeglaufsteifigkeit_kN_rad": [74.7, 86.9], "reibwert": 1.00,
+      "lenkuebersetzung": 15.5, "antrieb": "hinten", "leistung_kW": 140
+    },
+    {
+      "name": "SUV", "form": "suv",
+      "masse_kg": 2100, "masse_je_rad_kg": 50,
+      "laenge_m": 4.70, "breite_m": 1.92, "hoehe_m": 1.70,
+      "radstand_m": 2.85, "schwerpunkt_hinter_vorderachse_m": 1.38, "schwerpunkt_hoehe_m": 0.68, "spurweite_m": 1.63,
+      "traegheit_wanken_kgm2": 900, "traegheit_nicken_kgm2": 3500, "traegheit_gieren_kgm2": 3900,
+      "feder_N_mm": [36, 40], "daempfer_Ns_m": [3100, 3300], "stabilisator_N_mm": [15, 8],
+      "wankzentrum_m": [0.07, 0.13],
+      "reifenradius_m": 0.36, "traegheit_rad_kgm2": 1.7, "reifenfeder_N_mm": 260,
+      "schraeglaufsteifigkeit_kN_rad": [87.7, 107.2], "reibwert": 0.95,
+      "lenkuebersetzung": 16.0, "antrieb": "allrad", "leistung_kW": 150
+    }
+  ]
+}
