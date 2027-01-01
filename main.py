@@ -1,38 +1,57 @@
-"""Startet das Fahrdynamik-Modell:  python main.py"""
+"""Startet das Fahrdynamik-Modell:  python main.py [--oberflaeche fluent|dearpygui|flet]"""
+import argparse
+import logging
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QLocale, Qt
-from PySide6.QtGui import QGuiApplication, QSurfaceFormat
-from PySide6.QtQml import QQmlApplicationEngine
-from PySide6.QtQuick3D import QQuick3D
+from oberflaechen import Oberflaechenkatalog
 
-from oberflaeche import formen  # noqa: F401  (meldet die 3D-Formen bei QML an)
-from oberflaeche.steuerung import Steuerung
+PROTOKOLL = Path(__file__).resolve().parent / "ergebnisse" / "protokoll.log"
 
 
-def erzeuge(steuerung=None):
-    """Baut Anwendung und Fenster. Ergebnis: (Anwendung, QML-Maschine, Steuerung)."""
-    QSurfaceFormat.setDefaultFormat(QQuick3D.idealSurfaceFormat(4))
-    app = QGuiApplication.instance() or QGuiApplication(sys.argv)
-    app.setApplicationName("Fahrdynamik")
-    # Immer helle Bedienelemente, auch wenn der Computer im Dunkelmodus läuft
-    app.styleHints().setColorScheme(Qt.ColorScheme.Light)
-    QLocale.setDefault(QLocale(QLocale.Language.German, QLocale.Country.Germany))
-    steuerung = steuerung or Steuerung()
-    app.installEventFilter(steuerung)
-    app.aboutToQuit.connect(steuerung.aufraeumen)
-    engine = QQmlApplicationEngine()
-    engine.rootContext().setContextProperty("steuerung", steuerung)
-    engine.load(Path(__file__).resolve().parent / "oberflaeche" / "Main.qml")
-    return app, engine, steuerung
+def lies_befehl(katalog, argumente=None):
+    """Wertet den Startbefehl aus. Fehlt die Bibliothek, endet das Programm mit dem Befehl zum Installieren."""
+    leser = argparse.ArgumentParser(description="Fahrdynamik-Modell: Fahrmanöver berechnen und in 3D ansehen.")
+    leser.add_argument("--oberflaeche", choices=katalog.namen(), default=katalog.STANDARD,
+                       help="; ".join(f"{n} = {katalog.text(n)}" for n in katalog.namen()))
+    name = leser.parse_args(argumente).oberflaeche
+    fehlend = katalog.fehlende_pakete(name)
+    if fehlend:
+        sys.exit(f"Für die Oberfläche „{name}“ fehlt: {', '.join(fehlend)}.\n"
+                 f"Bitte einmal ausführen:  {katalog.installation(name)}")
+    return name
+
+
+def protokoll_beginnen():
+    """Technische Fehler landen in einer Datei auf dem eigenen Computer."""
+    try:
+        PROTOKOLL.parent.mkdir(exist_ok=True)
+        logging.basicConfig(filename=PROTOKOLL, level=logging.WARNING, encoding="utf-8",
+                            format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    except OSError:
+        logging.basicConfig(level=logging.WARNING)
+
+
+def main(argumente=None):
+    """Setzt das Programm zusammen. Nur hier steht, welche Ausführungen laufen."""
+    katalog = Oberflaechenkatalog()
+    name = lies_befehl(katalog, argumente)
+    protokoll_beginnen()
+    from steuerung import Steuerung
+    from szene import Bildprozess
+    bildprozess = Bildprozess()
+    steuerung = Steuerung(bildprozess)
+    try:
+        oberflaeche = katalog.lade(name)(steuerung, bildprozess)
+        steuerung.berechne("A")
+        oberflaeche.starten()
+    except Exception:
+        logging.getLogger(__name__).exception("Das Programm ist abgebrochen.")
+        raise
+    finally:
+        steuerung.aufraeumen()
+        bildprozess.beenden()
 
 
 if __name__ == "__main__":
-    app, engine, steuerung = erzeuge()
-    if not engine.rootObjects():
-        sys.exit("Die Oberfläche konnte nicht geladen werden.")
-    code = app.exec()
-    # Erst die Oberfläche abbauen, dann die Steuerung
-    del engine
-    sys.exit(code)
+    main()

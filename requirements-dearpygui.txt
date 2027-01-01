@@ -1,0 +1,9 @@
+# Zusatz fuer die Oberflaeche Dear PyGui. Zuerst requirements.txt installieren.
+# Fest eingetragene Versionen mit Pruefsummen (Quelle: pypi.org, Stand 01.01.2027).
+# Installation: python -m pip install --require-hashes -r requirements-dearpygui.txt
+
+dearpygui==2.3.1 \
+    --hash=sha256:d2d29e72b031886893b32269e1478eff1fd651512e6c2bceda91059c3bc8ee0e \
+    --hash=sha256:e3f64c8d4cae68a3b5be1b7531d08400ccbf1e4ff03c7acfc85954f98993f864 \
+    --hash=sha256:0d8b7a5a04cd4a6e25dbf162aa0405cf12143a1c82b33e371c20e5ba8d9349f3 \
+    --hash=sha256:7946722c50f1e08866dfdb78eb33dd4e67dea1a3cfe4400b159e1c96861116dc

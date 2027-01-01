@@ -1,0 +1,137 @@
+"""SzenenBruecke: die einzige Stelle, an der Werte der Steuerung in Qt-Eigenschaften übersetzt werden."""
+from dataclasses import asdict
+from pathlib import Path
+
+from PySide6.QtCore import Property, QObject, Signal, Slot
+
+from steuerung import Gestaltung
+
+
+class AutoBruecke(QObject):
+    """Ein Auto für QML."""
+    geaendert = Signal()
+    fahrzeugGeaendert = Signal()
+
+    def __init__(self, eltern=None):
+        super().__init__(eltern)
+        self.fahrzeug = None
+        self._werte, self._raeder = [0.0] * 9, [[0.0] * 8 for _ in range(4)]
+
+    def setzeFahrzeug(self, fahrzeug):
+        self.fahrzeug = fahrzeug
+        self.fahrzeugGeaendert.emit()
+
+    def setzeLage(self, lage):
+        if lage is not None:
+            self._werte, self._raeder = list(lage.werte), [list(rad) for rad in lage.raeder]
+            self.geaendert.emit()
+
+    def _masse(self):
+        fz = self.fahrzeug
+        return {} if fz is None else {
+            "laenge": fz.laenge, "breite": fz.breite, "hoehe": fz.hoehe, "radradius": fz.radradius,
+            "schwerpunkt": fz.sp_hoehe, "mitte": fz.mitte_vor_schwerpunkt,
+            "vorn": fz.sp_laengs + 0.46 * (fz.laenge - fz.radstand), "form": fz.form}
+
+    werte = Property("QVariantList", lambda s: s._werte, notify=geaendert)
+    raeder = Property("QVariantList", lambda s: s._raeder, notify=geaendert)
+    masse = Property("QVariantMap", _masse, notify=fahrzeugGeaendert)
+    da = Property(bool, lambda s: s.fahrzeug is not None, notify=fahrzeugGeaendert)
+
+
+class SzenenBruecke(QObject):
+    """Nimmt einen `Bildzustand` und stellt ihn der 3D-Szene in QML als `szenenBruecke` bereit."""
+    buehneGeaendert = Signal()
+    lageGeaendert = Signal()
+    anzeigeGeaendert = Signal()
+    pylonenGeaendert = Signal()
+    gueteGeaendert = Signal()
+    QML = Path(__file__).resolve().parent / "qml"
+    SPURFARBEN = ((0.10, 0.36, 0.72, 0.75), (0.80, 0.36, 0.10, 0.75))       # Fahrt A und B, auf der Straße gut zu sehen
+
+    def __init__(self, eltern=None):
+        super().__init__(eltern)
+        self._autos = (AutoBruecke(self), AutoBruecke(self))
+        self._zustand = None
+        self._buehne, self._kameras, self._umgefallen, self._anzeige = {}, [], [], (True, True, True, 1)
+        self._spuren = {}
+        self._guete, self._bildzeit, self._bilder = 2, 1 / 60, 0
+
+    def einrichten(self, engine):
+        """Macht die 3D-Szene als QML-Modul `Fahrszene` verfügbar."""
+        engine.addImportPath(str(self.QML))
+        engine.rootContext().setContextProperty("szenenBruecke", self)
+        engine.rootContext().setContextProperty("gestaltung", {
+            "hell": self._farben(Gestaltung.HELL), "dunkel": self._farben(Gestaltung.DUNKEL),
+            "radnamen": list(Gestaltung.RADNAMEN), "schrift": [Gestaltung.SCHRIFT_KLEIN, Gestaltung.SCHRIFT, Gestaltung.SCHRIFT_GROSS]})
+
+    @staticmethod
+    def _farben(farben):
+        return {k: list(w) if isinstance(w, tuple) else w for k, w in asdict(farben).items()}
+
+    def setzen(self, zustand):
+        """Zeigt diesen Zeitpunkt."""
+        alt, self._zustand = self._zustand, zustand
+        if zustand is alt:
+            return
+        if alt is None or zustand.buehne is not alt.buehne:
+            self._neue_buehne(zustand.buehne)
+        for i, auto in enumerate(self._autos):
+            auto.setzeLage(zustand.autos[i])
+        for i, daten in enumerate(zustand.spuren):
+            if alt is None or daten is not alt.spuren[i]:
+                self._lade_spur(i)
+            if i in self._spuren:
+                self._spuren[i].bis(zustand.spur_bis)
+        if list(zustand.umgefallen) != self._umgefallen:
+            self._umgefallen = list(zustand.umgefallen)
+            self.pylonenGeaendert.emit()
+        anzeige = (zustand.kraefte, zustand.schwimmwinkel, zustand.spur, zustand.verstaerkung)
+        if anzeige != self._anzeige:
+            self._anzeige = anzeige
+            self.anzeigeGeaendert.emit()
+        self._kameras = [{"name": k.name, "stellung": list(k.stellung), "pfeile": k.pfeile} for k in zustand.kameras]
+        self.lageGeaendert.emit()
+
+    def _neue_buehne(self, b):
+        self._buehne = {"links": b.links, "rechts": b.rechts, "radius": float(b.radius), "fahrbahn": b.fahrbahn,
+                        "linien": [list(linie) for linie in b.linien], "pylonen": [list(p) for p in b.pylonen]}
+        for auto, fahrzeug in zip(self._autos, b.fahrzeuge):
+            if fahrzeug is not auto.fahrzeug:
+                auto.setzeFahrzeug(fahrzeug)
+        self.buehneGeaendert.emit()
+
+    @Slot(QObject, int)
+    def meldeSpur(self, spur, nummer):
+        """Die Szene stellt hier ihre 3D-Spur vor."""
+        self._spuren[nummer] = spur
+        self._lade_spur(nummer)
+
+    def _lade_spur(self, nummer):
+        if nummer in self._spuren and self._zustand is not None:
+            self._spuren[nummer].laden(self._zustand.spuren[nummer], self.SPURFARBEN[nummer])
+
+    # --- Güte ---
+    def melde_bildzeit(self, dt):
+        """Ist der Computer zu langsam, fallen zuerst Schatten, dann die Kantenglättung weg."""
+        self._bildzeit += (min(dt, 0.2) - self._bildzeit) * 0.03
+        self._bilder += 1
+        if self._bilder > 120 and self._bildzeit > 1 / 28 and self._guete > 0:
+            self.setzeGuete(self._guete - 1)
+
+    def setzeGuete(self, guete):
+        """2 = alles, 1 = ohne Schatten, 0 = auch ohne Kantenglättung."""
+        if guete != self._guete:
+            self._guete, self._bilder = guete, 0
+            self.gueteGeaendert.emit()
+
+    A = Property(QObject, lambda s: s._autos[0], constant=True)
+    B = Property(QObject, lambda s: s._autos[1], constant=True)
+    buehne = Property("QVariantMap", lambda s: s._buehne, notify=buehneGeaendert)
+    kameras = Property("QVariantList", lambda s: s._kameras, notify=lageGeaendert)
+    umgefallen = Property("QVariantList", lambda s: s._umgefallen, notify=pylonenGeaendert)
+    kraefte = Property(bool, lambda s: s._anzeige[0], notify=anzeigeGeaendert)
+    schwimmwinkel = Property(bool, lambda s: s._anzeige[1], notify=anzeigeGeaendert)
+    spur = Property(bool, lambda s: s._anzeige[2], notify=anzeigeGeaendert)
+    verstaerkung = Property(int, lambda s: s._anzeige[3], notify=anzeigeGeaendert)
+    guete = Property(int, lambda s: s._guete, notify=gueteGeaendert)

@@ -1,39 +1,69 @@
-"""Freies Fahren: macht aus gedrückten Tasten Lenkrad, Gas und Bremse."""
+"""Freies Fahren: Tasten werden zu Lenkrad, Gas und Bremse."""
 from math import radians
 
-from modell.simulation import AUFZEICHNUNG, H, LENKWINKEL_MAX
+from modell import Eingaben, Lenkung, Simulation, Startzustand
+from modell.einheiten import zahl_text
 
-TAKT = AUFZEICHNUNG * H             # 0,01 s
-LENKEN = radians(360)               # Lenkrad in rad/s beim Drücken
-ZURUECK = radians(500)              # und beim Loslassen
-BREMSE_NORMAL = 0.35                # Anteil der größten Bremskraft beim normalen Bremsen
+from .manoever import Manoever
+from .strecke import Uebungsplatz
+
+
+class FreieFahrt(Manoever):
+    """Live fährt der Nutzer. Beim Wiederholen kommen die Eingaben aus der gespeicherten Fahrt."""
+    schluessel, name, kurzname = "frei", "Freies Fahren", "FreieFahrt"
+    hat_abs = live = True
+
+    def _anfang(self):
+        self.strecke = Uebungsplatz()
+        return Startzustand(self._fahrzeug).stand()
+
+    def eingaben(self, sim):
+        i = sim.schritte // sim.JE_ZEILE
+        return self._gespeichert[i] if i < len(self._gespeichert) else None
+
+    def ergebnis(self, aufzeichnung):
+        return (f"{zahl_text(aufzeichnung.spalte('t')[-1], 1)} s gefahren, höchstens "
+                f"{self._hoechsttempo(aufzeichnung):.0f} km/h, {self.strecke.text}.")
 
 
 class Tasten:
     """Merkt sich, welche Tasten gedrückt sind, und liefert alle 0,01 s neue Eingaben."""
+    NAMEN = ("links", "rechts", "gas", "bremse", "voll")
+    TAKT = Simulation.SCHRITT * Simulation.JE_ZEILE      # 0,01 s
+    LENKEN = radians(360)               # Lenkrad in rad/s beim Drücken
+    ZURUECK = radians(500)              # und beim Loslassen
+    BREMSE_NORMAL = 0.35                # Anteil der größten Bremskraft beim normalen Bremsen
 
     def __init__(self):
-        self.gedrueckt = set()
-        self.lenkrad = self.gas = 0.0
+        self._gedrueckt = set()
+        self._lenkrad = self._gas = 0.0
 
     def taste(self, name, unten):
-        """Namen: links, rechts, gas, bremse, voll"""
-        (self.gedrueckt.add if unten else self.gedrueckt.discard)(name)
+        """Eine Taste aus NAMEN wird gedrückt oder losgelassen."""
+        (self._gedrueckt.add if unten else self._gedrueckt.discard)(name)
+
+    def loslassen(self):
+        """Alle Tasten los, zum Beispiel wenn das Fenster nicht mehr vorn ist."""
+        self._gedrueckt.clear()
+
+    def neues_auto(self):
+        """Lenkrad und Gas auf null. Gehaltene Tasten gelten weiter."""
+        self._lenkrad = self._gas = 0.0
 
     def eingaben(self, sim):
-        """Lenkrad in rad, Gas und Bremse von 0 bis 1."""
-        fz = sim.fz
+        fz, gedrueckt = sim.fahrzeug, self._gedrueckt
         # Bei hohem Tempo weniger Lenkwinkel, sonst wäre das Auto mit Tasten nicht zu fahren
-        grenze = min(LENKWINKEL_MAX, fz.radstand * 14 / max(1.0, sim.tempo) ** 2 + radians(4)) * fz.lenkuebersetzung
-        richtung = ("links" in self.gedrueckt) - ("rechts" in self.gedrueckt)
+        grenze = (min(Lenkung.GROESSTER_WINKEL, fz.radstand * 14 / max(1.0, sim.tempo) ** 2 + radians(4))
+                  * fz.lenkuebersetzung)
+        richtung = ("links" in gedrueckt) - ("rechts" in gedrueckt)
         if richtung:
-            rate = LENKEN if richtung * self.lenkrad >= 0 else LENKEN + ZURUECK
-            self.lenkrad += richtung * rate * TAKT
+            rate = self.LENKEN if richtung * self._lenkrad >= 0 else self.LENKEN + self.ZURUECK
+            self._lenkrad += richtung * rate * self.TAKT
         else:
-            weg = ZURUECK * TAKT
-            self.lenkrad = 0.0 if abs(self.lenkrad) <= weg else self.lenkrad - weg * (1 if self.lenkrad > 0 else -1)
-        self.lenkrad = max(-grenze, min(grenze, self.lenkrad))
-        soll = 1.0 if "gas" in self.gedrueckt else 0.0
-        self.gas += max(-5 * TAKT, min(2.5 * TAKT, soll - self.gas))
-        bremse = 1.0 if "voll" in self.gedrueckt else BREMSE_NORMAL if "bremse" in self.gedrueckt else 0.0
-        return self.lenkrad, (0.0 if bremse else self.gas), bremse
+            weg = self.ZURUECK * self.TAKT
+            self._lenkrad = 0.0 if abs(self._lenkrad) <= weg else self._lenkrad - weg * (1 if self._lenkrad > 0 else -1)
+        self._lenkrad = max(-grenze, min(grenze, self._lenkrad))
+        soll = 1.0 if "gas" in gedrueckt else 0.0
+        self._gas += max(-5 * self.TAKT, min(2.5 * self.TAKT, soll - self._gas))
+        bremse = 1.0 if "voll" in gedrueckt else self.BREMSE_NORMAL if "bremse" in gedrueckt else 0.0
+        return Eingaben(self._lenkrad, 0.0 if bremse else self._gas, bremse)

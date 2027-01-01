@@ -1,7 +1,9 @@
 # 2026-03_vehicle_dynamics_model
 The vehicle dynamics of a passenger car are simulated and animated based on a two-track model.
 
-Das Programm berechnet, wie sich ein Pkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md).
+Das Programm berechnet, wie sich ein Pkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
+
+![Das Programm mit vier Ansichten, Zeitleiste und zwei Diagrammen](doku/bilder/oberflaeche_fluent_hell.png)
 
 ## Installieren
 
@@ -21,12 +23,29 @@ py -m venv .venv
 .venv\Scripts\python -m pip install --require-hashes -r requirements.txt
 ```
 
+Das genügt für die Standard-Oberfläche. Für die beiden anderen kommt je eine Datei dazu. Auf Windows steht wieder `.venv\Scripts\python` am Anfang.
+
+```sh
+.venv/bin/python -m pip install --require-hashes -r requirements-dearpygui.txt
+.venv/bin/python -m pip install --require-hashes -r requirements-flet.txt
+```
+
 ## Starten
 
 - Mac: `.venv/bin/python main.py`
 - Windows: `.venv\Scripts\python main.py`
 
-Die Bedienung erklärt der Knopf „Hilfe“ oben rechts. Gespeicherte Bilder, Videos und Messwerte liegen im Ordner `ergebnisse`.
+Das Programm gibt es mit drei Oberflächen. Alle können dasselbe, [Bilder und Vergleich](doku/OBERFLAECHEN.md) helfen bei der Wahl.
+
+| Oberfläche | Zusatz zum Startbefehl |
+|---|---|
+| FluentWinUI3, Stil von Windows 11 | keiner |
+| Dear PyGui, Stil eines Werkzeugs | `--oberflaeche dearpygui` |
+| Flet, Stil Material 3 | `--oberflaeche flet` |
+
+Beim ersten Start mit Flet lädt das Programm einmal 59 MB von GitHub und prüft sie. Sonst braucht es kein Internet.
+
+Die Bedienung erklärt der Knopf „Hilfe“ oben im Fenster. Gespeicherte Bilder, Videos und Messwerte liegen im Ordner `ergebnisse`. Dort steht auch `protokoll.log` mit technischen Fehlern.
 
 Messwerte in R öffnen:
 
@@ -40,8 +59,8 @@ fahrt <- read.csv2("ergebnisse/DATEINAME.csv", check.names = FALSE, fileEncoding
 .venv/bin/python -m tests.alle
 ```
 
-Das dauert etwa eine halbe Minute. Dabei öffnet sich kurz ein Fenster. Es darf nicht minimiert werden.
+Das dauert etwa eine Minute. Dabei öffnen sich mehrmals kurz Fenster. Sie dürfen nicht minimiert werden. Für Oberflächen, die nicht installiert sind, werden die Prüfungen übersprungen.
 
 ## Lizenz
 
-Der Quelltext steht unter der [MIT-Lizenz](LICENSE). Qt Quick 3D und Qt Graphs gibt es kostenlos nur unter der GPLv3. Wer ein fertiges Programmpaket mit Qt weitergibt, muss deren Regeln einhalten.
+Der Quelltext steht unter der [MIT-Lizenz](LICENSE). Qt Quick 3D und Qt Graphs gibt es kostenlos nur unter der GPLv3. Wer ein fertiges Programmpaket mit Qt weitergibt, muss deren Regeln einhalten. Das gilt für alle drei Oberflächen.

@@ -1,0 +1,1473 @@
+# UML-Diagramme: Fahrdynamik-Modell
+
+Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027**, danach an das fertige Programm angepasst. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+## Lesehilfe
+
+- **Anzeigen:** GitHub zeigt die Diagramme direkt an, VS Code in der Markdown-Vorschau. Ein Zusatzprogramm ist nicht nötig.
+- **Bearbeiten:** Die Diagramme sind Text in der Schreibweise Mermaid. Es gibt keine Bilddateien, die veralten können.
+- **Ist-Stand:** Die Diagramme zeigen das fertige Programm. Alle Python-Klassen, ihre Oberklassen und die genannten Methoden sind mit dem Code verglichen (Prüfung C6).
+- **Auswahl:** Jede Klasse kommt vor. Bei Werten und Methoden ist nur gezeigt, was für das Verständnis wichtig ist.
+- **«abstract»** steht für eine Oberklasse, von der es keine eigenen Objekte gibt. Methoden in Schrägschrift muss jede Unterklasse selbst ausfüllen.
+- **Schrägstrich vor einem Namen**, zum Beispiel `/tempo`: Der Wert wird berechnet und nicht gespeichert.
+- **Abweichung von UML:** Für Anwendungsfälle, Komponenten und Verteilung hat Mermaid keine ausgereifte eigene Form. Sie sind als Kästen mit den UML-Bezeichnungen gezeichnet.
+
+| Nr. | Diagramm | Beantwortet die Frage |
+|---|---|---|
+| [U1](#u1-anwendungsfälle) | Anwendungsfälle | Was kann der Nutzer tun? |
+| [U2](#u2-klassen-des-rechenkerns) | Klassen: Rechenkern | Woraus besteht das Fahrzeugmodell? |
+| [U3](#u3-klassen-der-manöver) | Klassen: Manöver | Wie wird aus Einstellungen eine Fahrt? |
+| [U4](#u4-klassen-von-steuerung-und-ausgabe) | Klassen: Steuerung und Ausgabe | Wer verbindet Modell und Bildschirm? |
+| [U5](#u5-bausteine-der-3d-szene) | Klassen: 3D-Szene | Wie entstehen acht Blickwinkel? |
+| [U6](#u6-fahrt-berechnen-und-abspielen) | Sequenz: Berechnen und Abspielen | Was passiert nach „Fahrt A berechnen“? |
+| [U7](#u7-freies-fahren) | Sequenz: Freies Fahren | Wie kommen Tasten live ins Modell? |
+| [U8](#u8-video-speichern) | Sequenz: Video speichern | Warum passt die Länge genau zur Fahrt? |
+| [U9](#u9-fahrt-speichern-und-genau-wiederholen) | Sequenz: Speichern und Wiederholen | Wie lässt sich eine Fahrt genau wiederholen? |
+| [U10](#u10-ein-rechenschritt) | Aktivität: Rechenschritt | Was wird in jeder Millisekunde gerechnet? |
+| [U11](#u11-zustände-des-programms) | Zustand: Programm | Was geht wann, was ist gesperrt? |
+| [U12](#u12-zustände-einer-fahrt) | Zustand: Fahrt | Wodurch endet eine Fahrt? |
+| [U13](#u13-zustände-eines-rades) | Zustand: Rad | Wann wird eine Felge farbig? |
+| [U14](#u14-klassen-der-kameras-und-diagramme) | Klassen: Kameras und Diagramme | Wie kommt eine neue Ansicht dazu? |
+| [U15](#u15-klassen-von-fahrer-und-strecke) | Klassen: Fahrer und Strecke | Wer lenkt, und wo stehen die Pylonen? |
+| [U16](#u16-klassen-der-austauschbaren-oberflächen) | Klassen: Oberflächen | Wie lässt sich die Oberfläche austauschen? |
+| [U17](#u17-start-und-wahl-der-oberfläche) | Sequenz: Start | Wie wird die gewünschte Oberfläche geladen? |
+| [U18](#u18-3d-bild-in-flet-und-dear-pygui) | Sequenz: 3D-Bild | Wie kommt die 3D-Szene in ein fremdes Fenster? |
+
+Kontext, Komponenten, Pakete und Verteilung stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+## U1 Anwendungsfälle
+
+Der Vorführer bedient das Programm. Der Zuschauer sieht nur zu.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    V["«Akteur»<br/><b>Vorführer</b>"]
+    Z["«Akteur»<br/><b>Zuschauer</b>"]
+
+    subgraph System["Fahrdynamik-Modell"]
+        direction LR
+        F1(["F1 Fahrzeug, Fahrbahn<br/>und Manöver einstellen"])
+        F2(["F2 Fahrt berechnen"])
+        F3(["F3 Zwei Fahrten vergleichen"])
+        F4(["F4 Frei fahren"])
+        F5(["F5 Fahrt ansehen"])
+        F6(["F6 Ergebnisse speichern"])
+        F7(["F7 Gespeicherte Fahrt laden"])
+        F8(["F8 Hilfe lesen"])
+        F9(["F9 Eigenes Fahrzeug sichern"])
+        F10(["F10 Freie Fahrt wiederholen"])
+        F11(["F11 Oberfläche und<br/>Farbschema wählen"])
+    end
+
+    V --- F1
+    V --- F2
+    V --- F3
+    V --- F4
+    V --- F5
+    V --- F6
+    V --- F7
+    V --- F8
+    V --- F11
+    F5 --- Z
+
+    F9 -. "«extend»" .-> F1
+    F3 -. "«include»" .-> F2
+    F7 -. "«include»" .-> F2
+    F10 -. "«include»" .-> F2
+    F10 -. "«extend»" .-> F4
+```
+
+| Fall | Auslöser | Ergebnis | Wenn etwas nicht geht | SPEC |
+|---|---|---|---|---|
+| F1 | Auswahl, Regler oder Zahl links | neue Einstellung gilt für die nächste Fahrt | Meldung nennt den erlaubten Bereich, der alte Wert bleibt | M2, M3, M4 |
+| F2 | „Fahrt A berechnen“ | Fahrt wird berechnet und abgespielt | Meldung, zum Beispiel „Das Tempo ist für diese Kurve zu hoch“ | M1, M5 bis M8 |
+| F3 | „Fahrt B berechnen“ | zweites, durchsichtiges Auto und gestrichelte Linien | Meldung, wenn Fahrt A fehlt oder ein anderes Manöver hat | M15 |
+| F4 | Manöver „Freies Fahren“ starten | Auto folgt den Tasten, danach normale Fahrt | Kippt das Auto, endet die Fahrt mit einer Meldung | M9 |
+| F5 | Kamera, Zeitleiste, Diagramm | gleicher Zeitpunkt in allen Bildern und Diagrammen | – | M10 bis M14, S1, S4 |
+| F6 | „Bild“, „Diagramme“, „Video“, „Messwerte“ | neue Datei im Ordner `ergebnisse` | Meldung, wenn der Ordner nicht erreichbar ist | M16 bis M18 |
+| F7 | „Fahrt laden“ | gleiche Fahrt mit gleichen Werten | Meldung, wenn die Datei keine gültige Fahrt enthält | M16 |
+| F8 | „Hilfe“ | Bedienung, Fachbegriffe, Grenzen | – | M19 |
+| F9 | Name eingeben, „Sichern“ | Fahrzeug erscheint in der Auswahl | Meldung, wenn der Name fehlt oder vergeben ist | S2 |
+| F10 | „Als Fahrt B wiederholen“ | gleiche Lenk- und Pedaleingaben mit anderem Fahrzeug oder anderer Fahrbahn | wie F3 | S3 |
+| F11 | Startbefehl mit `--oberflaeche`, Schalter „Dunkel“ | gewählte Variante, hell oder dunkel | Fehlt eine Bibliothek, nennt die Meldung den Befehl zum Installieren | M20, M21 |
+
+## U2 Klassen des Rechenkerns
+
+Der Ordner `modell/` rechnet und weiß nichts von Fenstern. Das Auto ist im Programm so aufgebaut wie in Wirklichkeit: Es hat vier Räder, jedes Rad hat einen Reifen, dazu kommen Lenkung, Antrieb und Bremse.
+
+### Simulation und ihre Teile
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Simulation {
+        +gekippt : bool
+        +/t : float
+        +/tempo : float
+        -_zustand : 32 Zahlen
+        +schritt(eingaben)
+    }
+    class Eingaben {
+        <<unveränderlich>>
+        +lenkrad : float
+        +gas : float
+        +bremse : float
+    }
+    class Lenkung {
+        +nachfuehren(ziel) float
+    }
+    class Antrieb {
+        +momente(gas, drehzahlen, tempo) je Rad
+    }
+    class Bremse {
+        +treten(pedal)
+        +momente(raeder, tempo) je Rad
+    }
+    class Fahrbahn {
+        +links : str
+        +rechts : str
+        +faktor(x, y) float
+    }
+    class RungeKutta4 {
+        +schritt(modell, zustand, stellwerte) Bewegung
+    }
+    class Fahrzeugmodell {
+        +ableitungen(zustand, stellwerte) Bewegung
+    }
+    class Stellwerte {
+        <<unveränderlich>>
+        +lenkwinkel : float
+        +antrieb, bremse, fest, faktor : je Rad
+    }
+    class Aufzeichnung {
+        +anhaengen(zeile)
+        +spalte(name) Reihe
+        +je_rad(name) 4 Reihen
+        +tabelle(letzte) Tabelle
+    }
+
+    Simulation *-- "1" Lenkung
+    Simulation *-- "1" Antrieb
+    Simulation *-- "1" Bremse
+    Simulation --> "1" Fahrbahn
+    Simulation *-- "1" RungeKutta4
+    Simulation *-- "1" Fahrzeugmodell
+    Simulation *-- "1" Aufzeichnung
+    Simulation ..> Eingaben : bekommt je Schritt
+    RungeKutta4 ..> Stellwerte : gelten für den Schritt
+```
+
+### Auto, Räder und Reifen
+
+```mermaid
+classDiagram
+    direction TB
+
+    class RungeKutta4
+    class Fahrzeugmodell
+    class Bremse
+    class Fahrzeug
+    class Startzustand {
+        +stand() Fahrzustand
+        +gleichmaessige_fahrt(tempo, radius) Fahrzustand
+    }
+    class Fahrzustand {
+        <<unveränderlich>>
+        +werte : 32 Zahlen
+        +lenkwinkel, moment : float
+    }
+    class Bewegung {
+        <<unveränderlich>>
+        +ableitung : 32 Zahlen
+        +ax, ay : float
+        +kraefte : je Rad
+    }
+    class Rad {
+        +x, y : float
+        +gelenkt : bool
+        +radlast(hub) float
+        +federkraft(weg, rate) float
+        +bodenkraft(zustand, last, faktor) fx, fy
+    }
+    class Reifen {
+        +kraft(schlupf, schraeglauf, last, faktor) fx, fy
+        +bester_schlupf(last, faktor) float
+    }
+    class AbsRegler {
+        +begrenze(moment, lage) float
+    }
+    class Radlage {
+        <<unveränderlich>>
+        +drehzahl, schlupf, last : float
+    }
+
+    RungeKutta4 ..> Fahrzeugmodell : wertet aus
+    Startzustand ..> Fahrzeugmodell : sucht Gleichgewicht
+    Startzustand ..> Fahrzustand : liefert
+    Fahrzeugmodell ..> Bewegung : liefert
+    Fahrzeugmodell *-- "4" Rad
+    Fahrzeugmodell --> "1" Fahrzeug
+    Rad *-- "1" Reifen
+    Bremse *-- "0..1" AbsRegler
+    AbsRegler ..> Radlage : liest
+    AbsRegler ..> Reifen : fragt besten Schlupf
+```
+
+### Fahrzeugdaten
+
+Fahrzeugdaten sind eigene Objekte. Ein geändertes Fahrzeug ist ein neues Objekt, das Original bleibt erhalten. Deshalb stellt „Ausgangswerte“ immer den alten Zustand her.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Fahrzeug {
+        <<unveränderlich>>
+        +name : str
+        +masse : float
+        +/radlast_stand : tuple
+        +/eigenlenkgradient : float
+        +mit_reglern(werte) Fahrzeug
+    }
+    class Fahrzeugkatalog {
+        +namen() list
+        +hole(name) Fahrzeug
+        +eigene() dict
+        +sichere(name, basis, regler)
+    }
+    class EigenesFahrzeug {
+        <<unveränderlich>>
+        +basis : str
+        +regler : dict
+    }
+    class Stellgroesse {
+        <<unveränderlich>>
+        +name, einheit : str
+        +kleinster, groesster : float
+        +pruefe(wert) Meldung
+    }
+    class Auswahl {
+        <<unveränderlich>>
+        +name : str
+        +moeglich : tuple
+        +pruefe(wert) Meldung
+    }
+
+    Fahrzeugkatalog o-- "*" Fahrzeug
+    Fahrzeugkatalog o-- "*" EigenesFahrzeug
+    Fahrzeug ..> Stellgroesse : prüft Zahlen
+    Fahrzeug ..> Auswahl : prüft Antriebsart
+```
+
+### Zustand
+
+`Simulation` speichert die Bewegung als 32 Zahlen. Daraus ergeben sich die 14 Freiheitsgrade der SPEC. Das Rechenverfahren braucht alle Zahlen zusammen, deshalb liegen sie an einer Stelle und nicht verteilt auf die Räder.
+
+| Teil | Anzahl | Inhalt |
+|---|---|---|
+| Aufbau | 12 | 6 Lagen (x, y, z, Wanken, Nicken, Gieren) und ihre 6 Geschwindigkeiten |
+| Räder, auf und ab | 8 | Lage und Geschwindigkeit je Rad |
+| Räder, Drehung | 4 | Drehzahl je Rad |
+| Reifen | 8 | Längsschlupf und Schräglauf je Rad, damit sich die Kraft verzögert aufbaut |
+
+## U3 Klassen der Manöver
+
+Ein `Auftrag` enthält alles, was eine Fahrt festlegt. Ein `Lauf` rechnet diesen Auftrag. Was dabei zu tun ist, weiß das `Manoever`. Gleicher Auftrag ergibt immer gleiche Werte.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Auftrag {
+        +fahrzeug : str
+        +regler : dict
+        +links, rechts : str
+        +manoever : str
+        +parameter : dict
+        +abs_an : bool
+        +eingaben : list~Eingaben~
+        +pruefen()
+        +als_json() str
+        +aus_json(text)$ Auftrag
+    }
+    class Lauf {
+        +fertig : bool
+        +grund : str
+        +ergebnis : str
+        +/aufzeichnung : Aufzeichnung
+        +weiter(schritte)
+        +block(eingaben)
+        +beenden()
+    }
+    class Simulation {
+        <<aus modell>>
+        +schritt(eingaben)
+    }
+    class Eingaben {
+        <<aus modell>>
+        Lenkrad, Gas, Bremse
+    }
+    class Tasten {
+        +taste(name, unten)
+        +eingaben(sim) Eingaben
+    }
+    class Manoeverkatalog {
+        +anmelden(art)
+        +arten() list
+        +hole(schluessel) Klasse
+    }
+    class Manoever {
+        <<abstract>>
+        +name : str
+        +stellgroessen : list~Stellgroesse~
+        +hat_abs : bool
+        +start(fahrzeug, fahrbahn) Fahrzustand
+        +eingaben(sim)* Eingaben
+        +ergebnis(aufzeichnung)* str
+    }
+    class Bremsmanoever {
+        <<abstract>>
+        +ergebnis(aufzeichnung) str
+    }
+    class Kreisfahrt
+    class Lenksprung
+    class Spurwechsel
+    class FreieFahrt
+    class Vollbremsung
+    class Kurvenbremsung
+
+    Lauf --> "1" Auftrag : rechnet
+    Lauf *-- "1" Simulation
+    Lauf *-- "1" Manoever
+    Auftrag ..> Manoeverkatalog : sucht Klasse
+    Manoeverkatalog o-- "*" Manoever : kennt alle Arten
+    Manoever ..> Eingaben : liefert je Schritt
+    Tasten ..> Eingaben : liefert live
+    Manoever <|-- Kreisfahrt
+    Manoever <|-- Lenksprung
+    Manoever <|-- Spurwechsel
+    Manoever <|-- FreieFahrt
+    Manoever <|-- Bremsmanoever
+    Bremsmanoever <|-- Vollbremsung
+    Bremsmanoever <|-- Kurvenbremsung
+```
+
+- `Lauf` ruft bei jedem Manöver dieselben drei Methoden auf und muss nicht wissen, welches es ist.
+- Ein neues Manöver braucht nur eine neue Unterklasse. Mit `Manoeverkatalog.anmelden` erscheint es in der Auswahl. Vorhandene Klassen bleiben unverändert.
+- Liefert `eingaben()` nichts mehr, ist die Fahrt zu Ende.
+
+## U4 Klassen von Steuerung und Ausgabe
+
+Jede Oberfläche kennt nur das Objekt `Steuerung`. Dahinter stehen sieben Objekte mit je einer Aufgabe. **Keine dieser Klassen benutzt Qt.** Deshalb passen sie zu jeder Oberfläche.
+
+### Steuerung und ihre sieben Teile
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Steuerung {
+        +meldung : str
+        +geaendert : Ereignis
+        +/beschaeftigt : bool
+        +/braucht_takt : bool
+        +takt(dt) Bildzustand
+        +hauptknopf()
+        +berechne(welche)
+        +lade(pfad)
+        +umschalten()
+        +setzeZeit(t)
+        +einzelbild(richtung)
+        +melden(text, fehler)
+        +aufraeumen()
+    }
+    class Ereignis {
+        +verbinden(empfaenger)
+        +trennen(empfaenger)
+        +ausloesen(wort)
+    }
+    class Einstellungen {
+        +setzeFahrzeug(name)
+        +setzeRegler(schluessel, text) bool
+        +setzeFahrbahn(seite, art)
+        +setzeManoever(nummer)
+        +auftrag() Auftrag
+    }
+    class Fahrten {
+        +rechnet : bool
+        +berechne(welche)
+        +weiterrechnen()
+        +entferneB()
+        +lade(pfad)
+        +text(welche) Fahrttext
+        +diagramm(groesse) Diagrammdaten
+    }
+    class Wiedergabe {
+        +zeit, tempo : float
+        +spielt : bool
+        +umschalten()
+        +setzeZeit(t)
+        +einzelbild(richtung)
+        +bild(dt) Bildzustand
+    }
+    class LiveFahrt {
+        +laeuft : bool
+        +starten(auftrag)
+        +neu()
+        +taste(name, unten)
+        +loslassen()
+        +bild(dt) Bildzustand
+        +beenden()
+    }
+    class Anzeige {
+        +vier : bool
+        +kraefte, spur, schwimmwinkel : bool
+        +verstaerkung : 1, 2 oder 3
+        +waehleKamera(bild, nummer)
+        +umschalten(bild)
+        +bilder(auto) 1 oder 4
+    }
+    class Tastatur {
+        +taste(name, unten) bool
+    }
+    class Export {
+        +laeuft : bool
+        +anteil : float
+        +messwerteSpeichern()
+        +bildSpeichern(was)
+        +videoStarten()
+        +weiter()
+        +abbrechen()
+    }
+
+    Steuerung *-- "1" Einstellungen
+    Steuerung *-- "1" Fahrten
+    Steuerung *-- "1" Wiedergabe
+    Steuerung *-- "1" LiveFahrt
+    Steuerung *-- "1" Export
+    Steuerung *-- "1" Anzeige
+    Steuerung *-- "1" Tastatur
+    Steuerung *-- Ereignis : meldet Änderungen
+```
+
+- **Ein Takt für alles:** Die Oberfläche ruft bei jedem Bild nur `steuerung.takt(dt)` auf. Die Steuerung rechnet weiter, spielt ab oder exportiert, je nach Zustand. In den Abläufen U6 bis U8 ist dieser Zwischenschritt zur besseren Übersicht weggelassen.
+- **Ereignis statt Qt-Signal:** Wer sich mit `verbinden` anmeldet, erfährt von jeder Änderung. Ein Wort sagt, was neu ist, zum Beispiel „zeit“ oder „fahrt“.
+- **Gesperrt an einer Stelle:** `Steuerung` prüft, ob gerade gerechnet, gefahren oder gespeichert wird. Deshalb ist in allen Oberflächen dasselbe gesperrt.
+
+### Womit die Teile arbeiten
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Einstellungen
+    class Fahrten
+    class Wiedergabe
+    class LiveFahrt
+    class Export
+    class Lauf {
+        <<aus manoever>>
+    }
+    class Tasten {
+        <<aus manoever>>
+    }
+    class Anzeige
+    class AutoZustand {
+        +lage : Autolage
+        +setzeLauf(lauf)
+        +zeigen(zeit)
+    }
+    class Bildzustand {
+        <<unveränderlich>>
+        siehe unten
+    }
+    class Ergebnisordner {
+        +freier_pfad(auftrag, endungen) Pfad
+        +schreibe_auftrag(pfad, auftrag)
+        +oeffnen()
+    }
+    class CsvSchreiber {
+        +schreiben(pfad, aufzeichnung)
+    }
+    class Aufnahme {
+        <<abstract>>
+        +bild_png(pfad, zustand)*
+        +diagramme_png(pfad, blatt)*
+        +video_beginnen(pfad, bildrate)*
+        +video_bild(zustand)*
+        +video_abschliessen()*
+        +video_abbrechen()*
+        +stand()* Aufnahmestand
+    }
+    class Aufnahmestand {
+        <<unveränderlich>>
+        +ausstehend : int
+        +fehler : str
+    }
+
+    Fahrten ..> Einstellungen : holt Auftrag
+    Fahrten o-- "0..2" Lauf : A und B
+    LiveFahrt --> "0..1" Lauf : fährt
+    LiveFahrt *-- "1" Tasten
+    Wiedergabe *-- "2" AutoZustand : A und B
+    AutoZustand --> "0..1" Lauf : liest Messwerte
+    Export ..> Wiedergabe : stellt Zeit ein
+    Export *-- "1" Ergebnisordner
+    Export *-- "1" CsvSchreiber
+    Wiedergabe --> "1" Anzeige : holt Kamerabilder
+    Wiedergabe ..> Bildzustand : erzeugt
+    Export --> "1" Aufnahme : Bilder und Video
+    Aufnahme ..> Aufnahmestand : liefert
+```
+
+`Aufnahme` ist nur eine Schnittstelle. Die Ausführung mit Qt heißt `Bildprozess` und steht in [U16](#u16-klassen-der-austauschbaren-oberflächen).
+
+### Daten für ein Bild
+
+Ein `Bildzustand` enthält alles für einen Augenblick der Animation. Er besteht nur aus Daten und passt deshalb in einen anderen Prozess.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Bildzustand {
+        <<unveränderlich>>
+        +zeit : float
+        +umgefallen : je Pylone
+        +kraefte, schwimmwinkel, spur : bool
+        +verstaerkung : int
+    }
+    class Autolage {
+        <<unveränderlich>>
+        +werte : Lage, Winkel, Tempo
+        +raeder : je Rad Ort, Drehung, Kräfte
+    }
+    class Kamerabild {
+        <<unveränderlich>>
+        +name : str
+        +stellung : Kamerastellung
+        +pfeile : bool
+    }
+    class Buehne {
+        <<unveränderlich>>
+        +links, rechts : str
+        +linien, pylonen : tuple
+        +fahrzeuge : 1 oder 2
+    }
+    class Spurdaten {
+        <<unveränderlich>>
+        +orte, richtung, rutscht : Tabelle
+    }
+    class Fahrttext {
+        <<unveränderlich>>
+        +kurz, ergebnis, manoever : str
+    }
+    class Gestaltung {
+        +farben(dunkel) Farben
+        +hilfetext() str
+        Texte, Tasten, Schriftgrößen
+    }
+    class Farben {
+        <<unveränderlich>>
+        +fahrt_a, fahrt_b, akzent : str
+        +raeder : 4 Farben
+    }
+
+    Bildzustand *-- "1..2" Autolage
+    Bildzustand *-- "1 oder 4" Kamerabild
+    Bildzustand --> "1" Buehne
+    Bildzustand --> "1..2" Spurdaten
+    Gestaltung *-- "2" Farben : hell und dunkel
+```
+
+- `Buehne` und `Spurdaten` sind groß und ändern sich selten. Der `Bildprozess` überträgt sie nur, wenn sie neu sind.
+- `Fahrttext` ist die Zeile unter den Diagrammen. `Gestaltung` liefert allen Oberflächen dieselben Farben, Texte und Tasten.
+
+## U5 Bausteine der 3D-Szene
+
+Das Modul `szene/` enthält alles, was mit Qt Quick 3D gezeichnet wird. Die QML-Dateien zeigen nur an. FluentWinUI3 bindet sie direkt ins Fenster ein. Für Flet, Dear PyGui und den Export benutzt sie der `Zeichner` ohne Fenster. Er gehört zum `Bildarbeiter`, dem Programm im zweiten Prozess. Alle Kamerabilder blicken in **eine gemeinsame** 3D-Welt. Deshalb zeigen sie immer denselben Zeitpunkt.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Bildarbeiter {
+        <<Python, zweiter Prozess>>
+        +laufen()
+    }
+    class Zeichner {
+        <<Python, ohne Fenster>>
+        +groesse(breite, hoehe, teiler)
+        +zeichnen() Bildpunkte
+    }
+    class SzenenBruecke {
+        <<Python, QObject>>
+        +setzen(zustand)
+        +setzeGuete(guete)
+        Werte für QML
+    }
+    class AutoBruecke {
+        <<Python, QObject>>
+        +setzeLage(lage)
+    }
+    class DiagrammBruecke {
+        <<Python, QObject>>
+        +setzeZeit(zeit)
+        +ablesen(groesse)
+    }
+    class Bildflaeche {
+        <<QML>>
+        +teiler : Bildpunkte je Punkt
+    }
+    class Diagrammblatt {
+        <<QML>>
+        +titel : str
+        +groessen : list
+    }
+    class Bildwand {
+        <<QML>>
+        +vier : bool
+        +bedienung : Knöpfe im Bild
+    }
+    class Ansicht {
+        <<QML>>
+        +bild : 0 bis 3
+        +legende : bool
+    }
+    class KameraRig {
+        <<QML>>
+        +stellung : Ziel, Winkel, Abstand
+    }
+    class Szene {
+        <<QML, 3D>>
+        Straße und Markierungen
+        Pylonen
+        Reifenspuren
+    }
+    class Auto {
+        <<QML, 3D>>
+        +zustand : AutoBruecke
+        +durchsichtig : bool
+        +verstaerkung : 1, 2 oder 3
+    }
+    class Kraefte {
+        <<QML, 3D>>
+        Pfeile und Schwimmwinkel
+    }
+    class Pfeil {
+        <<QML, 3D>>
+        +laenge : real
+    }
+    class Diagramm {
+        <<QML>>
+        +groesse : str
+    }
+    class Netz {
+        <<Python, QObject>>
+        +setzen(punkte, normalen, dreiecke)
+    }
+    class Karosserie
+    class Boden
+    class Linien
+    class Spur {
+        +laden(daten, farbe)
+        +bis(zeile)
+    }
+    class Belag {
+        <<Python, Bildpunkte>>
+        +art : trocken, nass, Schnee, Eis
+    }
+
+    Bildarbeiter *-- "1..2" Zeichner
+    Bildarbeiter *-- "1" SzenenBruecke
+    Zeichner *-- "0..1" Bildflaeche : Anzeige, PNG, Video
+    Zeichner *-- "0..1" Diagrammblatt : Diagramm-PNG
+    Diagrammblatt *-- "1..2" Diagramm
+    Diagramm ..> DiagrammBruecke : liest Linien
+    Bildflaeche *-- "1" Bildwand
+    Bildflaeche *-- "1" Szene
+    Bildflaeche *-- "1" Kraefte
+    Bildwand *-- "4" Ansicht
+    SzenenBruecke *-- "2" AutoBruecke : A und B
+    Szene ..> SzenenBruecke : liest Werte
+    Auto ..> AutoBruecke : liest Lage
+    Ansicht *-- "2" KameraRig
+    Ansicht ..> Szene : zeigt
+    Ansicht ..> Kraefte : zeigt darüber
+    Szene *-- "2" Auto : A und B
+    Kraefte *-- Pfeil
+    Netz <|-- Karosserie
+    Netz <|-- Boden
+    Netz <|-- Linien
+    Netz <|-- Spur
+    Auto ..> Karosserie
+    Szene ..> Boden
+    Szene ..> Linien
+    Szene ..> Spur
+    Szene ..> Belag
+```
+
+- Die Kraftpfeile liegen in einer eigenen Ebene über dem Auto. So verdeckt die Karosserie sie nicht.
+- Beim Speichern zeichnet der `Zeichner` immer 1920 x 1080 Bildpunkte, egal wie groß das Fenster ist.
+- `SzenenBruecke` und `DiagrammBruecke` sind die einzigen Stellen, an denen Werte der Steuerung in Qt-Eigenschaften übersetzt werden. FluentWinUI3 benutzt dieselben beiden Klassen.
+- Im Fenster von FluentWinUI3 übernimmt `Main.qml` die Rolle von `Bildflaeche`.
+
+## U6 Fahrt berechnen und abspielen
+
+Feste Manöver werden zuerst ganz berechnet. Erst danach startet die Animation.
+
+```mermaid
+sequenceDiagram
+    actor N as Vorführer
+    participant O as Oberfläche
+    participant W as Wiedergabe
+    participant F as Fahrten
+    participant E as Einstellungen
+    participant L as Lauf
+    participant M as Manoever
+    participant X as Simulation
+
+    N->>O: „Fahrt A berechnen“
+    O->>F: berechne("A")
+    F->>E: auftrag()
+    E-->>F: Auftrag
+    F->>L: neuer Lauf(auftrag)
+    L->>M: start(fahrzeug, fahrbahn)
+
+    alt Auftrag nicht möglich
+        L-->>F: ValueError mit Meldung
+        F-->>O: Meldung
+        O-->>N: zeigt Grund und erlaubten Bereich
+    else Auftrag in Ordnung
+        M-->>L: Fahrzustand am Start
+        L->>X: neue Simulation(fahrzeug, fahrbahn, start)
+        loop jedes Bildschirmbild, bis die Fahrt fertig ist
+            O->>F: weiterrechnen()
+            F->>L: weiter(20), bis 0,02 s Rechenzeit vorbei sind
+            loop 20 Schritte zu 1 ms
+                L->>M: eingaben(sim)
+                M-->>L: Lenkrad, Gas, Bremse
+                L->>X: schritt(eingaben)
+            end
+            F-->>O: Meldung „… wird berechnet“
+        end
+        F->>W: zeigeFahrten(a, b)
+        loop jedes Bildschirmbild
+            O->>W: bild(dt)
+            W-->>O: Bildzustand mit Lage, Rädern, Kameras
+            O-->>N: 3D-Bilder und Zeitlinie
+        end
+    end
+```
+
+Die Berechnung läuft in kurzen Stücken von höchstens 0,02 s Rechenzeit. Dazwischen kann das Fenster neu zeichnen und bleibt bedienbar.
+
+## U7 Freies Fahren
+
+Hier laufen Rechnen und Zeigen gleichzeitig. `Lauf` und `Simulation` sind dieselben Klassen wie bei festen Manövern. Nur die Eingaben kommen von den Tasten. Was eine Taste bedeutet, weiß die Klasse `Tastatur` der Steuerung. Die Oberfläche meldet nur den Namen der Taste.
+
+```mermaid
+sequenceDiagram
+    actor N as Vorführer
+    participant O as Oberfläche
+    participant V as LiveFahrt
+    participant T as Tasten
+    participant L as Lauf
+    participant X as Simulation
+
+    N->>O: Freie Fahrt starten
+    O->>V: starten(auftrag)
+    V->>L: neuer Lauf(auftrag), Auto steht
+
+    loop jedes Bildschirmbild, bis Esc oder 600 s
+        opt Taste gedrückt oder losgelassen
+            N->>O: Tastendruck
+            O->>V: taste(name, unten)
+            V->>T: taste(name, unten)
+        end
+        O->>V: bild(dt)
+        loop je 0,01 s vergangener Zeit
+            V->>T: eingaben(sim)
+            T-->>V: Lenkrad, Gas, Bremse
+            V->>L: block(eingaben)
+            L->>L: Eingaben merken
+            loop 10 Schritte zu 1 ms
+                L->>X: schritt(eingaben)
+            end
+        end
+        V-->>O: Bildzustand
+        O-->>N: Bild
+    end
+
+    N->>O: Esc
+    O->>V: beenden()
+    V->>L: beenden()
+    L-->>V: Messwerte und Ergebnis
+    V-->>O: Fahrt ansehen, speichern, wiederholen
+```
+
+## U8 Video speichern
+
+Die Zeit im Video folgt aus der Bildnummer und nicht aus der Uhr. Deshalb passt die Länge auch dann, wenn das Speichern länger dauert als die Fahrt. Gezeichnet wird ohne Fenster. Der Ablauf ist in allen drei Oberflächen gleich und läuft auch bei minimiertem Fenster.
+
+```mermaid
+sequenceDiagram
+    actor N as Vorführer
+    participant O as Oberfläche
+    participant E as Export
+    participant W as Wiedergabe
+    participant B as Bildprozess
+    participant Z as Zeichner
+    participant V as VideoSchreiber
+
+    Note over Z,V: im zweiten Prozess
+    N->>O: „Video“
+    O->>E: videoStarten()
+    E->>E: freien Dateinamen holen
+    E->>B: video_beginnen(pfad, bildrate)
+    B->>V: neuer VideoSchreiber(pfad)
+
+    loop für jedes Bild, 30 je Sekunde
+        O->>E: weiter()
+        E->>B: stand()
+        B-->>E: wie viele Bilder noch offen sind
+        E->>W: setzeZeit(Bildnummer / 30 · Tempo)
+        W-->>E: Bildzustand
+        E->>B: video_bild(zustand)
+        B->>Z: als_bild()
+        Z-->>B: Bild in 1920 x 1080
+        B->>V: bild(bild)
+        E-->>O: Fortschritt in Prozent
+    end
+
+    alt alle Bilder geschrieben
+        E->>B: video_abschliessen()
+        B->>V: abschliessen()
+        E-->>O: „Video gespeichert“
+    else Abbruch oder Fehler
+        E->>B: video_abbrechen()
+        B->>V: abbrechen(), unfertige Datei löschen
+        E-->>O: Grund anzeigen
+    end
+```
+
+Bei minimiertem Fenster liefert das Betriebssystem keine Bildschirmbilder. Damit der Export trotzdem weiterläuft, kommt der Takt dann von woanders:
+
+| Oberfläche | Takt beim Rechnen und Speichern |
+|---|---|
+| FluentWinUI3 | Zeitgeber von Qt, alle 4 ms |
+| Dear PyGui | `Nebentakt`, sobald das Zeichnen länger als 0,2 s blockiert |
+| Flet | die eigene Schleife, sie hängt nicht am Fenster |
+
+Höchstens vier Bilder sind gleichzeitig unterwegs. So entsteht kein Stau, und der Export lässt sich jederzeit abbrechen.
+
+## U9 Fahrt speichern und genau wiederholen
+
+Gespeichert werden die Messwerte **und** der Auftrag. Beim Laden wird neu gerechnet.
+
+```mermaid
+sequenceDiagram
+    actor N as Vorführer
+    participant E as Export
+    participant R as Ergebnisordner
+    participant C as CsvSchreiber
+    participant F as Fahrten
+    participant A as Auftrag
+    participant L as Lauf
+
+    Note over N,L: Speichern
+    N->>E: „Messwerte“
+    E->>R: freier_pfad(auftrag, endungen)
+    R-->>E: neuer Dateiname
+    E->>C: schreiben(pfad, aufzeichnung)
+    E->>R: schreibe_auftrag(pfad, auftrag)
+    R->>A: als_json()
+    A-->>R: Einstellungen und Eingaben
+    R->>R: JSON neben die CSV-Datei schreiben
+    E-->>N: „Gespeichert: …“
+
+    Note over N,L: Wiederholen
+    N->>F: „Fahrt laden“, JSON-Datei wählen
+    F->>A: aus_json(text)
+    A->>A: jeden Wert prüfen
+    alt Datei ungültig
+        A-->>F: ValueError mit Meldung
+        F-->>N: „Diese Datei enthält keine gespeicherte Fahrt.“
+    else Datei gültig
+        F->>L: neuer Lauf(auftrag)
+        L-->>F: gleiche Messwerte wie beim ersten Mal
+        F-->>N: Animation
+    end
+```
+
+## U10 Ein Rechenschritt
+
+Diese Schritte laufen in `Simulation.schritt()` ab, 1000-mal je Sekunde Fahrt. Vor jedem Schritt steht die Klasse, die ihn ausführt.
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    Start((" ")) --> P1
+    subgraph P1["1 Eingaben umsetzen"]
+        direction TB
+        Lenk["<b>Lenkung:</b> Lenkrad nachführen,<br/>höchstens 600 Grad pro Sekunde"] --> Reib["<b>Fahrbahn:</b> Reibwert<br/>an jedem Rad bestimmen"]
+        Reib --> Antrieb["<b>Antrieb:</b> Moment verteilen,<br/>Motorleistung begrenzen"]
+        Antrieb --> Brems["<b>Bremse:</b> Moment verteilen,<br/>70 % vorn, 30 % hinten"]
+        Brems --> Abs{"ABS an und<br/>über 4 km/h?"}
+        Abs -- ja --> Regel["<b>AbsRegler:</b> Moment je Rad begrenzen,<br/>damit es nicht blockiert"]
+    end
+    subgraph P2["2 Bewegung rechnen"]
+        direction TB
+        Rk["<b>RungeKutta4:</b> 4-mal die<br/>Bewegungsgleichungen auswerten"] --> Null["<b>Simulation:</b> Rad, das beim Bremsen<br/>durch null dreht, auf Stillstand setzen"]
+        Null --> Kipp{"<b>Simulation:</b><br/>Kippt das Auto?"}
+        Kipp -- ja --> Gekippt["„gekippt“ merken"]
+    end
+    subgraph P3["3 Aufzeichnen"]
+        direction TB
+        Zehn{"10. Schritt?"} -- ja --> Zeile["<b>Aufzeichnung:</b> Messwerte<br/>merken (alle 0,01 s)"]
+    end
+    P1 --> P2
+    P2 --> P3
+    P3 --> Ende(((" ")))
+```
+
+- Bei „nein“ geht es jeweils direkt mit dem nächsten Teil weiter.
+- „Kippt das Auto?“ heißt: Die Räder einer Seite sind länger als 50 ms in der Luft, oder der Wankwinkel ist über 15 Grad.
+
+**Eine Auswertung der Bewegungsgleichungen** übernimmt `Fahrzeugmodell`. Es fragt jedes `Rad` in dieser Reihenfolge ab: Einfederung, Radlast, Geschwindigkeit am Boden, Schlupf und Schräglauf, Reifenkraft. Danach werden alle Kräfte und Momente am Aufbau addiert. Die Formeln stehen in [SPEC.md, Abschnitt 6](../SPEC.md#6-technik-und-grenzen).
+
+## U11 Zustände des Programms
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> Rechnet : Programmstart, Beispielfahrt
+
+    Rechnet --> Spielt : Fahrt fertig
+    Spielt --> Pause : Leertaste, Einzelbild oder Ende der Fahrt
+    Pause --> Spielt : Leertaste
+    Pause --> Rechnet : Fahrt berechnen oder laden
+    Spielt --> Rechnet : Fahrt berechnen oder laden
+
+    Pause --> FreiesFahren : freie Fahrt starten
+    FreiesFahren --> FreiesFahren : R setzt das Auto zurück
+    FreiesFahren --> Pause : Esc, Auto kippt oder 600 s
+
+    Pause --> Videoexport : Video
+    Videoexport --> Pause : fertig, abgebrochen oder Fehler
+    Pause --> Bildexport : Bild oder Diagramme
+    Bildexport --> Pause : gespeichert oder Fehler
+
+    state "Freies Fahren" as FreiesFahren
+```
+
+- Startet der Nutzer einen Export oder eine freie Fahrt während des Abspielens, hält das Programm vorher an.
+- Ist ein Auftrag nicht möglich, bleibt das Programm im bisherigen Zustand und zeigt eine Meldung.
+- Während Berechnung, freier Fahrt und Videoexport sind Speichern, Laden und neue Berechnungen gesperrt.
+
+## U12 Zustände einer Fahrt
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Geprueft : Lauf(auftrag)
+    Geprueft --> Rechnet : weiter() oder block()
+    Rechnet --> Rechnet : nächster Schritt
+    Rechnet --> Fertig : Ende erreicht
+    Fertig --> [*]
+
+    state "Geprüft, Startzustand gefunden" as Geprueft
+    state "Fertig, Messwerte und Ergebnis liegen vor" as Fertig
+```
+
+| Manöver | Endet, wenn |
+|---|---|
+| Stationäre Kreisfahrt | das Auto 1,5 m neben dem Kreis ist oder nicht mehr schneller wird, spätestens nach 180 s |
+| Lenksprung | 5 s seit dem Einlenken vergangen sind |
+| Doppelter Spurwechsel | das Heck 5 m hinter der Strecke ist oder das Auto steht, spätestens nach 15 s |
+| Vollbremsung, Bremsen in der Kurve | das Auto langsamer als 0,5 km/h ist, spätestens nach 120 s |
+| Freies Fahren | der Nutzer Esc drückt, spätestens nach 600 s |
+| alle | das Auto kippt |
+
+## U13 Zustände eines Rades
+
+Der Zustand wird alle 0,01 s aufgezeichnet und steuert Felgenfarbe und Warntext.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> Normal
+    Normal --> Blockiert : Rad dreht unter 10 % des Tempos
+    Blockiert --> Normal : Rad dreht wieder
+    Normal --> Abgehoben : Radlast 0
+    Abgehoben --> Normal : Radlast über 0
+    Blockiert --> Abgehoben : Radlast 0
+    Abgehoben --> Blockiert : Radlast über 0, Rad steht
+
+    Blockiert : Blockiert, rote Felge
+    Abgehoben : Abgehoben, orange Felge
+```
+
+Unter etwa 4 km/h wird „blockiert“ nicht gemeldet, weil das Rad dort ohnehin fast steht.
+
+## U14 Klassen der Kameras und Diagramme
+
+Jede Kamera beantwortet dieselbe Frage: Wo steht sie, wenn das Auto hier ist? Jede Messgröße kann dasselbe: Linien und einen Wert mit Einheit liefern.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Kamera {
+        <<abstract>>
+        +name : str
+        +pfeile : bool
+        +stellung(auto)* Kamerastellung
+    }
+    class Kamerastellung {
+        <<unveränderlich>>
+        +x, y, z : float
+        +drehung, neigung, rollen : float
+        +abstand : float
+        +bildwinkel : float
+    }
+    class Verfolgerkamera
+    class Cockpitkamera {
+        neigt sich mit
+    }
+    class Draufsichtkamera {
+        +dreht_mit : bool
+    }
+    class Begleitkamera {
+        -_richtung : float
+        neigt sich nicht mit
+    }
+    class FreieKamera {
+        +drehen(dx, dy)
+        +zoomen(stufen)
+    }
+    class Streckenrandkamera {
+        steht am Zuschauerplatz
+    }
+    class Anzeige {
+        +anmelden(kamera) int
+        +bilder(auto) 1 oder 4
+    }
+    class Kamerabild {
+        <<unveränderlich>>
+        Name, Stellung, Pfeile
+    }
+
+    Anzeige o-- "*" Kamera : kennt alle
+    Anzeige ..> Kamerabild : erzeugt
+    Kamera ..> Kamerastellung : liefert
+    Kamera <|-- Verfolgerkamera
+    Kamera <|-- Cockpitkamera
+    Kamera <|-- Draufsichtkamera
+    Kamera <|-- Begleitkamera
+    Kamera <|-- FreieKamera
+    Kamera <|-- Streckenrandkamera
+
+    note for Begleitkamera "3 Objekte: Seite, Front und Heck"
+```
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Messgroesse {
+        <<abstract>>
+        +name, einheit : str
+        +linien(aufzeichnung)* list
+        +wert_text(aufzeichnung) tuple
+        +diagramm(aufzeichnungen) Diagrammdaten
+        +ablesen(zeilen) Ablesung
+    }
+    class Einzelgroesse {
+        1 Linie, zum Beispiel Gierrate
+    }
+    class Radgroesse {
+        4 Linien, zum Beispiel Radlasten
+    }
+    class Schraeglauf {
+        4 Linien, rechnet in Grad um
+    }
+    class Reibungskreis {
+        längs über quer
+    }
+    class Achse {
+        <<unveränderlich>>
+        +von, bis, schritt : float
+        +striche() Werte und Texte
+    }
+    class Diagrammdaten {
+        <<unveränderlich>>
+        +kurven : je Fahrt 1 oder 4 Linien
+        +kreis : bool
+    }
+    class Ablesung {
+        <<unveränderlich>>
+        +texte, punkte : je Fahrt
+    }
+    class Diagrammblatt {
+        <<unveränderlich>>
+        +titel : str
+        +zeit : float
+    }
+
+    Messgroesse <|-- Einzelgroesse
+    Messgroesse <|-- Radgroesse
+    Radgroesse <|-- Schraeglauf
+    Messgroesse <|-- Reibungskreis
+    Messgroesse ..> Diagrammdaten : erzeugt
+    Messgroesse ..> Ablesung : erzeugt
+    Diagrammdaten *-- "2" Achse : runde Grenzen
+    Diagrammblatt o-- "1..2" Diagrammdaten
+    Diagrammblatt o-- "1..2" Ablesung
+```
+
+Eine neue Kamera ist eine Unterklasse von `Kamera`. Mit `Anzeige.anmelden` erscheint sie in jeder Oberfläche. Das `Diagrammblatt` fasst die gezeigten Diagramme für die PNG-Datei zusammen.
+
+## U15 Klassen von Fahrer und Strecke
+
+Ein Manöver setzt sich aus Fahrer, Tempomat und Strecke zusammen. So lassen sich diese Teile einzeln prüfen und austauschen.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Manoever {
+        <<abstract>>
+    }
+    class Fahrer {
+        <<abstract>>
+        +lenkrad(sim)* float
+    }
+    class Spurwechselfahrer {
+        +VORHALT : 0,14 s
+    }
+    class Kreisfahrer {
+        +VORAUSSCHAU : 0,45 s
+        +abstand(sim) float
+    }
+    class Tempomat {
+        +gas(sim, soll) float
+    }
+    class Strecke {
+        +pylonen : Tabelle
+        +beruehrungen(fahrzeug, aufzeichnung) Zeiten
+    }
+    class Spurwechselstrecke {
+        +gassen : list
+        +solllinie(x) Lage, Steigung, Krümmung
+    }
+    class Uebungsplatz {
+        Slalom und Kreis
+    }
+
+    Manoever *-- "0..1" Fahrer
+    Manoever *-- "0..1" Tempomat
+    Manoever *-- "1" Strecke
+    Fahrer <|-- Spurwechselfahrer
+    Fahrer <|-- Kreisfahrer
+    Strecke <|-- Spurwechselstrecke
+    Strecke <|-- Uebungsplatz
+    Spurwechselfahrer --> "1" Spurwechselstrecke : folgt der Solllinie
+```
+
+`Strecke` selbst steht für eine freie Fahrbahn ohne Pylonen. Sie gilt für Kreisfahrt, Lenksprung und Bremsen.
+
+## U16 Klassen der austauschbaren Oberflächen
+
+Drei abstrakte Klassen in `steuerung/` legen fest, was eine Oberfläche, eine Bildquelle und eine Aufnahme können müssen. Die Steuerung kennt nur diese Schnittstellen. Wer sie ausfüllt, entscheidet `main.py`.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Oberflaeche {
+        <<abstract>>
+        +name : str
+        +starten()*
+        +beenden()*
+    }
+    class Bildquelle {
+        <<abstract>>
+        +groesse(breite, hoehe, teiler)*
+        +zeigen(zustand)*
+        +neuestes()* Bild
+        +beenden()*
+    }
+    class Bild {
+        <<unveränderlich>>
+        +nummer, breite, hoehe : int
+        +punkte : Bildpunkte
+    }
+    class Aufnahme {
+        <<abstract>>
+        siehe U4
+    }
+    class Steuerung
+    class FluentOberflaeche {
+        QML, 3D direkt im Fenster
+    }
+    class FluentBruecke {
+        <<QObject>>
+        +bild(dt)
+        Steuerung für QML
+    }
+    class FletOberflaeche {
+        zeigt Bilder der Bildquelle
+    }
+    class DearPyGuiOberflaeche {
+        zeigt Bilder der Bildquelle
+    }
+    class Oberflaechenkatalog {
+        +namen() list
+        +fehlende_pakete(name) list
+        +installation(name) Befehl
+        +lade(name) Klasse
+    }
+    class Eintrag {
+        <<unveränderlich>>
+        +modul, klasse : str
+        +pakete : tuple
+        +anforderungen : str
+    }
+
+    Oberflaechenkatalog *-- "3" Eintrag
+    Bildquelle ..> Bild : liefert
+    Oberflaechenkatalog ..> Oberflaeche : lädt genau eine
+    Oberflaeche <|-- FluentOberflaeche
+    Oberflaeche <|-- FletOberflaeche
+    Oberflaeche <|-- DearPyGuiOberflaeche
+    Oberflaeche --> "1" Steuerung : bedient
+    FluentOberflaeche *-- "1" FluentBruecke
+    FletOberflaeche --> "1" Bildquelle
+    DearPyGuiOberflaeche --> "1" Bildquelle
+    Steuerung --> "1" Aufnahme : für Export
+```
+
+Im Modul `szene/` erfüllt eine Klasse beide Aufgaben rund ums Bild:
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Bildquelle {
+        <<abstract>>
+    }
+    class Aufnahme {
+        <<abstract>>
+    }
+    class Bildprozess {
+        <<im Hauptprogramm>>
+        startet erst, wenn er gebraucht wird
+        -_leitung : Pipe
+    }
+    class Bildarbeiter {
+        <<im zweiten Prozess>>
+        +starte(leitung, speichername)
+        +laufen()
+    }
+    class Bildspeicher {
+        +ablegen(breite, hoehe, punkte)
+        +neuestes() Bild
+        3 Plätze, damit nie ein halbes Bild zu sehen ist
+    }
+    class Zeichner {
+        <<im zweiten Prozess>>
+        +groesse(breite, hoehe, teiler)
+        +zeichnen() Bildpunkte
+        +als_bild() Bild
+    }
+    class VideoSchreiber {
+        <<im zweiten Prozess>>
+        +bild(bild)
+        +abschliessen()
+        +abbrechen()
+    }
+
+    Bildquelle <|-- Bildprozess
+    Aufnahme <|-- Bildprozess
+    Bildprozess --> "0..1" Bildarbeiter : startet, schickt Zustände
+    Bildprozess *-- "1" Bildspeicher : liest
+    Bildarbeiter --> "1" Bildspeicher : schreibt
+    Bildarbeiter *-- "1..2" Zeichner
+    Bildarbeiter *-- "0..1" VideoSchreiber
+```
+
+### Bausteine der Fenster
+
+Bei FluentWinUI3 ist jeder Teil des Fensters eine QML-Datei. Flet und Dear PyGui bauen ihr Fenster in Python. Beide Ordner sind gleich gegliedert, die Klassen heißen gleich und haben dieselbe Aufgabe.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class FletOberflaeche
+    class DearPyGuiOberflaeche
+    class Einstellungsspalte {
+        Fahrzeug, Fahrbahn, Manöver, Anzeigen
+        +auffrischen(worte)
+    }
+    class Werkzeugleiste {
+        Speichern, Laden, Hilfe, Kameras
+        +auffrischen(worte)
+    }
+    class Bildflaeche {
+        +zeigen(zustand)
+        +auffrischen(worte)
+    }
+    class Zeitleiste {
+        +auffrischen(worte)
+    }
+    class Diagramm {
+        +setzeGroesse(breite, hoehe)
+        +fuellen()
+        +auffrischen(worte)
+    }
+    class Ergebnis {
+        Texte und Meldungen
+        +auffrischen(worte)
+    }
+    class Dialoge {
+        +laden()
+        +ordner()
+        +hilfe()
+    }
+    class Tasten {
+        übersetzt Tastennamen
+    }
+    class Thema {
+        +setze(dunkel)
+        +/farben : Farben
+    }
+    class Bausteine {
+        +karte(titel)
+        +knopf(text, tun)
+        +sperren(gesperrt)
+    }
+    class Zahlenfeld {
+        +setze(wert, gesperrt)
+    }
+    class Anzeigeprogramm {
+        <<nur Flet>>
+        +bereitstellen()
+        +laden(ziel)
+    }
+    class Nebentakt {
+        <<nur Dear PyGui>>
+        +zeichnen()
+    }
+
+    FletOberflaeche *-- Einstellungsspalte
+    FletOberflaeche *-- Werkzeugleiste
+    FletOberflaeche *-- Bildflaeche
+    FletOberflaeche *-- Zeitleiste
+    FletOberflaeche *-- "2" Diagramm
+    FletOberflaeche *-- Ergebnis
+    FletOberflaeche *-- Tasten
+    FletOberflaeche ..> Anzeigeprogramm : vor dem Start
+    DearPyGuiOberflaeche *-- Einstellungsspalte
+    DearPyGuiOberflaeche *-- Werkzeugleiste
+    DearPyGuiOberflaeche *-- Bildflaeche
+    DearPyGuiOberflaeche *-- Zeitleiste
+    DearPyGuiOberflaeche *-- "2" Diagramm
+    DearPyGuiOberflaeche *-- Ergebnis
+    DearPyGuiOberflaeche *-- Tasten
+    DearPyGuiOberflaeche *-- Nebentakt
+    Werkzeugleiste ..> Dialoge : öffnet
+    Einstellungsspalte *-- "*" Zahlenfeld
+    Einstellungsspalte ..> Bausteine
+    Bausteine ..> Thema
+```
+
+Im Code gibt es jede Klasse in beiden Ordnern einmal, ohne gemeinsame Oberklasse. Die Bibliotheken sind zu verschieden, und so lässt sich jeder Ordner löschen (Regel MO7). `auffrischen(worte)` bekommt die Wörter des Ereignisses und ändert nur, was betroffen ist. Diese `Tasten` melden Tastennamen, `manoever/` hat eine eigene Klasse `Tasten` für Lenkrad und Pedale ([U3](#u3-klassen-der-manöver)).
+
+**Neue Oberfläche hinzufügen:** einen Ordner mit einer Unterklasse von `Oberflaeche` anlegen und eine Zeile im `Oberflaechenkatalog` ergänzen. Sonst ändert sich nichts.
+
+## U17 Start und Wahl der Oberfläche
+
+Geladen wird nur die gewählte Variante. Deshalb stört es nicht, wenn Flet oder Dear PyGui auf dem Computer fehlen.
+
+```mermaid
+sequenceDiagram
+    actor N as Vorführer
+    participant M as main.py
+    participant K as Oberflaechenkatalog
+    participant O as Oberflaeche
+    participant S as Steuerung
+    participant B as Bildprozess
+
+    N->>M: Startbefehl, zum Beispiel --oberflaeche flet
+    M->>K: fehlende_pakete("flet")
+    K-->>M: Liste, im Normalfall leer
+    alt Paket fehlt
+        M-->>N: Befehl zum Installieren, Ende
+    else alles vorhanden
+        M->>K: lade("flet")
+        K->>K: Ordner mit importlib laden
+        K-->>M: Klasse der Oberfläche
+        M->>B: neuer Bildprozess, noch nicht gestartet
+        M->>S: neue Steuerung(aufnahme)
+        M->>O: neue Oberfläche(steuerung, bildquelle)
+        M->>S: berechne("A")
+        M->>O: starten()
+        O-->>N: Fenster mit Beispielfahrt
+        loop jedes Bildschirmbild
+            O->>S: takt(dt)
+        end
+        N->>O: Fenster schließen
+        O-->>M: beendet
+        M->>S: aufraeumen()
+        M->>B: beenden()
+    end
+```
+
+**Nur Flet:** Beim allerersten Start holt `Anzeigeprogramm.bereitstellen()` das Anzeigeprogramm von GitHub und vergleicht es mit einer festen Prüfsumme. Stimmt sie nicht, bricht das Programm ab. Danach läuft Flet ohne Internet.
+
+## U18 3D-Bild in Flet und Dear PyGui
+
+Flet und Dear PyGui können keine 3D-Szene zeichnen. Qt übernimmt das in einem zweiten Prozess. Die Bilder wandern über gemeinsamen Speicher, das ist ein Speicherbereich, den beide Prozesse lesen können.
+
+```mermaid
+sequenceDiagram
+    participant O as Oberfläche
+    participant S as Steuerung
+    participant B as Bildprozess
+    participant P as Bildspeicher
+    participant A as Bildarbeiter
+    participant Z as Zeichner
+
+    O->>B: groesse(breite, hoehe, teiler)
+    B->>A: zweiten Prozess starten
+
+    loop jedes Bildschirmbild
+        O->>S: takt(dt)
+        S-->>O: Bildzustand
+        O->>B: zeigen(zustand)
+        opt höchstens 2 Zustände sind unterwegs
+            B-)A: Zustand über die Leitung
+        end
+        O->>B: neuestes()
+        B->>P: neuestes()
+        P-->>O: letztes fertiges Bild
+        O->>O: Bild im Fenster zeigen
+    end
+
+    loop im zweiten Prozess
+        A->>A: neuesten Zustand nehmen, ältere verwerfen
+        A->>Z: zeichnen()
+        Z-->>A: Bildpunkte
+        A->>P: ablegen(breite, hoehe, punkte)
+    end
+```
+
+- **Zwei Prozesse statt Threads:** Auf dem Mac brauchen Qt und Dear PyGui beide den Hauptthread. Das geht nur getrennt. Flet benutzt denselben Weg, damit es nur eine Lösung gibt.
+- **Ruckelt nicht bei Last:** Ist das Zeichnen zu langsam, lässt es Bilder aus. Bedienung und Berechnung laufen weiter.
+- **Verzögerung:** Das gezeigte Bild ist rund zwei Bildschirmbilder alt, also etwa 0,03 s. **(Umsetzung)**
+- **Auflösung:** Dear PyGui bekommt immer die volle Auflösung. Flet bekommt bewegte Bilder halb so fein. Steht das Bild 0,25 s lang still, kommt es in voller Auflösung.
+- **Verstecktes Fenster:** Ist das Fenster minimiert, nimmt Flet keine Bilder mehr an. Sobald es wieder zu sehen ist, laufen sie weiter.

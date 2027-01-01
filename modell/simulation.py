@@ -1,173 +1,151 @@
-"""Simulation in festen Schritten von 1 ms: Lenkung, Antrieb, Bremse, ABS und Aufzeichnung."""
-from array import array
-from math import atan2, cos, degrees, hypot, pi, radians, sin
+"""Simulation: eine Fahrt in festen Schritten von 1 ms."""
+from math import cos, hypot, radians, sin
 
-import numpy as np
-
-from .bewegung import DREH, GIER, GIERRATE, HUB, NICK, SCHLUPF, SCHRAEG, U, V, WANK, X, Y, Z, Parameter, rk4
-from .fahrzeug import G
-from .reifen import bester_schlupf
-
-H = 1e-3                          # Rechenschritt in s
-AUFZEICHNUNG = 10                 # jede 10. Rechnung wird gespeichert (0,01 s)
-LENKRATE = radians(600)           # Lenkrad, höchstens 600 Grad pro Sekunde
-LENKWINKEL_MAX = radians(35)      # am Vorderrad
-BREMSKRAFT = 1.5                  # größte Bremskraft in Vielfachen des Gewichts
-BREMSE_VORN = 0.70
-BREMSAUFBAU = 0.15                # Zeit bis zur vollen Bremskraft in s
-ZUGKRAFT = 0.5                    # größte Zugkraft in Vielfachen des Gewichts
-RAD_FREI = 50 / 3.6               # so schnell dürfen durchdrehende Räder immer laufen (Umfang in m/s)
-ABS_ENDE = 4 / 3.6                # darunter ist das ABS aus
-KIPPWINKEL = radians(15)
-RAEDER = ("VL", "VR", "HL", "HR")
-NORMAL, BLOCKIERT, ABGEHOBEN = 0, 1, 2
-
-SPALTEN = (["t", "x", "y", "z", "u", "v", "ax", "ay", "gier", "gierrate", "wank", "nick",
-            "lenkrad", "gas", "bremse", "gier_kamera"]
-           + [f"{n}_{r}" for n in ("last", "laengs", "seite", "schlupf", "schraeg", "drehzahl", "hub", "federweg",
-                                   "drehung", "lage") for r in RAEDER])
-SP = {n: i for i, n in enumerate(SPALTEN)}
+from .antrieb import Antrieb
+from .aufzeichnung import Aufzeichnung
+from .bewegung import Fahrzeugmodell, RungeKutta4
+from .bremse import AbsRegler, Bremse, Radlage
+from .lenkung import Lenkung
+from .zustand import DREH, GIER, GIERRATE, HUB, NICK, SCHLUPF, SCHRAEG, U, V, WANK, X, Y, Z, Stellwerte
 
 
 class Simulation:
-    """Eine Fahrt. Nimmt Lenkradwinkel, Gas und Bremse entgegen und rechnet weiter."""
+    """Nimmt Lenkradwinkel, Gas und Bremse entgegen und bewegt das Auto weiter."""
+    SCHRITT = 1e-3                    # in s
+    JE_ZEILE = 10                     # jeder 10. Schritt wird aufgezeichnet (0,01 s)
+    KIPPWINKEL = radians(15)
+    KIPPZEIT = 0.05                   # so lange müssen die Räder einer Seite in der Luft sein, in s
+    KAMERA_TRAEGHEIT = 0.35           # die Verfolger-Kamera dreht sich weich mit, in s
 
-    def __init__(self, fz, fahrbahn, zustand, abs_an=True, lenkwinkel=0.0, moment=0.0):
-        self.fz, self.fahrbahn, self.abs_an = fz, fahrbahn, abs_an
-        self.p = Parameter(fz)
-        self.s = list(zustand)
-        self.n = 0
-        self.lenkrad = lenkwinkel * fz.lenkuebersetzung
-        self.bremse = 0.0
-        self.gas = min(1.0, moment / self.groesstes_moment) if moment > 0 else 0.0
-        self.ax = self.ay = 0.0
-        self.kraefte = [(0.0, 0.0, f) for f in self.p.fstat]
-        self.drehung = [0.0] * 4
-        self.fest = [False] * 4
-        self.gier_kamera = self.s[GIER]
+    def __init__(self, fahrzeug, fahrbahn, start, mit_abs=True):
+        self.fahrzeug, self.fahrbahn = fahrzeug, fahrbahn
+        self._modell = Fahrzeugmodell(fahrzeug)
+        self._verfahren = RungeKutta4(self.SCHRITT)
+        self._lenkung = Lenkung(fahrzeug.lenkuebersetzung, start.lenkwinkel, self.SCHRITT)
+        self._antrieb = Antrieb(fahrzeug)
+        self._bremse = Bremse(fahrzeug, self.SCHRITT, AbsRegler() if mit_abs else None)
+        self.aufzeichnung = Aufzeichnung()
+        self._zustand = list(start.werte)
+        self._schritte = 0
+        self.gas = min(1.0, start.moment / self.groesstes_moment) if start.moment > 0 else 0.0
+        self._ax = self._ay = 0.0
+        self._kraefte = [(0.0, 0.0, rad.last_stand) for rad in self._modell.raeder]
+        self._drehung = [0.0] * 4
+        self._gier_kamera = self._zustand[GIER]
         self.gekippt = False
         self._einseitig = 0
-        self._daten = array("d")
         self._aufzeichnen()
 
     # --- Größen, die Fahrer und Anzeige brauchen ---
     @property
+    def schritte(self):
+        return self._schritte
+
+    @property
     def t(self):
-        return self.n * H
+        return self._schritte * self.SCHRITT
+
+    @property
+    def x(self):
+        return self._zustand[X]
+
+    @property
+    def y(self):
+        return self._zustand[Y]
+
+    @property
+    def hoehe(self):
+        return self._zustand[Z]
+
+    @property
+    def gier(self):
+        return self._zustand[GIER]
+
+    @property
+    def wank(self):
+        return self._zustand[WANK]
+
+    @property
+    def nick(self):
+        return self._zustand[NICK]
+
+    @property
+    def gierrate(self):
+        return self._zustand[GIERRATE]
+
+    @property
+    def laengstempo(self):
+        return self._zustand[U]
+
+    @property
+    def quertempo(self):
+        return self._zustand[V]
 
     @property
     def tempo(self):
-        return hypot(self.s[U], self.s[V])
+        return hypot(self._zustand[U], self._zustand[V])
+
+    @property
+    def lenkrad(self):
+        return self._lenkung.lenkrad
+
+    @property
+    def groesster_schlupf(self):
+        return max(self._zustand[SCHLUPF:SCHLUPF + 4])
+
+    @property
+    def radlasten(self):
+        return [last for _, _, last in self._kraefte]
 
     @property
     def groesstes_moment(self):
-        """Größtes Antriebsmoment an allen Rädern zusammen.
+        """Größtes Antriebsmoment an allen Rädern zusammen in Nm."""
+        return self._antrieb.groesstes_moment(self._zustand[DREH:DREH + 4], self._zustand[U])
 
-        Die Motorleistung zählt an den Antriebsrädern. Drehen sie durch, greift ein
-        Drehzahlbegrenzer: höchstens 50 km/h oder das 1,5-fache des Fahrzeugtempos."""
-        fz, dreh = self.fz, self.s[DREH:DREH + 4]
-        vorn = fz.anteil_vorn
-        umfang = fz.radradius * max(max(dreh[0], dreh[1]) if vorn > 0 else 0.0, max(dreh[2], dreh[3]) if vorn < 1 else 0.0)
-        kraft = min(ZUGKRAFT * fz.masse * G, fz.leistung / max(1.0, umfang))
-        grenze = max(RAD_FREI, 1.5 * abs(self.s[U]))
-        return kraft * fz.radradius * max(0.0, min(1.0, 10 * (1 - umfang / grenze)))
-
-    def schritt(self, lenkrad, gas, bremse):
-        """Rechnet 1 ms weiter. lenkrad in rad, gas und bremse von 0 bis 1."""
-        p, s = self.p, self.s
-        grenze = LENKWINKEL_MAX * self.fz.lenkuebersetzung
-        ziel = max(-grenze, min(grenze, lenkrad))
-        self.lenkrad += max(-LENKRATE * H, min(LENKRATE * H, ziel - self.lenkrad))
-        self.gas = gas
-        self.bremse = max(bremse if bremse < self.bremse else 0.0, min(bremse, self.bremse + H / BREMSAUFBAU))
-
-        cg, sg = cos(s[GIER]), sin(s[GIER])
-        faktor = [self.fahrbahn.faktor(s[X] + p.xr[i] * cg - p.yr[i] * sg, s[Y] + p.xr[i] * sg + p.yr[i] * cg)
-                  for i in range(4)]
-        moment = gas * self.groesstes_moment
-        vorn = self.fz.anteil_vorn / 2
-        antrieb = [moment * vorn] * 2 + [moment * (0.5 - vorn)] * 2
-
-        # Bremse: Das Vorzeichen gilt für den ganzen Schritt. Dreht das Rad durch null, bleibt es stehen.
-        gesamt = self.bremse * BREMSKRAFT * p.m * G * p.r
-        mit_abs = self.abs_an and self.tempo > ABS_ENDE
-        bremse_vz = [0.0] * 4
-        for i in range(4):
-            m = gesamt * (BREMSE_VORN if i < 2 else 1 - BREMSE_VORN) / 2
-            fx, _, last = self.kraefte[i]
-            if mit_abs and m > 0:
-                m = min(m, self._abs_moment(i, fx, last, faktor[i]))
-            dreh = s[DREH + i]
-            angriff = antrieb[i] - fx * p.r
-            self.fest[i] = m > 0 and dreh == 0.0 and abs(angriff) <= m
-            richtung = dreh if dreh != 0.0 else angriff
-            bremse_vz[i] = m if richtung > 0 else -m
+    # --- Ein Rechenschritt ---
+    def schritt(self, eingaben):
+        """Rechnet 1 ms weiter."""
+        lenkrad, self.gas, pedal = eingaben
+        s, raeder = self._zustand, self._modell.raeder
+        lenkwinkel = self._lenkung.nachfuehren(lenkrad)
+        self._bremse.treten(pedal)
+        orte = self._modell.radorte(s[X], s[Y], cos(s[GIER]), sin(s[GIER]))
+        faktor = [self.fahrbahn.faktor(x, y) for x, y in orte]
         alt = s[DREH:DREH + 4]
-        s, self.ax, self.ay, self.kraefte = rk4(p, s, H, self.lenkrad / self.fz.lenkuebersetzung, antrieb,
-                                                bremse_vz, self.fest, faktor)
+        antrieb = self._antrieb.momente(self.gas, alt, s[U])
+        bremse, fest = self._bremse.momente(
+            [Radlage(raeder[i], alt[i], s[SCHLUPF + i], self._kraefte[i][0], self._kraefte[i][2], antrieb[i], faktor[i])
+             for i in range(4)], hypot(s[U], s[V]))
+        s, bewegung = self._verfahren.schritt(self._modell, s, Stellwerte(lenkwinkel, antrieb, bremse, fest, faktor))
+        _, self._ax, self._ay, self._kraefte = bewegung
         for i in range(4):
-            if bremse_vz[i] and alt[i] * s[DREH + i] < 0:
+            if bremse[i] and alt[i] * s[DREH + i] < 0:
                 s[DREH + i] = 0.0
-            self.drehung[i] += s[DREH + i] * H
-        self.s = s
-        self.n += 1
-        # Die Verfolger-Kamera dreht sich weich mit
-        self.gier_kamera += (s[GIER] - self.gier_kamera) * H / 0.35
+            self._drehung[i] += s[DREH + i] * self.SCHRITT
+        self._zustand = s
+        self._schritte += 1
+        self._gier_kamera += (s[GIER] - self._gier_kamera) * self.SCHRITT / self.KAMERA_TRAEGHEIT
         self._kippen_pruefen()
-        if self.n % AUFZEICHNUNG == 0:
+        if self._schritte % self.JE_ZEILE == 0:
             self._aufzeichnen()
 
-    def _abs_moment(self, i, fx, last, faktor):
-        """Vereinfachter Schlupfregler: hält das Rad knapp unter dem Schlupf mit der größten Bremskraft."""
-        p = self.p
-        ziel = 0.75 * bester_schlupf(last, p.nenn[i], p.ca[i], p.mu * faktor)
-        return max(0.0, -fx * p.r + 1.5e4 * p.r / 0.32 * (self.s[SCHLUPF + i] + ziel) * last / p.nenn[i])
-
     def _kippen_pruefen(self):
-        last = [k[2] for k in self.kraefte]
-        oben = (last[0] <= 0 and last[2] <= 0) or (last[1] <= 0 and last[3] <= 0)
+        vl, vr, hl, hr = self.radlasten
+        oben = (vl <= 0 and hl <= 0) or (vr <= 0 and hr <= 0)
         self._einseitig = self._einseitig + 1 if oben else 0
-        # 50 ms Geduld, damit ein kurzes Hüpfen der Räder nicht als Kippen zählt
-        if self._einseitig * H >= 0.05 or abs(self.s[WANK]) > KIPPWINKEL:
+        # Etwas Geduld, damit ein kurzes Hüpfen der Räder nicht als Kippen zählt
+        if self._einseitig * self.SCHRITT >= self.KIPPZEIT or abs(self._zustand[WANK]) > self.KIPPWINKEL:
             self.gekippt = True
 
-    # --- Aufzeichnung ---
     def _aufzeichnen(self):
-        s, p = self.s, self.p
-        tempo = self.tempo
-        zeile = [self.t, s[X], s[Y], s[Z], s[U], s[V], self.ax, self.ay, s[GIER], s[GIERRATE], s[WANK], s[NICK],
-                 self.lenkrad, self.gas, self.bremse, self.gier_kamera]
-        zeile += [k[2] for k in self.kraefte] + [k[0] for k in self.kraefte] + [k[1] for k in self.kraefte]
+        s, tempo, a = self._zustand, self.tempo, self.aufzeichnung
+        zeile = [self.t, s[X], s[Y], s[Z], s[U], s[V], self._ax, self._ay, s[GIER], s[GIERRATE], s[WANK], s[NICK],
+                 self.lenkrad, self.gas, self._bremse.pedal, self._gier_kamera]
+        zeile += [k[2] for k in self._kraefte] + [k[0] for k in self._kraefte] + [k[1] for k in self._kraefte]
         zeile += s[SCHLUPF:SCHLUPF + 4] + s[SCHRAEG:SCHRAEG + 4] + s[DREH:DREH + 4] + s[HUB:HUB + 4]
-        zeile += [s[HUB + i] - (s[Z] - p.xr[i] * s[NICK] + p.yr[i] * s[WANK]) for i in range(4)]
-        zeile += self.drehung
-        for i in range(4):
-            steht = abs(s[DREH + i] * p.r) < 0.1 * tempo and tempo > 1.05 * ABS_ENDE
-            zeile.append(ABGEHOBEN if self.kraefte[i][2] <= 0 else BLOCKIERT if steht else NORMAL)
-        self._daten.extend(zeile)
-
-    @property
-    def anzahl(self):
-        return len(self._daten) // len(SPALTEN)
-
-    def daten(self, letzte=None):
-        """Messwerte als Tabelle (Zeilen = Zeit, Spalten = SPALTEN), auf Wunsch nur die letzten Zeilen."""
-        werte = self._daten if letzte is None else self._daten[-letzte * len(SPALTEN):]
-        return np.array(werte, dtype=float).reshape(-1, len(SPALTEN))
-
-
-def schwimmwinkel(u, v):
-    """Winkel zwischen Fahrzeugachse und Fahrtrichtung in Grad. Unter 1 m/s nicht sinnvoll, dann 0."""
-    if isinstance(u, np.ndarray):
-        return np.where(np.hypot(u, v) > 1.0, np.degrees(np.arctan2(v, u)), 0.0)
-    return degrees(atan2(v, u)) if hypot(u, v) > 1.0 else 0.0
-
-
-def schlupf_prozent(schlupf):
-    """Schlupf für die Anzeige: −100 % = Rad blockiert, +100 % = Rad dreht auf der Stelle durch."""
-    schlupf = np.asarray(schlupf)
-    return 100 * np.where(schlupf > 0, schlupf / (1 + np.abs(schlupf)), np.maximum(schlupf, -1.0))
-
-
-def umdrehungen(rad_pro_s):
-    return rad_pro_s * 60 / (2 * pi)
+        zeile += [s[HUB + r.nummer] - (s[Z] - r.x * s[NICK] + r.y * s[WANK]) for r in self._modell.raeder]
+        zeile += self._drehung
+        for rad, (_, _, last) in zip(self._modell.raeder, self._kraefte):
+            steht = abs(s[DREH + rad.nummer] * rad.radius) < 0.1 * tempo and tempo > 1.05 * AbsRegler.ENDE
+            zeile.append(a.ABGEHOBEN if last <= 0 else a.BLOCKIERT if steht else a.NORMAL)
+        a.anhaengen(zeile)
