@@ -5,7 +5,7 @@ from math import ceil, floor, log10
 
 import numpy as np
 
-from modell.einheiten import G, schlupf_prozent, schwimmwinkel, tempo_kmh, zahl_text
+from modell.einheiten import G, schlupf_prozent, schwimmwinkel, tempo_kmh, umdrehungen, zahl_text
 
 
 @dataclass(frozen=True)
@@ -191,6 +191,8 @@ MESSGROESSEN = {g.name: g for g in (
     Einzelgroesse("Wankwinkel", "Grad", 1, ("wank",), np.degrees),
     Einzelgroesse("Nickwinkel", "Grad", 1, ("nick",), np.degrees),
     Einzelgroesse("Lenkradwinkel", "Grad", 0, ("lenkrad",), np.degrees),
+    Einzelgroesse("Motordrehzahl", "1/min", 0, ("motordrehzahl",), umdrehungen),
+    Einzelgroesse("Leistung", "kW", 1, ("leistung",), lambda watt: watt / 1e3),
     Radgroesse("Radlasten", "N", 0, "last"),
     Schraeglauf(),
     Radgroesse("Schlupf", "%", 1, "schlupf", schlupf_prozent),

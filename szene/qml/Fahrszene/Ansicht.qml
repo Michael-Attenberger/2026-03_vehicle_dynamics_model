@@ -93,14 +93,6 @@ Item {
         }
     }
 
-    // Fahrbahn und Tempo
-    Schild {
-        anchors { left: parent.left; bottom: parent.bottom; margins: ansicht.rand }
-        visible: ansicht.legende && szenenBruecke.A.da
-        text: Math.round(szenenBruecke.A.werte[7]) + " km/h  ·  Schwimmwinkel "
-              + (Math.round(szenenBruecke.A.werte[8] * 10) / 10 + 0).toFixed(1).replace(".", ",") + " Grad  ·  Fahrbahn "
-              + szenenBruecke.buehne.fahrbahn
-    }
     // Legende der Pfeile, immer hell, weil auch das 3D-Bild immer hell ist
     Rectangle {
         visible: ansicht.legende && ansicht.pfeile
@@ -110,7 +102,7 @@ Item {
         Grid {
             id: spalte
             anchors.centerIn: parent
-            columns: ansicht.height < 210 ? 2 : 1     // in niedrigen Bildern nebeneinander
+            columns: ansicht.height < 500 ? 2 : 1     // in niedrigen Bildern nebeneinander
             columnSpacing: 12; rowSpacing: ansicht.knapp ? 0 : 2
             component Zeile: Row {
                 property color farbe

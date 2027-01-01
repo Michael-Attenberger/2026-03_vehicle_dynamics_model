@@ -22,7 +22,7 @@ Item {
     Rectangle { anchors.fill: kamerawahl; radius: 4; color: Stil.flaeche; opacity: 0.92 }     // lesbar vor jedem Bild
     Auswahl {
         id: kamerawahl
-        x: 8; y: 8; implicitWidth: 148
+        x: 8; y: 8; implicitWidth: Math.max(120, Math.min(148, parent.width - 243))       // rechts daneben steht die Legende
         model: steuerung.kameranamen; currentIndex: bedienung.kamera.nummer
         onActivated: (i) => steuerung.waehleKamera(bedienung.bild, i)
         Accessible.name: "Kamera für Bild " + (bedienung.bild + 1)

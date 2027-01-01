@@ -1,0 +1,104 @@
+"""Instrumente: was Tacho, zweites Rundinstrument und Bordcomputer zeigen. Gezeichnet wird in der 3D-Szene."""
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from math import ceil, inf
+
+from modell import Elektrodaten, Verbrennerdaten
+from modell.einheiten import kilowattstunden, tempo_kmh, umdrehungen, zahl_text
+
+
+@dataclass(frozen=True)
+class Zeigerskala:
+    """Skala des zweiten Rundinstruments. Die Skala des Tachos ist immer gleich und steht in der 3D-Szene."""
+    einheit: str
+    von: float
+    bis: float
+    strich: float                # Abstand der Striche
+    teiler: float = 1.0          # durch ihn werden die Zahlen auf der Skala geteilt
+    rot_ab: float = inf
+    gruen_bis: float = -inf      # Hier lädt der Motor die Batterie
+
+
+@dataclass(frozen=True)
+class Instrumentenwerte:
+    """Anzeige eines Autos zu einem Zeitpunkt. Nur Daten."""
+    tempo: float                 # in km/h
+    zweiter: float               # Motordrehzahl in 1/min oder Leistung in kW
+    text: str                    # derselbe Wert als Text
+    zusatz: str                  # "Gang 3" oder "lädt"
+    skala: Zeigerskala
+    titel: str                   # Überschrift des Bordcomputers
+    zeilen: tuple                # Zeilen des Bordcomputers: Name und Wert
+
+
+class Tafel(ABC):
+    """Weiß, was ein Auto mit dieser Art von Antrieb anzeigt."""
+    DATEN = None                 # Antriebsdaten, zu denen die Tafel passt
+
+    def __init__(self, fahrzeug, titel):
+        self._titel, self._skala = titel, self._baue_skala(fahrzeug)
+
+    @classmethod
+    def fuer(cls, fahrzeug, titel):
+        """Die passende Tafel für dieses Fahrzeug."""
+        return next(art for art in cls.__subclasses__() if isinstance(fahrzeug.antriebsdaten, art.DATEN))(fahrzeug, titel)
+
+    def werte(self, zeile):
+        """`Instrumentenwerte` aus einer Zeile der Aufzeichnung als Wörterbuch."""
+        tempo, zeit, weg = float(tempo_kmh(zeile["u"], zeile["v"])), zeile["t"], zeile["weg"]
+        mittel = 3.6 * weg / zeit if zeit > 0 else tempo
+        fahrt = (("Strecke", self._mit_vorsatz(weg, "m")), ("Fahrzeit", f"{zahl_text(zeit, 1)} s"),
+                 ("Ø Tempo", f"{mittel:.0f} km/h"))
+        return Instrumentenwerte(tempo, *self._zweites(zeile), self._skala, self._titel, fahrt + self._zeilen(zeile))
+
+    @staticmethod
+    def _mit_vorsatz(wert, einheit):
+        """Ab 1000 mit „k“, zum Beispiel 1,25 km."""
+        return f"{wert:.0f} {einheit}" if wert < 999.5 else f"{zahl_text(wert / 1000, 2)} k{einheit}"
+
+    @abstractmethod
+    def _baue_skala(self, fahrzeug):
+        """`Zeigerskala` des zweiten Instruments."""
+
+    @abstractmethod
+    def _zweites(self, zeile):
+        """Wert des zweiten Instruments, derselbe als Text und ein Zusatz."""
+
+    @abstractmethod
+    def _zeilen(self, zeile):
+        """Zeilen des Bordcomputers, die nur dieser Antrieb hat."""
+
+
+class Verbrennertafel(Tafel):
+    """Motordrehzahl, Gang und Leistung."""
+    DATEN = Verbrennerdaten
+
+    def _baue_skala(self, fahrzeug):
+        return Zeigerskala("1/min", 0.0, 7000.0, 500.0, 1000.0, rot_ab=umdrehungen(fahrzeug.antriebsdaten.hoechstdrehzahl))
+
+    def _zweites(self, zeile):
+        drehzahl = umdrehungen(zeile["motordrehzahl"])
+        return drehzahl, str(round(drehzahl / 10) * 10), f"Gang {zeile['gang']:.0f}"
+
+    def _zeilen(self, zeile):
+        return ("Gang", f"{zeile['gang']:.0f}"), ("Leistung", f"{zeile['leistung'] / 1e3:.0f} kW")
+
+
+class Elektrotafel(Tafel):
+    """Leistung, Ladezustand und Energie."""
+    DATEN = Elektrodaten
+
+    def _baue_skala(self, fahrzeug):
+        laden = 50.0 * ceil(fahrzeug.antriebsdaten.ladeleistung / 50e3)
+        return Zeigerskala("kW", -laden, 50.0 * ceil(fahrzeug.leistung / 50e3), 25.0, gruen_bis=0.0)
+
+    def _zweites(self, zeile):
+        leistung = zeile["leistung"] / 1e3
+        rund = round(leistung)
+        return leistung, str(rund).replace("-", "−"), "lädt" if rund < 0 else ""
+
+    def _zeilen(self, zeile):
+        wh = {n: 1000 * kilowattstunden(zeile[n]) for n in ("verbraucht", "zurueckgewonnen")}
+        return (("Ladezustand", f"{zahl_text(100 * zeile['ladezustand'], 1)} %"),
+                ("Verbraucht", self._mit_vorsatz(wh["verbraucht"], "Wh")),
+                ("Zurückgewonnen", self._mit_vorsatz(wh["zurueckgewonnen"], "Wh")))

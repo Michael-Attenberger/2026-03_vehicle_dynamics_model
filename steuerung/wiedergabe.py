@@ -11,7 +11,7 @@ class Wiedergabe:
 
     def __init__(self, anzeige, geaendert):
         self._anzeige, self._geaendert = anzeige, geaendert
-        self.a, self.b = AutoZustand(), AutoZustand()
+        self.a, self.b = AutoZustand("A"), AutoZustand("B")
         self.zeit, self.tempo = 0.0, 1.0
         self.spielt = self.live = False
         self._buehne, self._spuren = Buehne(), (None, None)
@@ -103,7 +103,8 @@ class Wiedergabe:
                 self.zeit, (self.a.lage, self.b.lage), anzeige.bilder(self.a) if lauf else (),
                 tuple((lauf.strecke.beruehrt_um <= self.zeit).tolist()) if lauf else (),
                 None if self.live else self.zeit * self.JE_SEKUNDE,
-                anzeige.kraefte, anzeige.schwimmwinkel, anzeige.spur, anzeige.verstaerkung, self._buehne, self._spuren)
+                anzeige.kraefte, anzeige.schwimmwinkel, anzeige.spur, anzeige.verstaerkung, anzeige.instrumente,
+                anzeige.bordcomputer, self._buehne, self._spuren)
             self._bildstand = anzeige.stand
         return self._bild
 

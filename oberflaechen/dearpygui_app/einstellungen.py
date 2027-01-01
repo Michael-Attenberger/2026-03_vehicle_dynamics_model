@@ -67,7 +67,8 @@ class Einstellungsspalte:
         with b.karte("Anzeigen"):
             self._schalter = {name: b.schalter(text, tun) for name, text, tun in (
                 ("kraefte", "Kräfte an den Rädern", a.setzeKraefte), ("schwimmwinkel", "Schwimmwinkel", a.setzeSchwimmwinkel),
-                ("spur", "Reifenspuren", a.setzeSpur), ("dreht_mit", "Draufsicht dreht mit", a.setzeDrehtMit))}
+                ("spur", "Reifenspuren", a.setzeSpur), ("instrumente", "Instrumente", a.setzeInstrumente),
+                ("bordcomputer", "Bordcomputer", a.setzeBordcomputer), ("dreht_mit", "Draufsicht dreht mit", a.setzeDrehtMit))}
             with dpg.group(horizontal=True):
                 dpg.add_text("Neigung")
                 self._neigung = b.auswahl([name for _, name in Gestaltung.VERSTAERKUNGEN],
@@ -120,9 +121,10 @@ class Einstellungsspalte:
         e, frei = self._e, not self._st.beschaeftigt
         dpg.configure_item(self._fahrzeug, items=e.fahrzeuge)
         dpg.set_value(self._fahrzeug, e.fahrzeug)
-        for k, wert in e.regler.items():
-            if k in self._regler:
-                self._regler[k].setze(wert)
+        for k, feld in self._regler.items():
+            dpg.configure_item(feld.element, show=k in e.regler)         # Rekuperation gibt es nur bei Elektroautos
+            if k in e.regler:
+                feld.setze(e.regler[k])
         dpg.set_value(self._antrieb, Gestaltung.ANTRIEBSNAMEN[e.regler["antrieb"]])
         for feld, text, name, belag in zip(self._belaege, self._seiten, e.seiten, (e.links, e.rechts)):
             dpg.set_value(feld, belag)

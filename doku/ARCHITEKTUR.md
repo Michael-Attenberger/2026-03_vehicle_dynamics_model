@@ -1,10 +1,10 @@
 # Softwarearchitektur: Fahrdynamik-Modell
 
-Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027**, danach an das fertige Programm angepasst. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
+Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
 
 Dieses Dokument richtet sich an alle, die das Programm freigeben, bauen oder später ändern. Die Gliederung folgt der verbreiteten Vorlage arc42.
 
-Beschrieben ist das **fertige Programm** vom 01.01.2027. Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
+Beschrieben ist das **fertige Programm 2.3**. Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und in [Abschnitt 13](#13-änderungen-in-version-23) gesammelt. Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
 
 ## 1. Ziele
 
@@ -107,7 +107,7 @@ flowchart TB
 | Manöver | `manoever/` | regelt Start, Ablauf und Ende einer Fahrt | `Auftrag`, `Lauf`, `Manoever`, `Manoeverkatalog`, `Tasten` | nein |
 | Ausgabe | `ausgabe/` | schreibt Messwerte und Einstellungen, überschreibt nie | `Ergebnisordner`, `CsvSchreiber` | nein |
 | Steuerung | `steuerung/` | verbindet Eingaben, Fahrten, Wiedergabe und Export | `Steuerung`, `Bildzustand`, `Ereignis`, `Gestaltung` und die drei Schnittstellen `Oberflaeche`, `Bildquelle`, `Aufnahme` | nein |
-| 3D-Szene | `szene/` | zeichnet Autos, Strecke, Kräfte und Diagramm-PNG, schreibt Videos | `Bildprozess`, `SzenenBruecke`, `DiagrammBruecke`, QML-Bausteine `Bildwand` und `Diagramm` | ja |
+| 3D-Szene | `szene/` | zeichnet Autos, Strecke, Kräfte, Instrumente **(2.3)** und Diagramm-PNG, schreibt Videos | `Bildprozess`, `SzenenBruecke`, `DiagrammBruecke`, QML-Bausteine `Bildwand` und `Diagramm` | ja |
 | FluentWinUI3 | `oberflaechen/fluent/` | Fenster im Stil von Windows 11 | `FluentOberflaeche` | ja |
 | Flet | `oberflaechen/flet_app/` | Fenster mit Flet | `FletOberflaeche` | nein |
 | Dear PyGui | `oberflaechen/dearpygui_app/` | Fenster mit Dear PyGui | `DearPyGuiOberflaeche` | nein |
@@ -177,18 +177,18 @@ Diese Tabelle prüft D1 automatisch. Was nicht darin steht, ist verboten. Die St
 
 | Baustein | Oberklassen («abstract») | Weitere Klassen | Diagramm |
 |---|---|---|---|
-| Rechenkern | – | `Simulation`, `Fahrzeugmodell`, `RungeKutta4`, `Rad`, `Reifen`, `Lenkung`, `Antrieb`, `Bremse`, `AbsRegler`, `Startzustand`, `Aufzeichnung`, `Fahrbahn`, `Fahrzeug`, `Fahrzeugkatalog`, `EigenesFahrzeug`, `Stellgroesse`, `Auswahl`. Nur Daten: `Eingaben`, `Stellwerte`, `Fahrzustand`, `Bewegung`, `Radlage` | [U2](UML.md#u2-klassen-des-rechenkerns) |
+| Rechenkern | – | `Simulation`, `Fahrzeugmodell`, `RungeKutta4`, `Rad`, `Reifen`, `Lenkung`, `Antrieb`, `Bremse`, `AbsRegler`, `Startzustand`, `Aufzeichnung`, `Fahrbahn`, `Fahrzeug`, `Fahrzeugkatalog`, `EigenesFahrzeug`, `Stellgroesse`, `Auswahl`. Nur Daten: `Eingaben`, `Stellwerte`, `Fahrzustand`, `Bewegung`, `Radlage`. **(2.3):** `Antrieb` und `Antriebsdaten` werden Oberklassen, dazu `Verbrenner`, `Elektroantrieb`, `Getriebe`, `Batterie`, `Verbrennerdaten`, `Elektrodaten`, `Antriebsstand` | [U2](UML.md#u2-klassen-des-rechenkerns), [U19](UML.md#u19-klassen-des-antriebs) |
 | Manöver | `Manoever`, `Bremsmanoever`, `Fahrer` | `Auftrag`, `Lauf`, `Manoeverkatalog`, `Tasten`, `Tempomat`, `Strecke` und die Unterklassen | [U3](UML.md#u3-klassen-der-manöver), [U15](UML.md#u15-klassen-von-fahrer-und-strecke) |
 | Ausgabe | – | `Ergebnisordner`, `CsvSchreiber` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe) |
-| Steuerung | `Oberflaeche`, `Bildquelle`, `Aufnahme`, `Kamera`, `Messgroesse` | `Steuerung`, `Einstellungen`, `Fahrten`, `Wiedergabe`, `LiveFahrt`, `Export`, `Anzeige`, `Tastatur`, `AutoZustand`, `Ereignis`, `Gestaltung` und die Unterklassen von Kamera und Messgröße. Nur Daten: `Bildzustand`, `Autolage`, `Buehne`, `Spurdaten`, `Kamerabild`, `Kamerastellung`, `Diagrammdaten`, `Diagrammblatt`, `Ablesung`, `Achse`, `Fahrttext`, `Farben`, `Bild`, `Aufnahmestand` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe), [U14](UML.md#u14-klassen-der-kameras-und-diagramme), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
-| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
+| Steuerung | `Oberflaeche`, `Bildquelle`, `Aufnahme`, `Kamera`, `Messgroesse` | `Steuerung`, `Einstellungen`, `Fahrten`, `Wiedergabe`, `LiveFahrt`, `Export`, `Anzeige`, `Tastatur`, `AutoZustand`, `Ereignis`, `Gestaltung` und die Unterklassen von Kamera und Messgröße. Nur Daten: `Bildzustand`, `Autolage`, `Buehne`, `Spurdaten`, `Kamerabild`, `Kamerastellung`, `Diagrammdaten`, `Diagrammblatt`, `Ablesung`, `Achse`, `Fahrttext`, `Farben`, `Bild`, `Aufnahmestand`. **(2.3):** `Tafel` als Oberklasse von `Verbrennertafel` und `Elektrotafel`, dazu `Instrumentenwerte` und `Zeigerskala` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe), [U14](UML.md#u14-klassen-der-kameras-und-diagramme), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
+| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 | Oberflächen | – | `Oberflaechenkatalog`, `Eintrag`, `FluentOberflaeche`, `FluentBruecke`, `FletOberflaeche`, `DearPyGuiOberflaeche`. In Flet und Dear PyGui je eine Klasse pro Teil des Fensters, dazu `Anzeigeprogramm` (Flet) und `Nebentakt` (Dear PyGui) | [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 
 ### Verwendete Muster
 
 | Muster | Wo | Nutzen |
 |---|---|---|
-| Strategie | `Manoever`, `Fahrer`, `Kamera`, `Messgroesse` | Varianten sind austauschbar. Der Aufrufer muss nicht wissen, welche er benutzt. |
+| Strategie | `Manoever`, `Fahrer`, `Kamera`, `Messgroesse`, neu `Antrieb` und `Tafel` **(2.3)** | Varianten sind austauschbar. Der Aufrufer muss nicht wissen, welche er benutzt. |
 | Zusammensetzen statt vererben | `Simulation`, `Rad`, Manöver mit Fahrer und Strecke | Teile lassen sich einzeln prüfen |
 | Fassade | `Steuerung` | Jede Oberfläche kennt nur ein Objekt |
 | Beobachter | `Ereignis` | Die Steuerung muss die Oberfläche nicht kennen |
@@ -208,6 +208,8 @@ Diese Tabelle prüft D1 automatisch. Was nicht darin steht, ist verboten. Die St
 | Zustände des Programms | [U11](UML.md#u11-zustände-des-programms) |
 | Start und Wahl der Oberfläche | [U17](UML.md#u17-start-und-wahl-der-oberfläche) |
 | 3D-Bild in Flet und Dear PyGui | [U18](UML.md#u18-3d-bild-in-flet-und-dear-pygui) |
+| Elektroantrieb **(2.3)** | [U20](UML.md#u20-zustände-des-elektroantriebs) |
+| Vom Motor zum Zeiger **(2.3)** | [U21](UML.md#u21-vom-motor-zum-zeiger) |
 
 **Zeitbudget beim freien Fahren:** Bei 60 Bildern pro Sekunde bleiben 16,7 ms je Bild. Das Modell braucht auf einem Apple M1 rund 0,09 s Rechenzeit je Sekunde Fahrt, also etwa 1,5 ms je Bild. Der Rest bleibt für das Zeichnen.
 
@@ -288,6 +290,11 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | E19 | In Dear PyGui übernimmt ein Thread den Takt, solange das Fenster minimiert ist | Dear PyGui kehrt aus dem Zeichnen nicht zurück, der Export stünde still | Export bei minimiertem Fenster anhalten. Das widerspricht D10. | eine Sperre und eine eigene Klasse `Nebentakt` |
 | E20 | Flet zeigt bewegte 3D-Bilder halb so fein, stehende in voller Auflösung | In voller Auflösung wären es nur 17 Bilder pro Sekunde | immer volle oder immer halbe Auflösung | Beim Anhalten wird das Bild nach 0,25 s scharf |
 | E21 | Das Anzeigeprogramm von Flet selbst laden und prüfen | Flet vergleicht keine Prüfsumme | Flet laden lassen | Bei einer neuen Version von Flet sind auch die Prüfsummen in `anzeigeprogramm.py` zu ändern |
+| E22 | **(2.3)** Elektroautos sind eigene Fahrzeuge in `fahrzeuge.json` | Gewicht, Schwerpunkt, Federn und Reifen gehören zum Antrieb dazu. Auswahl, Vergleich, Speichern und eigene Fahrzeuge funktionieren ohne neue Bedienung | Umschalter „Verbrenner oder Elektro“ für jedes Fahrzeug | sechs statt drei Einträge in der Liste |
+| E23 | **(2.3)** Das Getriebe berechnet nur Gang und Drehzahl, nicht die Zugkraft | Alle 29 Referenzfahrten bleiben gleich, alte Dateien ergeben dieselben Werte | Motorkennlinie und Zugkraft je Gang | Die Drehzahl ist eine Anzeige, kein Motormodell. Die SPEC nennt das als Grenze |
+| E24 | **(2.3)** Instrumente einmal in QML in der `Bildwand` zeichnen | gleich in allen Oberflächen, automatisch in PNG und Video | je Oberfläche eigene Instrumente bauen, also dreimal | In Flet sind sie im bewegten Bild halb so fein wie das übrige 3D-Bild |
+| E25 | **(2.3)** Rekuperation beim Bremsen ändert die Bremskraft je Rad nicht, nur die Aufteilung zwischen Motor und Reibbremse | Bremsweg und ABS bleiben vergleichbar, so arbeiten auch echte Autos | Motor bremst zusätzlich zur Reibbremse | Beim Hinterradantrieb wird weniger Energie zurückgewonnen, weil hinten nur 30 % gebremst wird |
+| E26 | **(2.3)** Werte für Instrumente beim Rechnen aufzeichnen | Zeitlupe und Zurückspringen zeigen exakt dieselben Zahlen wie die CSV-Datei | Gang und Energie erst beim Abspielen berechnen | sieben Zahlen mehr je Zeile |
 
 ## 10. Zuordnung: Anforderung, Baustein, Diagramm, Prüfung
 
@@ -313,6 +320,9 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | M19 Hilfe | `Gestaltung`, Hilfetext in `daten/hilfe.md`, jede Oberfläche | U1 | A17 |
 | M20 Moderne Oberfläche | `Oberflaeche` und Unterklassen, `Gestaltung`, `Farben` | U1, U16 | D9 |
 | M21 Drei Oberflächen | `Oberflaechenkatalog`, `Oberflaeche`, `Bildquelle` | U1, U16, U17, U18 | D6 bis D8 |
+| M22 Instrumente **(2.3)** | `Getriebe`, `Tafel` und Unterklassen, `Instrumente.qml`, `Rundinstrument.qml` | U1, U4, U5, U19, U21 | B19, A19, A21, C7, D13 |
+| M23 Bordcomputer **(2.3)** | `Batterie`, `Tafel`, `Anzeige`, `Tastatur`, `Bordcomputer.qml` | U1, U4, U5, U21 | B17, A20, A21 |
+| M24 Elektroantrieb **(2.3)** | `Antrieb`, `Elektroantrieb`, `Elektrodaten`, `Batterie` | U2, U10, U19, U20 | B14 bis B18, A19 |
 | S1 Neigung verstärken | `Auto.qml`, `Ansicht.qml` | U5 | A18 |
 | S2 Eigene Fahrzeuge | `Fahrzeugkatalog` | U1, U2 | A18 |
 | S3 Freie Fahrt wiederholen | `FreieFahrt`, `Auftrag` | U3, U9 | A18 |
@@ -341,10 +351,13 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | R12 | Drei Oberflächen bedeuten dreifache Pflege | Eine Variante bleibt hinter den anderen zurück | so viel wie möglich in `steuerung/`, D7 bei jeder Änderung, Varianten lassen sich weglassen (MO7) |
 | R13 | Freies Fahren ist in Flet und Dear PyGui nur mit nachgestellten Tastendrücken geprüft, nicht mit der echten Tastatur | Lenkung könnte verzögert reagieren | von Hand ausprobieren (O5 in der SPEC) |
 | R14 | Dear PyGui zeichnet nach dem Minimieren manchmal erst weiter, wenn sich die Maus bewegt | Das Bild steht kurz still | keine Abhilfe im Programm möglich. Rechnen und Speichern laufen weiter (E19). |
+| R15 | **(2.3)** Die Werte der Elektro-Fahrzeuge und Getriebe sind typische Annahmen | Verbrauch und Drehzahl gelten für kein bestimmtes Auto | Hinweis in der Hilfe, alle Werte stehen lesbar in `fahrzeuge.json` |
+| R16 | **(2.3)** Zeiger und Zahlen müssen in jedem Bild neu gezeichnet werden | Die Bildrate könnte sinken | Gemessen (D13): Mit und ohne Instrumente ist die Bildrate gleich, kein Zwischenspeicher nötig |
+| R17 | **(2.3)** Instrumente verdecken einen Teil des Bildes | Auto oder Strecke sind schlechter zu sehen | Platz in den Ecken, abschaltbar, Prüfung A21 |
 
 ## 12. Umbau des vorhandenen Programms
 
-Der Umbau ist seit dem 01.01.2027 fertig. Alle Funktionen der ersten Fassung sind erhalten geblieben. Neu sind der innere Aufbau und das Aussehen.
+Der Umbau auf Version 2.2 ist seit dem 01.01.2027 fertig. Alle Funktionen der ersten Fassung sind erhalten geblieben. Neu sind der innere Aufbau und das Aussehen.
 
 | Teil | Erste Fassung vom 31.12.2026 | Jetzt |
 |---|---|---|
@@ -369,3 +382,28 @@ Der Umbau ist seit dem 01.01.2027 fertig. Alle Funktionen der ersten Fassung sin
 Dabei ist ein Fehler aufgefallen, den es nur beim Zeichnen ohne Fenster gab: Qt zeichnete die 3D-Szene mit zu wenigen Bildpunkten und vergrößerte sie danach. Die Bilder in Flet und Dear PyGui sowie PNG und Video waren dadurch unscharf. Der Fehler ist behoben, und ein Test prüft die Schärfe.
 
 Welche Prüfungen bestanden sind und welche noch offen sind, steht in der [SPEC, Abschnitt 7](../SPEC.md#stand-der-abnahme).
+
+## 13. Änderungen in Version 2.3
+
+Die Modulgrenzen und die [Tabelle der erlaubten Importe](#erlaubte-importe) sind geblieben, wie sie waren. Neue Bibliotheken waren nicht nötig.
+
+| Modul | Datei | Änderung |
+|---|---|---|
+| Rechenkern | `modell/antrieb.py` | Oberklasse `Antrieb` und `Antriebsdaten`, `Verbrenner` mit der bisherigen Zugkraft |
+| | `modell/elektroantrieb.py` | neu: `Elektroantrieb`, `Batterie` |
+| | `modell/getriebe.py` | neu: `Getriebe` |
+| | `modell/fahrzeug.py`, `modell/katalog.py` | Antriebsdaten lesen, Regler für die Rekuperation nur bei Elektroautos |
+| | `modell/bremse.py` | Der `AbsRegler` berücksichtigt, was der Motor schon bremst |
+| | `modell/simulation.py`, `modell/aufzeichnung.py` | Antrieb nachführen, sieben neue Spalten |
+| Manöver | `manoever/fahrer.py` | `Tempomat` fragt den Antrieb nach der Pedalstellung |
+| | `manoever/spurwechsel.py`, `manoever/strecke.py` | Ergebnis nennt, wenn das Auto vor dem Ende der Strecke ausrollt |
+| Ausgabe | `ausgabe/csv_schreiber.py` | neue Spalten ganz rechts |
+| Steuerung | `steuerung/instrumente.py` | neu: `Tafel`, `Instrumentenwerte`, `Zeigerskala` |
+| | `steuerung/anzeige.py`, `steuerung/tastatur.py` | zwei Schalter, Tasten I und B |
+| | `steuerung/messgroesse.py` | Motordrehzahl und Leistung als Diagramm |
+| | `steuerung/autozustand.py`, `steuerung/bildzustand.py` | Instrumentenwerte gehören zur Lage eines Autos |
+| 3D-Szene | `szene/qml/Fahrszene/` | neu: `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml`. Die `Bildwand` verteilt den Platz |
+| Oberflächen | je eine Datei für die Einstellungen | zwei Schalter und der Regler für die Rekuperation, nur sichtbar bei Elektroautos |
+| Daten | `daten/fahrzeuge.json`, `daten/hilfe.md` | drei neue Fahrzeuge, Getriebewerte, neue Begriffe in der Hilfe |
+
+**Alte Dateien bleiben gültig:** Gespeicherte Fahrten und eigene Fahrzeuge aus Version 2.2 lassen sich weiter laden und ergeben dieselben Werte. Umgekehrt kennt Version 2.2 die neuen Fahrzeuge nicht und lehnt solche Dateien mit einer Meldung ab.

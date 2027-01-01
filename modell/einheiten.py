@@ -35,3 +35,8 @@ def schlupf_prozent(schlupf):
 def umdrehungen(rad_pro_s):
     """Drehzahl in Umdrehungen pro Minute."""
     return rad_pro_s * 60 / (2 * pi)
+
+
+def kilowattstunden(joule):
+    """Energie in kWh."""
+    return joule / 3.6e6

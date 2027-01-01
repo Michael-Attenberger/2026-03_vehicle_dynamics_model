@@ -11,7 +11,7 @@ class Radlage(NamedTuple):
     schlupf: float
     laengskraft: float          # in N
     last: float                 # Radlast in N
-    antrieb: float              # Antriebsmoment in Nm
+    antrieb: float              # Antriebsmoment in Nm, negativ = der Motor bremst
     faktor: float               # Faktor der Fahrbahn
 
 
@@ -20,11 +20,11 @@ class AbsRegler:
     ENDE = 4 / 3.6              # darunter ist das ABS aus, in m/s
 
     def begrenze(self, moment, lage):
-        """Bremsmoment in Nm, bei dem das Rad nicht blockiert."""
+        """Bremsmoment in Nm, bei dem das Rad nicht blockiert. Was der Motor schon bremst, zählt mit."""
         reifen, radius = lage.rad.reifen, lage.rad.radius
         ziel = 0.75 * reifen.bester_schlupf(lage.last, lage.faktor)
         erlaubt = -lage.laengskraft * radius + 1.5e4 * radius / 0.32 * (lage.schlupf + ziel) * lage.last / reifen.nennlast
-        return min(moment, max(0.0, erlaubt))
+        return min(moment, max(0.0, erlaubt + min(0.0, lage.antrieb)))
 
 
 class Bremse:

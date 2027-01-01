@@ -1,4 +1,4 @@
-"""Abnahme B5, B6, B8 bis B11, C2, C5 und Wiederholbarkeit."""
+"""Abnahme B5, B6, B8 bis B11, C2, C5, C7 und Wiederholbarkeit. B14 wiederholt alles mit den Elektroautos."""
 import json
 import unittest
 from math import degrees
@@ -10,23 +10,35 @@ from manoever import Auftrag, Lauf, Manoever, Manoeverkatalog, Tasten
 from modell import Startzustand
 from modell.einheiten import G
 
-from ..hilfe import FAHRZEUGE, NAMEN, auftrag, fahre, zufallsfahrt
+from ..hilfe import ELEKTRO, FAHRZEUGE, NAMEN, VERBRENNER, auftrag, fahre, zufallsfahrt
 
 
 def tempo(aufzeichnung):
     return np.hypot(aufzeichnung.spalte("u"), aufzeichnung.spalte("v"))
 
 
-class Kreisfahrt(unittest.TestCase):
+class Kreisfahrt:
+    """Wie alle Klassen hier doppelt: einmal für Verbrenner, einmal für Elektroautos. So laufen sie gleichzeitig."""
+    namen = ()
+
     def test_b5_haftgrenze(self):
-        for name in NAMEN:
+        for name in self.namen:
             lauf = fahre(name, "kreis")
             self.assertEqual(lauf.grund, "Grenze")
             self.assertTrue(0.75 <= lauf.manoever.ay_max <= 0.95, (name, lauf.manoever.ay_max))
 
     def test_glatte_fahrbahn(self):
-        self.assertLess(fahre("Limousine", "kreis", "Schnee").manoever.ay_max, 0.26)
-        self.assertLess(fahre("Kleinwagen", "kreis", "Eis").manoever.ay_max, 0.11)
+        klein, limousine, _ = self.namen
+        self.assertLess(fahre(limousine, "kreis", "Schnee").manoever.ay_max, 0.26)
+        self.assertLess(fahre(klein, "kreis", "Eis").manoever.ay_max, 0.11)
+
+
+class KreisfahrtVerbrenner(Kreisfahrt, unittest.TestCase):
+    namen = VERBRENNER
+
+
+class KreisfahrtElektro(Kreisfahrt, unittest.TestCase):
+    namen = ELEKTRO
 
 
 class Lenksprung(unittest.TestCase):
@@ -40,9 +52,11 @@ class Lenksprung(unittest.TestCase):
             self.assertAlmostEqual(lauf.aufzeichnung.spalte("ay")[-50:].mean(), 4.0, delta=0.3)
 
 
-class Bremsen(unittest.TestCase):
+class Bremsen:
+    namen = ()
+
     def test_b8_mit_und_ohne_abs(self):
-        for name in NAMEN:
+        for name in self.namen:
             mit, ohne = fahre(name, "bremsen"), fahre(name, "bremsen", abs_an=False)
             ideal = (100 / 3.6) ** 2 / (2 * FAHRZEUGE[name].reibwert * G)
             self.assertTrue(ideal < mit.manoever.bremsweg <= 1.15 * ideal, (name, mit.manoever.bremsweg, ideal))
@@ -53,12 +67,12 @@ class Bremsen(unittest.TestCase):
             self.assertTrue((a.je_rad("lage")[tempo(a) > 2] == a.NORMAL).all())         # kein Rad blockiert
 
     def test_b7_nicken(self):
-        for name in NAMEN:
+        for name in self.namen:
             nick = degrees(fahre(name, "bremsen").aufzeichnung.spalte("nick").max())
             self.assertTrue(2 <= nick <= 4, (name, nick))
 
     def test_b9_kurve(self):
-        for name in NAMEN:
+        for name in self.namen:
             mit, ohne = fahre(name, "kurve"), fahre(name, "kurve", abs_an=False)
             self.assertLess(abs(mit.manoever.nach_aussen), 2.0)
             self.assertGreater(ohne.manoever.nach_aussen, 3.0)
@@ -69,7 +83,7 @@ class Bremsen(unittest.TestCase):
             self.assertLess(abs((y[-1] - y[0]) * np.cos(kurs) - (x[-1] - x[0]) * np.sin(kurs)), 1.0)
 
     def test_b10_mu_split(self):
-        for name in NAMEN:
+        for name in self.namen:
             for abs_an in (True, False):
                 lauf = fahre(name, "bremsen", "trocken", "Schnee", abs_an=abs_an, tempo=80.0)
                 self.assertGreater(lauf.manoever.drehung, 20)        # nach links, zur griffigen Seite
@@ -77,12 +91,22 @@ class Bremsen(unittest.TestCase):
 
     def test_zu_schnell_fuer_die_kurve(self):
         with self.assertRaisesRegex(ValueError, "höchstens .* km/h"):
-            Lauf(auftrag("Limousine", "kurve", "Eis"))
+            Lauf(auftrag(self.namen[1], "kurve", "Eis"))
 
 
-class Spurwechsel(unittest.TestCase):
+class BremsenVerbrenner(Bremsen, unittest.TestCase):
+    namen = VERBRENNER
+
+
+class BremsenElektro(Bremsen, unittest.TestCase):
+    namen = ELEKTRO
+
+
+class Spurwechsel:
+    namen, tempi = (), ()
+
     def test_b11_pylonen(self):
-        for name in NAMEN:
+        for name in self.namen:
             langsam, schnell = fahre(name, "spurwechsel"), fahre(name, "spurwechsel", tempo=80.0)
             self.assertEqual((langsam.strecke.anzahl_beruehrt, langsam.manoever.verfehlt), (0, 0), name)
             self.assertIn("Keine Pylone berührt", langsam.ergebnis)
@@ -91,30 +115,50 @@ class Spurwechsel(unittest.TestCase):
 
     def test_langsam_ohne_beruehrung(self):
         """Bis 60 km/h kommt jedes Fahrzeug sauber durch, sonst wäre langsamer schlechter."""
-        for name in NAMEN:
-            for v in (30.0, 40.0, 60.0):
+        for name in self.namen:
+            for v in self.tempi:
                 lauf = fahre(name, "spurwechsel", tempo=v)
                 self.assertEqual((lauf.strecke.anzahl_beruehrt, lauf.manoever.verfehlt), (0, 0), (name, v))
 
     def test_a9_schwerpunkt(self):
-        normal = fahre("SUV", "spurwechsel")
-        hoch = fahre("SUV", "spurwechsel", regler={"sp_hoehe": 0.9})
-        wieder = fahre("SUV", "spurwechsel")
+        name = self.namen[2]
+        normal = fahre(name, "spurwechsel")
+        hoch = fahre(name, "spurwechsel", regler={"sp_hoehe": 0.9})
+        wieder = fahre(name, "spurwechsel")
         self.assertGreater(*(np.abs(lauf.aufzeichnung.spalte("wank")).max() for lauf in (hoch, normal)))
         np.testing.assert_array_equal(normal.aufzeichnung.tabelle(), wieder.aufzeichnung.tabelle())
 
 
+class SpurwechselVerbrenner(Spurwechsel, unittest.TestCase):
+    namen, tempi = VERBRENNER, (30.0, 40.0, 60.0)
+
+
+class SpurwechselElektro(Spurwechsel, unittest.TestCase):
+    namen, tempi = ELEKTRO, (40.0, 60.0)
+
+    def test_rollt_vorher_aus(self):
+        """Ohne Gas bremst der Motor. Langsame Elektroautos erreichen das Ende nicht, und das Ergebnis sagt es."""
+        for lauf in (fahre("Kleinwagen BEV", "spurwechsel", tempo=30.0),
+                     fahre("Limousine BEV", "spurwechsel", regler={"rekuperation": 2.5})):
+            self.assertIn("Das Auto erreicht das Ende der Strecke nicht.", lauf.ergebnis)
+            self.assertNotIn("Gassen", lauf.ergebnis)
+        frei = fahre("Kleinwagen BEV", "spurwechsel", tempo=30.0, regler={"rekuperation": 0.0})
+        self.assertEqual((frei.strecke.anzahl_beruehrt, frei.manoever.verfehlt), (0, 0))
+
+
 class Wiederholen(unittest.TestCase):
     def test_a12_json(self):
-        erst = fahre("SUV", "bremsen", "nass", "trocken", regler={"masse": 1900.0, "antrieb": "hinten"})
-        noch = Lauf(Auftrag.aus_json(erst.auftrag.als_json())).bis_ende()
-        np.testing.assert_array_equal(erst.aufzeichnung.tabelle(), noch.aufzeichnung.tabelle())
+        for name, regler in (("SUV", {}), ("SUV BEV", {"rekuperation": 1.5})):
+            erst = fahre(name, "bremsen", "nass", "trocken", regler={"masse": 1900.0, "antrieb": "hinten"} | regler)
+            noch = Lauf(Auftrag.aus_json(erst.auftrag.als_json())).bis_ende()
+            np.testing.assert_array_equal(erst.aufzeichnung.tabelle(), noch.aufzeichnung.tabelle())
 
     def test_fehlerhafte_dateien(self):
         gut = auftrag("SUV", "bremsen").als_json()
         for schlecht in ("", "[]", "{}", gut.replace("SUV", "Panzer"), gut.replace("2100", "99"),
                          gut.replace('"bremsen"', '"fliegen"'), gut.replace('"trocken"', '"Lava"'),
                          gut.replace("2100.0", "NaN"), gut.replace("2100.0", '"x"'),
+                         gut.replace('"masse"', '"rekuperation"'),       # gibt es beim Verbrenner nicht
                          gut.replace('"eingaben": []', '"eingaben": [[1, 2]]'),
                          gut.replace('"eingaben": []', '"eingaben": [[1, 2, 1e9]]')):
             with self.assertRaises(ValueError, msg=schlecht[:80]):
@@ -122,10 +166,10 @@ class Wiederholen(unittest.TestCase):
 
 
 class Referenzfahrten:
-    """C5: Die Fahrten sind dieselben wie vor dem objektorientierten Umbau."""
+    """C5 und C7: Die Fahrten sind dieselben wie vor dem Umbau und vor dem Elektroantrieb."""
     fahrzeug = ""
 
-    def test_c5_wie_vor_dem_umbau(self):
+    def test_c5_c7_wie_vorher(self):
         faelle = json.loads((Path(__file__).parent / "referenz.json").read_text("utf-8"))
         faelle = [f for f in faelle if f["auftrag"]["fahrzeug"] == self.fahrzeug]
         self.assertGreaterEqual({f["auftrag"]["manoever"] for f in faelle},
@@ -185,7 +229,9 @@ class FreiesFahren(unittest.TestCase):
         lauf = zufallsfahrt(Lauf(auftrag("Limousine", "frei", "trocken", "nass")), 300 * 100)
         self.assertEqual((lauf.dauer, lauf.grund), (300, ""))
         a = lauf.aufzeichnung
-        self.assertTrue(np.isfinite(a.tabelle()).all())
+        tabelle = a.tabelle()[:, ~np.isnan(a.tabelle()[0])]      # ohne Ladezustand und Energie
+        self.assertTrue(np.isfinite(tabelle).all())
+        self.assertEqual(tabelle.shape[1], len(a.SPALTEN) - 3)
         v = tempo(a)
         self.assertGreater(v.max(), 15)
         # keine Sprünge: Weg pro Zeile passt zum Tempo
@@ -193,7 +239,12 @@ class FreiesFahren(unittest.TestCase):
         self.assertLess(np.abs(weg - 0.01 * (v[1:] + v[:-1]) / 2).max(), 0.01)
 
     def test_s3_wiederholen(self):
-        lauf, tasten = Lauf(auftrag("Kleinwagen", "frei")), Tasten()
+        for name in ("Kleinwagen", "Kleinwagen BEV"):
+            with self.subTest(name):
+                self.fahre_und_wiederhole(name)
+
+    def fahre_und_wiederhole(self, name):
+        lauf, tasten = Lauf(auftrag(name, "frei")), Tasten()
         for n in range(600):
             tasten.taste("gas", n < 450)
             tasten.taste("links", 200 < n < 260)
@@ -204,7 +255,12 @@ class FreiesFahren(unittest.TestCase):
         np.testing.assert_array_equal(lauf.aufzeichnung.tabelle(), noch.aufzeichnung.tabelle())
 
     def test_anfahren_und_anhalten(self):
-        lauf, tasten = Lauf(auftrag("SUV", "frei")), Tasten()
+        for name in ("SUV", "SUV BEV"):
+            with self.subTest(name):
+                self.fahre_an_und_halte(name)
+
+    def fahre_an_und_halte(self, name):
+        lauf, tasten = Lauf(auftrag(name, "frei")), Tasten()
         tasten.taste("gas", True)
         for _ in range(500):
             lauf.block(tasten.eingaben(lauf.sim))

@@ -1,4 +1,4 @@
-"""Abnahme A4, A7 und A18 im Fenster der Standard-Variante. Öffnet kurz ein Fenster."""
+"""Abnahme A4, A7, A18 und A20 im Fenster der Standard-Variante. Öffnet kurz ein Fenster."""
 import time
 import unittest
 
@@ -64,6 +64,17 @@ class Fluent(unittest.TestCase):
         art = QEvent.Type.KeyPress if unten else QEvent.Type.KeyRelease
         QCoreApplication.sendEvent(self.fenster, QKeyEvent(art, taste, Qt.KeyboardModifier.NoModifier))
 
+    def kurztaste(self, name):
+        """Löst das `Shortcut` dieser Taste aus. Mit echten Tasten ginge das nur, solange kein anderes Fenster vorn ist."""
+        frage = QKeyEvent(QEvent.Type.ShortcutOverride, Qt.Key[f"Key_{name}"], Qt.KeyboardModifier.NoModifier)
+        frage.ignore()
+        QCoreApplication.sendEvent(self.fenster, frage)
+        self.assertFalse(frage.isAccepted(), name)               # sonst bekäme das Shortcut die Taste nie
+        kuerzel, = [k for e in self.elemente("Main_") + self.elemente("QQuickItem") for k in e.children()
+                    if k.metaObject().className() == "QQuickShortcut" and k.property("sequence") == name]
+        kuerzel.activated.emit()
+        self.laufen()
+
     def rechne(self, welche):
         self.st.berechne(welche)
         self.laufen(lambda: not self.st.beschaeftigt)
@@ -96,10 +107,52 @@ class Fluent(unittest.TestCase):
         self.laufen(lambda: st.wiedergabe.a.lage.werte[6] > 1)
         self.taste(Qt.Key.Key_A, False)
         self.laufen(lambda: abs(st.wiedergabe.a.lage.werte[6]) < 0.5)
+        for an in (not st.anzeige.bordcomputer, st.anzeige.bordcomputer):
+            self.kurztaste("B")
+            self.assertEqual((st.anzeige.bordcomputer, st.live.laeuft), (an, True))
         self.taste(Qt.Key.Key_Escape)
         self.assertFalse(st.live.laeuft)
         self.rechne("B")
         self.assertIsNotNone(st.fahrten.b)
+
+    def schalte(self, text):
+        """Schalter mit dieser Beschriftung betätigen, wie mit der Maus."""
+        schalter, = [e for e in self.elemente("Schalter_") if e.property("text") == text]
+        an = not schalter.property("an")
+        schalter.geschaltet.emit(an)
+        self.laufen()
+        self.assertEqual(schalter.property("an"), an, text)
+
+    def test_a20_instrumente(self):
+        anzeige = self.st.anzeige
+        self.stand.manoever("Doppelter Spurwechsel")
+        self.rechne("A")
+        self.st.fahrten.entferneB()
+        self.laufen(lambda: len(self.elemente("Instrumente_")) == 1)
+        self.assertEqual(len(self.elemente("Bordcomputer_")), 0)
+        self.schalte("Instrumente")
+        self.schalte("Bordcomputer")
+        self.assertEqual((anzeige.instrumente, anzeige.bordcomputer), (False, True))
+        self.assertEqual((len(self.elemente("Instrumente_")), len(self.elemente("Bordcomputer_"))), (0, 1))
+        self.kurztaste("I")
+        self.kurztaste("B")
+        self.assertEqual((anzeige.instrumente, anzeige.bordcomputer), (True, False))
+        self.assertEqual((len(self.elemente("Instrumente_")), len(self.elemente("Bordcomputer_"))), (1, 0))
+
+    def test_rekuperation_nur_bei_elektroautos(self):
+        einstellungen = self.st.einstellungen
+        knopf, = [e for e in self.elemente("Knopf_") if e.property("text") == "Fahrzeugdaten ändern …"]
+        knopf.clicked.emit()
+        for fahrzeug, anzahl in (("Limousine", 0), ("Limousine BEV", 1), ("Limousine", 0)):
+            einstellungen.setzeFahrzeug(fahrzeug)
+            self.laufen()
+            felder = [e for e in self.elemente("Zahlenfeld_") if e.property("modelData")["schluessel"] == "rekuperation"]
+            self.assertEqual(len(felder), anzahl, fahrzeug)
+            if felder:
+                felder[0].eingabe.emit("1,5")
+                self.laufen()
+                self.assertEqual((einstellungen.regler["rekuperation"], felder[0].property("wert")), (1.5, 1.5))
+        knopf.clicked.emit()
 
     def test_keine_meldungen_von_qml(self):
         self.laufen()

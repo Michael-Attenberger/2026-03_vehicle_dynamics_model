@@ -1,9 +1,9 @@
 # 2026-03_vehicle_dynamics_model
 The vehicle dynamics of a passenger car are simulated and animated based on a two-track model.
 
-Das Programm berechnet, wie sich ein Pkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
+Das Programm berechnet, wie sich ein Pkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Zur Wahl stehen drei Autos mit Verbrennungsmotor und drei Elektroautos. Tacho, Drehzahl- oder Leistungsanzeige und ein Bordcomputer sind im Bild zu sehen. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
 
-![Das Programm mit vier Ansichten, Zeitleiste und zwei Diagrammen](doku/bilder/oberflaeche_fluent_hell.png)
+![Das Programm mit vier Ansichten, Instrumenten, Zeitleiste und zwei Diagrammen](doku/bilder/oberflaeche_fluent_hell.png)
 
 ## Installieren
 
@@ -59,7 +59,7 @@ fahrt <- read.csv2("ergebnisse/DATEINAME.csv", check.names = FALSE, fileEncoding
 .venv/bin/python -m tests.alle
 ```
 
-Das dauert etwa eine Minute. Dabei öffnen sich mehrmals kurz Fenster. Sie dürfen nicht minimiert werden. Für Oberflächen, die nicht installiert sind, werden die Prüfungen übersprungen.
+Das dauert etwa eineinhalb Minuten. Dabei öffnen sich mehrmals kurz Fenster. Sie dürfen nicht minimiert werden. Für Oberflächen, die nicht installiert sind, werden die Prüfungen übersprungen.
 
 ## Lizenz
 

@@ -1,4 +1,4 @@
-"""Abnahme A13 und A14 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem zweiten Prozess."""
+"""Abnahme A13, A14 und A21 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem zweiten Prozess."""
 import time
 import unittest
 
@@ -72,9 +72,41 @@ class MitBildprozess(unittest.TestCase):
         self.st.setzeZeit(2.4)
         self.st.anzeige.waehleKamera(0, 2)                       # Draufsicht, groß
         self.st.anzeige.setzeVier(False)
+        self.st.anzeige.setzeInstrumente(False)
         fein, grob = self.hole(1600, 800, 2.0), self.hole(1600, 800, 1.0)
         mitte = np.s_[200:600, 400:1200]                         # dort steht keine Schrift
         self.assertLess(np.abs(fein[mitte] - grob[mitte]).mean(), 1.0)
+
+    def test_a21_instrumente(self):
+        """Instrumente und Bordcomputer liegen im Bild, und zwar nur, wenn sie an sind. Die Bildmitte bleibt frei."""
+        anzeige = self.st.anzeige
+        self.stand.rechne("B", fahrzeug="SUV BEV")
+        self.st.setzeZeit(1.5)
+        for vier in (True, False):
+            anzeige.setzeVier(vier)
+            bilder = {}
+            for schalter in ((False, False), (True, False), (False, True), (True, True)):
+                anzeige.setzeInstrumente(schalter[0])
+                anzeige.setzeBordcomputer(schalter[1])
+                bilder[schalter] = self.hole(1400, 900, 1.0)
+            leer = bilder.pop((False, False))
+            for schalter, bild in bilder.items():
+                anders = np.abs(bild - leer).max(axis=2) > 24
+                links, rechts = anders[:, :700].mean(), anders[:, 700:].mean()
+                self.assertGreater(min(links, rechts), 0.005, (vier, schalter))          # A links und B rechts
+                if not vier:
+                    self.assertEqual(anders[300:600, 560:840].sum(), 0, schalter)        # dort steht das Auto
+            self.assertGreater(np.abs(bilder[True, True] - bilder[True, False]).mean(), 0.5)
+        anzeige.setzeVier(True)
+        groessen = []
+        for an in (True, False):
+            anzeige.setzeInstrumente(an)
+            anzeige.setzeBordcomputer(an)
+            self.st.export.bildSpeichern()
+            self.warten(lambda: not self.st.export.laeuft)
+            bild = QImage(str(self.stand.dateien("*_Ansicht*.png")[-1])).convertToFormat(QImage.Format.Format_RGB32)
+            groessen.append(np.frombuffer(bild.constBits(), np.uint8).reshape(1080, 1920, 4).astype(float))
+        self.assertGreater((np.abs(groessen[0] - groessen[1]).max(axis=2) > 24).mean(), 0.01)    # auch in der Datei
 
     def test_a14_png(self):
         self.st.setzeZeit(2.0)

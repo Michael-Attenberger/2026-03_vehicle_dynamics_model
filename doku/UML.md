@@ -1,12 +1,12 @@
 # UML-Diagramme: Fahrdynamik-Modell
 
-Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027**, danach an das fertige Programm angepasst. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 ## Lesehilfe
 
 - **Anzeigen:** GitHub zeigt die Diagramme direkt an, VS Code in der Markdown-Vorschau. Ein Zusatzprogramm ist nicht nötig.
 - **Bearbeiten:** Die Diagramme sind Text in der Schreibweise Mermaid. Es gibt keine Bilddateien, die veralten können.
-- **Ist-Stand:** Die Diagramme zeigen das fertige Programm. Alle Python-Klassen, ihre Oberklassen und die genannten Methoden sind mit dem Code verglichen (Prüfung C6).
+- **Stand:** Die Diagramme zeigen das fertige Programm 2.3 und sind mit dem Code verglichen (Prüfung C6). Was mit dieser Version dazukam, steht in der Liste [Neu in Version 2.3](#neu-in-version-23).
 - **Auswahl:** Jede Klasse kommt vor. Bei Werten und Methoden ist nur gezeigt, was für das Verständnis wichtig ist.
 - **«abstract»** steht für eine Oberklasse, von der es keine eigenen Objekte gibt. Methoden in Schrägschrift muss jede Unterklasse selbst ausfüllen.
 - **Schrägstrich vor einem Namen**, zum Beispiel `/tempo`: Der Wert wird berechnet und nicht gespeichert.
@@ -32,8 +32,22 @@ Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027**, danach an das fertige
 | [U16](#u16-klassen-der-austauschbaren-oberflächen) | Klassen: Oberflächen | Wie lässt sich die Oberfläche austauschen? |
 | [U17](#u17-start-und-wahl-der-oberfläche) | Sequenz: Start | Wie wird die gewünschte Oberfläche geladen? |
 | [U18](#u18-3d-bild-in-flet-und-dear-pygui) | Sequenz: 3D-Bild | Wie kommt die 3D-Szene in ein fremdes Fenster? |
+| [U19](#u19-klassen-des-antriebs) | Klassen: Antrieb | Was unterscheidet Verbrenner und Elektroauto? |
+| [U20](#u20-zustände-des-elektroantriebs) | Zustand: Elektroantrieb | Wann wird Strom verbraucht, wann zurückgewonnen? |
+| [U21](#u21-vom-motor-zum-zeiger) | Sequenz: Instrumente | Wie kommt ein Wert vom Motor auf den Tacho? |
 
 Kontext, Komponenten, Pakete und Verteilung stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+### Neu in Version 2.3
+
+| Diagramm | Neu oder geändert |
+|---|---|
+| U1 | Fall F12 |
+| U2 | `Antrieb` ist jetzt abstrakt, `Fahrzeug` bekommt `Antriebsdaten` |
+| U4 | `Anzeige` und `Bildzustand` mit zwei Schaltern, dazu `Instrumentenwerte`, `Zeigerskala` und `Tafel` mit zwei Unterklassen |
+| U5 | QML-Bausteine `Instrumente`, `Rundinstrument` und `Bordcomputer` |
+| U10 | Schritt „Antrieb“ erweitert, Schritt „Gang, Drehzahl, Energie“ neu |
+| U19, U20, U21 | ganz neu |
 
 ## U1 Anwendungsfälle
 
@@ -58,6 +72,7 @@ flowchart LR
         F9(["F9 Eigenes Fahrzeug sichern"])
         F10(["F10 Freie Fahrt wiederholen"])
         F11(["F11 Oberfläche und<br/>Farbschema wählen"])
+        F12(["F12 Instrumente und Bordcomputer<br/>ein- und ausblenden"])
     end
 
     V --- F1
@@ -72,6 +87,8 @@ flowchart LR
     F5 --- Z
 
     F9 -. "«extend»" .-> F1
+    F12 -. "«extend»" .-> F5
+    F12 -. "«extend»" .-> F4
     F3 -. "«include»" .-> F2
     F7 -. "«include»" .-> F2
     F10 -. "«include»" .-> F2
@@ -80,7 +97,7 @@ flowchart LR
 
 | Fall | Auslöser | Ergebnis | Wenn etwas nicht geht | SPEC |
 |---|---|---|---|---|
-| F1 | Auswahl, Regler oder Zahl links | neue Einstellung gilt für die nächste Fahrt | Meldung nennt den erlaubten Bereich, der alte Wert bleibt | M2, M3, M4 |
+| F1 | Auswahl, Regler oder Zahl links | neue Einstellung gilt für die nächste Fahrt | Meldung nennt den erlaubten Bereich, der alte Wert bleibt | M2, M3, M4, M24 |
 | F2 | „Fahrt A berechnen“ | Fahrt wird berechnet und abgespielt | Meldung, zum Beispiel „Das Tempo ist für diese Kurve zu hoch“ | M1, M5 bis M8 |
 | F3 | „Fahrt B berechnen“ | zweites, durchsichtiges Auto und gestrichelte Linien | Meldung, wenn Fahrt A fehlt oder ein anderes Manöver hat | M15 |
 | F4 | Manöver „Freies Fahren“ starten | Auto folgt den Tasten, danach normale Fahrt | Kippt das Auto, endet die Fahrt mit einer Meldung | M9 |
@@ -91,6 +108,7 @@ flowchart LR
 | F9 | Name eingeben, „Sichern“ | Fahrzeug erscheint in der Auswahl | Meldung, wenn der Name fehlt oder vergeben ist | S2 |
 | F10 | „Als Fahrt B wiederholen“ | gleiche Lenk- und Pedaleingaben mit anderem Fahrzeug oder anderer Fahrbahn | wie F3 | S3 |
 | F11 | Startbefehl mit `--oberflaeche`, Schalter „Dunkel“ | gewählte Variante, hell oder dunkel | Fehlt eine Bibliothek, nennt die Meldung den Befehl zum Installieren | M20, M21 |
+| F12 | Schalter „Instrumente“ oder „Bordcomputer“, Taste I oder B | Anzeige im Bild erscheint oder verschwindet sofort | – | M22, M23 |
 
 ## U2 Klassen des Rechenkerns
 
@@ -108,6 +126,7 @@ classDiagram
         +/tempo : float
         -_zustand : 32 Zahlen
         +schritt(eingaben)
+        +gas_fuer(moment) float
     }
     class Eingaben {
         <<unveränderlich>>
@@ -119,7 +138,10 @@ classDiagram
         +nachfuehren(ziel) float
     }
     class Antrieb {
-        +momente(gas, drehzahlen, tempo) je Rad
+        <<abstract>>
+        +/stand : Antriebsstand
+        +momente(gas, raeder, tempo) je Rad
+        siehe U19
     }
     class Bremse {
         +treten(pedal)
@@ -158,6 +180,8 @@ classDiagram
     Simulation ..> Eingaben : bekommt je Schritt
     RungeKutta4 ..> Stellwerte : gelten für den Schritt
 ```
+
+Welcher Antrieb eingebaut wird, entscheidet das Fahrzeug. `Simulation` benutzt beide Arten gleich, siehe [U19](#u19-klassen-des-antriebs).
 
 ### Auto, Räder und Reifen
 
@@ -254,7 +278,12 @@ classDiagram
         +moeglich : tuple
         +pruefe(wert) Meldung
     }
+    class Antriebsdaten {
+        <<abstract>>
+        siehe U19
+    }
 
+    Fahrzeug *-- "1" Antriebsdaten
     Fahrzeugkatalog o-- "*" Fahrzeug
     Fahrzeugkatalog o-- "*" EigenesFahrzeug
     Fahrzeug ..> Stellgroesse : prüft Zahlen
@@ -424,6 +453,7 @@ classDiagram
     class Anzeige {
         +vier : bool
         +kraefte, spur, schwimmwinkel : bool
+        +instrumente, bordcomputer : bool
         +verstaerkung : 1, 2 oder 3
         +waehleKamera(bild, nummer)
         +umschalten(bild)
@@ -537,7 +567,31 @@ classDiagram
         +zeit : float
         +umgefallen : je Pylone
         +kraefte, schwimmwinkel, spur : bool
+        +instrumente, bordcomputer : bool
         +verstaerkung : int
+    }
+    class Instrumentenwerte {
+        <<unveränderlich>>
+        +tempo, zweiter : float
+        +text, zusatz, titel : str
+        +zeilen : Name und Wert als Text
+    }
+    class Zeigerskala {
+        <<unveränderlich>>
+        +einheit : str
+        +von, bis, strich, teiler : float
+        +rot_ab, gruen_bis : float
+    }
+    class Tafel {
+        <<abstract>>
+        +fuer(fahrzeug, titel)$ Tafel
+        +werte(zeile) Instrumentenwerte
+    }
+    class Verbrennertafel {
+        Drehzahl, Gang, Leistung
+    }
+    class Elektrotafel {
+        Leistung, Ladezustand, Energie
     }
     class Autolage {
         <<unveränderlich>>
@@ -576,6 +630,11 @@ classDiagram
     }
 
     Bildzustand *-- "1..2" Autolage
+    Autolage *-- "1" Instrumentenwerte
+    Instrumentenwerte --> "1" Zeigerskala : zweites Instrument
+    Tafel <|-- Verbrennertafel
+    Tafel <|-- Elektrotafel
+    Tafel ..> Instrumentenwerte : erzeugt
     Bildzustand *-- "1 oder 4" Kamerabild
     Bildzustand --> "1" Buehne
     Bildzustand --> "1..2" Spurdaten
@@ -583,6 +642,7 @@ classDiagram
 ```
 
 - `Buehne` und `Spurdaten` sind groß und ändern sich selten. Der `Bildprozess` überträgt sie nur, wenn sie neu sind.
+- `Tafel` weiß, was ein Verbrenner und was ein Elektroauto anzeigt. `Tafel.fuer` liefert `AutoZustand` für jede Fahrt die passende Unterklasse. Die Skala des Tachos ist in jedem Fahrzeug gleich und steht deshalb in der 3D-Szene.
 - `Fahrttext` ist die Zeile unter den Diagrammen. `Gestaltung` liefert allen Oberflächen dieselben Farben, Texte und Tasten.
 
 ## U5 Bausteine der 3D-Szene
@@ -635,6 +695,23 @@ classDiagram
         <<QML>>
         +bild : 0 bis 3
         +legende : bool
+    }
+    class Instrumente {
+        <<QML>>
+        +werte : Instrumentenwerte
+        +farbe : Farbe der Fahrt
+        +nurText : bool
+    }
+    class Rundinstrument {
+        <<QML>>
+        +von, bis, wert : real
+        +rotAb, gruenBis : real
+    }
+    class Bordcomputer {
+        <<QML>>
+        +werte : Instrumentenwerte
+        +farbe : Farbe der Fahrt
+        +nurText, mitZahlen : bool
     }
     class KameraRig {
         <<QML>>
@@ -690,6 +767,11 @@ classDiagram
     Bildflaeche *-- "1" Szene
     Bildflaeche *-- "1" Kraefte
     Bildwand *-- "4" Ansicht
+    Bildwand *-- "2" Instrumente : Fahrt A und B
+    Bildwand *-- "2" Bordcomputer : Fahrt A und B
+    Instrumente *-- "2" Rundinstrument : Tacho und Drehzahl oder Leistung
+    Instrumente ..> AutoBruecke : liest Werte
+    Bordcomputer ..> AutoBruecke : liest Werte
     SzenenBruecke *-- "2" AutoBruecke : A und B
     Szene ..> SzenenBruecke : liest Werte
     Auto ..> AutoBruecke : liest Lage
@@ -710,6 +792,7 @@ classDiagram
 ```
 
 - Die Kraftpfeile liegen in einer eigenen Ebene über dem Auto. So verdeckt die Karosserie sie nicht.
+- Instrumente und Bordcomputer gehören zur `Bildwand`. Deshalb sind sie in allen drei Oberflächen, in PNG und Video gleich. Die `Bildwand` entscheidet auch, ob der Platz für Zeiger reicht.
 - Beim Speichern zeichnet der `Zeichner` immer 1920 x 1080 Bildpunkte, egal wie groß das Fenster ist.
 - `SzenenBruecke` und `DiagrammBruecke` sind die einzigen Stellen, an denen Werte der Steuerung in Qt-Eigenschaften übersetzt werden. FluentWinUI3 benutzt dieselben beiden Klassen.
 - Im Fenster von FluentWinUI3 übernimmt `Main.qml` die Rolle von `Bildflaeche`.
@@ -913,10 +996,12 @@ flowchart LR
     subgraph P1["1 Eingaben umsetzen"]
         direction TB
         Lenk["<b>Lenkung:</b> Lenkrad nachführen,<br/>höchstens 600 Grad pro Sekunde"] --> Reib["<b>Fahrbahn:</b> Reibwert<br/>an jedem Rad bestimmen"]
-        Reib --> Antrieb["<b>Antrieb:</b> Moment verteilen,<br/>Motorleistung begrenzen"]
+        Reib --> Antrieb["<b>Antrieb:</b> Moment verteilen,<br/>Leistung begrenzen. Beim Elektroauto<br/>ohne Gas: bremsen und laden"]
         Antrieb --> Brems["<b>Bremse:</b> Moment verteilen,<br/>70 % vorn, 30 % hinten"]
         Brems --> Abs{"ABS an und<br/>über 4 km/h?"}
         Abs -- ja --> Regel["<b>AbsRegler:</b> Moment je Rad begrenzen,<br/>damit es nicht blockiert"]
+        Abs -- nein --> Stand
+        Regel --> Stand["<b>Antrieb:</b> Gang und Drehzahl oder<br/>Leistung und Energie nachführen"]
     end
     subgraph P2["2 Bewegung rechnen"]
         direction TB
@@ -933,7 +1018,7 @@ flowchart LR
     P3 --> Ende(((" ")))
 ```
 
-- Bei „nein“ geht es jeweils direkt mit dem nächsten Teil weiter.
+- Fehlt ein Pfeil mit „nein“, geht es direkt mit dem nächsten Teil weiter.
 - „Kippt das Auto?“ heißt: Die Räder einer Seite sind länger als 50 ms in der Luft, oder der Wankwinkel ist über 15 Grad.
 
 **Eine Auswertung der Bewegungsgleichungen** übernimmt `Fahrzeugmodell`. Es fragt jedes `Rad` in dieser Reihenfolge ab: Einfederung, Radlast, Geschwindigkeit am Boden, Schlupf und Schräglauf, Reifenkraft. Danach werden alle Kräfte und Momente am Aufbau addiert. Die Formeln stehen in [SPEC.md, Abschnitt 6](../SPEC.md#6-technik-und-grenzen).
@@ -1127,6 +1212,8 @@ classDiagram
     Diagrammblatt o-- "1..2" Diagrammdaten
     Diagrammblatt o-- "1..2" Ablesung
 ```
+
+Motordrehzahl und Leistung **(2.3)** sind zwei weitere Objekte von `Einzelgroesse`, eine neue Klasse war dafür nicht nötig.
 
 Eine neue Kamera ist eine Unterklasse von `Kamera`. Mit `Anzeige.anmelden` erscheint sie in jeder Oberfläche. Das `Diagrammblatt` fasst die gezeigten Diagramme für die PNG-Datei zusammen.
 
@@ -1471,3 +1558,166 @@ sequenceDiagram
 - **Verzögerung:** Das gezeigte Bild ist rund zwei Bildschirmbilder alt, also etwa 0,03 s. **(Umsetzung)**
 - **Auflösung:** Dear PyGui bekommt immer die volle Auflösung. Flet bekommt bewegte Bilder halb so fein. Steht das Bild 0,25 s lang still, kommt es in voller Auflösung.
 - **Verstecktes Fenster:** Ist das Fenster minimiert, nimmt Flet keine Bilder mehr an. Sobald es wieder zu sehen ist, laufen sie weiter.
+
+## U19 Klassen des Antriebs
+
+Neu in Version 2.3. Vorher gab es nur eine Klasse `Antrieb`. Jetzt ist sie die Oberklasse von zwei Arten. Die `Antriebsdaten` gehören zum Fahrzeug und bauen den passenden Antrieb. So muss niemand abfragen, ob es ein Elektroauto ist.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class Fahrzeug {
+        <<unveränderlich>>
+        +antrieb : vorn, hinten oder allrad
+        +antriebsdaten : Antriebsdaten
+    }
+    class Antriebsdaten {
+        <<abstract>>
+        +REGLER : nur bei diesem Antrieb
+        +/reglerwerte : dict
+        +aus_json(eintrag)$ Antriebsdaten
+        +baue(fahrzeug, schritt)* Antrieb
+        +mit_reglern(werte) Antriebsdaten
+    }
+    class Verbrennerdaten {
+        <<unveränderlich>>
+        +gaenge : tuple
+        +achse : float
+        +leerlauf, hoechstdrehzahl : float
+    }
+    class Elektrodaten {
+        <<unveränderlich>>
+        +drehmoment, uebersetzung : float
+        +hoechsttempo : float
+        +kapazitaet : float
+        +ladeleistung, rekuperation : float
+    }
+    class Antrieb {
+        <<abstract>>
+        +/stand : Antriebsstand
+        +groesstes_moment(drehzahlen, tempo) float
+        +momente(gas, raeder, tempo) je Rad
+        -_zugkraft(umfang)* float
+        +moment_fuer(gas, groesstes)* float
+        +gas_fuer(moment, groesstes)* float
+        +beginnen(gas, raeder)*
+        +nachfuehren(gas, raeder, bremse)*
+    }
+    class Verbrenner {
+        Zugkraft wie in Version 2.2
+    }
+    class Elektroantrieb {
+        +WIRKUNGSGRAD : 0,9
+        +PEDAL_NULL : 10 %
+    }
+    class Getriebe {
+        +gang : int
+        +drehzahl : float
+        +waehlen(raddrehzahl, gas)
+        +nachfuehren(raddrehzahl, gas)
+    }
+    class Batterie {
+        +/ladezustand : float
+        +verbraucht : float
+        +zurueckgewonnen : float
+        +belasten(leistung, dauer)
+    }
+    class AbsRegler {
+        +begrenze(moment, lage) float
+    }
+    class Antriebsstand {
+        <<unveränderlich>>
+        +motordrehzahl : float
+        +gang : int
+        +leistung : float
+        +ladezustand : float
+        +verbraucht, zurueckgewonnen : float
+    }
+    class Simulation
+
+    Fahrzeug *-- "1" Antriebsdaten
+    Antriebsdaten <|-- Verbrennerdaten
+    Antriebsdaten <|-- Elektrodaten
+    Antriebsdaten ..> Antrieb : baut
+    Simulation *-- "1" Antrieb
+    Antrieb <|-- Verbrenner
+    Antrieb <|-- Elektroantrieb
+    Antrieb ..> Antriebsstand : liefert
+    Verbrenner *-- "1" Getriebe
+    Elektroantrieb *-- "1" Batterie
+    Elektroantrieb ..> AbsRegler : begrenzt Schlupf beim Laden
+```
+
+- `gas_fuer` beantwortet die Frage „Welche Pedalstellung ergibt dieses Moment?“. `Simulation` und `Tempomat` brauchen sie, weil beim Elektroauto ein Teil des Pedalwegs zum Laden dient.
+- `beginnen` stellt die Anzeige am Anfang der Fahrt ein, zum Beispiel den passenden Gang bei 100 km/h. Dabei vergeht keine Zeit.
+- Die Oberklasse verteilt das Moment auf die Räder und begrenzt durchdrehende Räder. Jede Unterklasse ergänzt nur, wie stark ihr Motor zieht.
+- `Getriebe` ändert die Zugkraft nicht. Deshalb bleiben alle bisherigen Fahrten gleich (Prüfung C7).
+- **Neuer Antrieb:** Ein Hybrid wäre eine weitere Unterklasse von `Antrieb` mit eigenen `Antriebsdaten`. Vorhandene Klassen bleiben unverändert.
+
+## U20 Zustände des Elektroantriebs
+
+Neu in Version 2.3. Der Zustand folgt in jedem Rechenschritt aus Gaspedal, Bremse und Tempo.
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> Rollt : Auto steht
+
+    Rollt --> Antreiben : Gas über 10 %
+    Antreiben --> Laden : Gas unter 10 %
+    Laden --> Antreiben : Gas über 10 %
+    Laden --> Rollt : Tempo unter 5 km/h
+    Laden --> Gemischt : Bremse getreten
+    Gemischt --> Laden : Bremse gelöst
+    Gemischt --> NurReibbremse : ABS regelt oder Tempo unter 5 km/h
+    NurReibbremse --> Gemischt : ABS regelt nicht mehr
+    NurReibbremse --> Rollt : Auto steht
+
+    Antreiben : Antreiben, Zeiger rechts von der Null
+    Laden : Laden, Motor bremst allein, Zeiger links von der Null
+    Gemischt : Laden beim Bremsen, Motor und Reibbremse zusammen
+    NurReibbremse : Nur Reibbremse, Zeiger auf null
+    Rollt : Rollt oder steht, Zeiger auf null
+```
+
+- Steht der Regler „Rekuperation“ auf 0, entfällt „Laden“ ohne Bremse. Das Auto rollt dann frei.
+- Das ABS regelt jedes Rad einzeln. „Nur Reibbremse“ gilt deshalb auch nur für das geregelte Rad.
+- Zwischen 15 und 5 km/h geht die Wirkung langsam zurück, damit es keinen Ruck gibt.
+
+## U21 Vom Motor zum Zeiger
+
+Neu in Version 2.3. Die Werte werden beim Rechnen aufgezeichnet und beim Zeigen nur abgelesen. Deshalb stimmen Zeiger, Diagramm und CSV-Datei immer überein, auch in Zeitlupe und beim Zurückspringen.
+
+```mermaid
+sequenceDiagram
+    participant X as Simulation
+    participant A as Antrieb
+    participant Z as Aufzeichnung
+    participant W as AutoZustand
+    participant T as Tafel
+    participant B as SzenenBruecke
+    participant Q as Instrumente
+
+    Note over X,Z: beim Rechnen, jede Millisekunde
+    X->>A: momente(gas, raeder, tempo)
+    A-->>X: Antriebsmoment je Rad
+    X->>A: nachfuehren(gas, raeder, bremse)
+    A->>A: Gang und Drehzahl oder Leistung und Batterie
+    opt jeder 10. Schritt
+        X->>A: stand
+        A-->>X: Antriebsstand
+        X->>Z: anhaengen(zeile)
+    end
+
+    Note over W,Q: beim Zeigen, jedes Bildschirmbild
+    W->>Z: zeile_bei(zeit)
+    Z-->>W: Messwerte zu diesem Zeitpunkt
+    W->>T: werte(zeile)
+    T-->>W: Instrumentenwerte
+    W-->>B: Bildzustand mit Autolage
+    B->>Q: Werte für QML
+    Q->>Q: Zeiger drehen, Zahlen schreiben
+```
+
+`Antrieb` und `Tafel` stehen hier für die passende Unterklasse. In Flet und Dear PyGui liegen `SzenenBruecke` und `Instrumente` im zweiten Prozess ([U18](#u18-3d-bild-in-flet-und-dear-pygui)).

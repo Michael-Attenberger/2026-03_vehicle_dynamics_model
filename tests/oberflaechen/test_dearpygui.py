@@ -73,12 +73,19 @@ class DearPyGui(unittest.TestCase):
         self.dpg.get_item_callback(self.element(text, "mvCheckbox"))(None, an)
         self.laufen()
 
-    def schiebe(self, name, wert):
+    def regler(self, name):
         """Regler unter dieser Beschriftung."""
         alle = self.dpg.get_all_items()
         text = next(e for e in alle if self.dpg.get_item_info(e)["type"].endswith("mvText")
                     and str(self.dpg.get_value(e)).startswith(name))
-        regler = next(e for e in alle[alle.index(text):] if "Slider" in self.dpg.get_item_info(e)["type"])
+        return next(e for e in alle[alle.index(text):] if "Slider" in self.dpg.get_item_info(e)["type"])
+
+    def zeige_regler(self, name):
+        """Ist der Regler mit diesem Namen zu sehen? Ausgeblendet ist die Gruppe darüber."""
+        return self.dpg.is_item_shown(self.dpg.get_item_parent(self.regler(name)))
+
+    def schiebe(self, name, wert):
+        regler = self.regler(name)
         self.dpg.get_item_callback(regler)(regler, wert)
         self.laufen()
 
@@ -145,6 +152,13 @@ class DearPyGui(unittest.TestCase):
         self.schiebe("Masse", 1500)
         self.klicke("Ausgangswerte")
         self.assertEqual(e.regler["masse"], 1150)
+        self.assertFalse(self.zeige_regler("Rekuperation"))              # gibt es nur bei Elektroautos
+        self.waehle("Kleinwagen BEV")
+        self.assertTrue(self.zeige_regler("Rekuperation"))
+        self.schiebe("Rekuperation", 1.5)
+        self.assertEqual(e.regler["rekuperation"], 1.5)
+        self.waehle("Kleinwagen")
+        self.assertFalse(self.zeige_regler("Rekuperation"))
         self.klicke("Fahrzeugdaten schließen")
         self.waehle("nass", 0)
         self.waehle("Schnee", 1)
@@ -156,7 +170,8 @@ class DearPyGui(unittest.TestCase):
         auftrag = st.fahrten.a.auftrag
         self.assertEqual((auftrag.parameter["tempo"], auftrag.abs_an, auftrag.rechts), (60, False, "Schnee"))
         for text, wert in (("Kräfte an den Rädern", "kraefte"), ("Schwimmwinkel", "schwimmwinkel"),
-                           ("Reifenspuren", "spur"), ("Draufsicht dreht mit", "dreht_mit")):
+                           ("Reifenspuren", "spur"), ("Draufsicht dreht mit", "dreht_mit"),
+                           ("Instrumente", "instrumente"), ("Bordcomputer", "bordcomputer")):
             vorher = getattr(a, wert)
             self.schalte(text, not vorher)
             self.assertEqual(getattr(a, wert), not vorher, text)
@@ -184,8 +199,14 @@ class DearPyGui(unittest.TestCase):
         self.laufen(lambda: st.takt(0).autos[0].werte[7] > 10)
         self.taste(dpg.mvKey_W, dpg.mvKey_Left)
         self.laufen(lambda: st.takt(0).autos[0].werte[6] > 1)
+        st.anzeige.setzeInstrumente(True)
+        st.anzeige.setzeBordcomputer(False)
+        self.taste(dpg.mvKey_I, dpg.mvKey_B)
+        self.assertEqual((st.anzeige.instrumente, st.anzeige.bordcomputer, st.live.laeuft), (False, True, True))
         self.taste(dpg.mvKey_Escape)
         self.assertFalse(st.live.laeuft)
+        self.taste(dpg.mvKey_I)
+        self.assertTrue(st.anzeige.instrumente)
         self.taste()
         self.rechne("Als Fahrt B wiederholen")
         self.assertIsNotNone(st.fahrten.b)

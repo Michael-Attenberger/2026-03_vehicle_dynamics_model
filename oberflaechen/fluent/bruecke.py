@@ -150,7 +150,7 @@ class FluentBruecke(QObject):
     # --- Anzeige ---
     @Slot(str, bool)
     def schalte(self, was, an):
-        """was: Kraefte, Schwimmwinkel, Spur, DrehtMit oder Vier."""
+        """was: Kraefte, Schwimmwinkel, Spur, Instrumente, Bordcomputer, DrehtMit oder Vier."""
         getattr(self._st.anzeige, "setze" + was)(an)
 
     @Slot(int)
@@ -277,6 +277,8 @@ class FluentBruecke(QObject):
     kraefte = Property(bool, lambda s: s._st.anzeige.kraefte, notify=anzeigeGeaendert)
     schwimmwinkel = Property(bool, lambda s: s._st.anzeige.schwimmwinkel, notify=anzeigeGeaendert)
     spur = Property(bool, lambda s: s._st.anzeige.spur, notify=anzeigeGeaendert)
+    instrumente = Property(bool, lambda s: s._st.anzeige.instrumente, notify=anzeigeGeaendert)
+    bordcomputer = Property(bool, lambda s: s._st.anzeige.bordcomputer, notify=anzeigeGeaendert)
     drehtMit = Property(bool, lambda s: s._st.anzeige.dreht_mit, notify=anzeigeGeaendert)
     verstaerkung = Property(int, lambda s: s._st.anzeige.verstaerkung, notify=anzeigeGeaendert)
     verstaerkungen = Property("QStringList", lambda s: [name for _, name in Gestaltung.VERSTAERKUNGEN], constant=True)

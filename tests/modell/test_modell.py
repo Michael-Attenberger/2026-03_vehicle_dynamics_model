@@ -1,4 +1,4 @@
-"""Abnahme B1 bis B4, B7, B12, B13: Rechenkern. Benutzt nur das Modul `modell`."""
+"""Abnahme B1 bis B4, B7, B12, B13 und ihre Wiederholung mit Elektroautos (B14). Benutzt nur das Modul `modell`."""
 import json
 import tempfile
 import time
@@ -33,7 +33,8 @@ class Modell(unittest.TestCase):
             self.assertLess(max(abs(degrees(w)) for w in (sim.wank, sim.nick, sim.gier)), 0.01)
 
     def test_b2_radlast_im_stand(self):
-        soll = {"Kleinwagen": (3384, 2256), "Limousine": (4148, 3700), "SUV": (5313, 4988)}
+        soll = {"Kleinwagen": (3384, 2256), "Limousine": (4148, 3700), "SUV": (5313, 4988),
+                "Kleinwagen BEV": (4007, 3252), "Limousine BEV": (4612, 4953), "SUV BEV": (5703, 5824)}
         for name, fz in FAHRZEUGE.items():
             vorn, hinten = soll[name]
             for last, wert in zip(self.im_stand(fz, 500).radlasten, (vorn, vorn, hinten, hinten)):
@@ -50,7 +51,7 @@ class Modell(unittest.TestCase):
             self.assertGreater(hr, hl)
 
     def test_b4_eigenlenkgradient(self):
-        for (name, fz), soll in zip(FAHRZEUGE.items(), (0.89, 0.74, 0.81)):
+        for (name, fz), soll in zip(FAHRZEUGE.items(), (0.89, 0.74, 0.81, 0.68, 0.62, 0.78)):
             tempo, ay = 80 / 3.6, 1.0
             fahrt = Startzustand(fz).gleichmaessige_fahrt(tempo, querbeschleunigung=ay)
             gradient = degrees(fahrt.lenkwinkel - fz.radstand * fahrt.gierrate / tempo) / ay * G
@@ -60,8 +61,8 @@ class Modell(unittest.TestCase):
         for fz in FAHRZEUGE.values():
             wank = Startzustand(fz).gleichmaessige_fahrt(20, querbeschleunigung=4).wankwinkel
             self.assertGreater(wank, 0)         # linke Seite steigt = Neigung nach rechts
-            if fz.name == "Limousine":
-                self.assertTrue(4 <= degrees(wank) / 4 * G <= 5)
+            von, bis = {"Limousine": (4, 5), "Limousine BEV": (3.5, 4.5)}.get(fz.name, (0, 9))
+            self.assertTrue(von <= degrees(wank) / 4 * G <= bis, fz.name)
 
     def test_b12_vergleich_mit_scipy(self):
         """Slalom, eigener Rechenweg mit 1 ms gegen SciPy mit enger Fehlergrenze."""
@@ -83,15 +84,16 @@ class Modell(unittest.TestCase):
         self.assertLess(np.hypot(s[0] - ende[0], s[1] - ende[1]), 0.01)
 
     def test_b13_rechenzeit(self):
-        fz = FAHRZEUGE["Limousine"]
-        sim = Simulation(fz, Fahrbahn(), Startzustand(fz).gleichmaessige_fahrt(20))
-        zeiten, eingaben = [], Eingaben(radians(20), 0.1, 0.0)
-        for _ in range(3):
-            t = time.process_time()
-            for _ in range(1000):
-                sim.schritt(eingaben)
-            zeiten.append(time.process_time() - t)
-        self.assertLess(min(zeiten), 0.25)
+        for name in ("Limousine", "Limousine BEV"):
+            fz = FAHRZEUGE[name]
+            sim = Simulation(fz, Fahrbahn(), Startzustand(fz).gleichmaessige_fahrt(20))
+            zeiten, eingaben = [], Eingaben(radians(20), 0.05, 0.0)
+            for _ in range(3):
+                t = time.process_time()
+                for _ in range(1000):
+                    sim.schritt(eingaben)
+                zeiten.append(time.process_time() - t)
+            self.assertLess(min(zeiten), 0.25, name)
 
     def test_regler(self):
         fz = FAHRZEUGE["SUV"]

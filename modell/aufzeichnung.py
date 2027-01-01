@@ -7,13 +7,17 @@ from .rad import Rad
 
 
 class Aufzeichnung:
-    """Eine Zahlentabelle mit benannten Spalten. Sie wächst während der Fahrt."""
+    """Eine Zahlentabelle mit benannten Spalten. Sie wächst während der Fahrt.
+
+    Was es bei einem Fahrzeug nicht gibt, zum Beispiel einen Gang beim Elektroauto, ist `nan`."""
     NORMAL, BLOCKIERT, ABGEHOBEN = 0, 1, 2       # Werte der Spalten `lage_…`
     JE_FAHRZEUG = ("t", "x", "y", "z", "u", "v", "ax", "ay", "gier", "gierrate", "wank", "nick",
-                   "lenkrad", "gas", "bremse", "gier_kamera")
+                   "lenkrad", "gas", "bremse", "gier_kamera", "weg",
+                   "motordrehzahl", "leistung", "gang", "ladezustand", "verbraucht", "zurueckgewonnen")
     JE_RAD = ("last", "laengs", "seite", "schlupf", "schraeg", "drehzahl", "hub", "federweg", "drehung", "lage")
     SPALTEN = JE_FAHRZEUG + tuple(f"{n}_{r}" for n in JE_RAD for r in Rad.NAMEN)
     _STELLE = {n: i for i, n in enumerate(SPALTEN)}
+    _STUFEN = [i for n, i in _STELLE.items() if n == "gang" or n.startswith("lage_")]    # nur ganze Zahlen
 
     def __init__(self):
         self._werte = array("d")
@@ -50,7 +54,7 @@ class Aufzeichnung:
         return self.aus_zeilen(self.tabelle(letzte))
 
     def zeile_bei(self, zeit, takt=0.01):
-        """Messwerte zur Zeit in s, zwischen zwei Zeilen gemittelt. Der Radzustand kommt von der näheren Zeile."""
+        """Messwerte zur Zeit in s, zwischen zwei Zeilen gemittelt. Gang und Radzustand kommen von der näheren Zeile."""
         breite, n = len(self.SPALTEN), len(self)
         ort = min(max(0.0, (zeit - self._werte[0]) / takt), n - 1.0)
         i = min(int(ort), max(0, n - 2))
@@ -58,8 +62,8 @@ class Aufzeichnung:
         if n == 1:
             return a
         b, anteil = np.array(self._werte[(i + 1) * breite:(i + 2) * breite]), ort - i
-        neu, lage = a + (b - a) * anteil, self._STELLE["lage_VL"]
-        neu[lage:] = (b if anteil > 0.5 else a)[lage:]
+        neu = a + (b - a) * anteil
+        neu[self._STUFEN] = (b if anteil > 0.5 else a)[self._STUFEN]
         return neu
 
     @classmethod

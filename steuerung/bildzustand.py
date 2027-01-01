@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .instrumente import Instrumentenwerte
 from .kamera import Kamerabild
 
 
@@ -11,6 +12,7 @@ class Autolage:
     """Lage eines Autos zu einem Zeitpunkt, fertig umgerechnet für die Anzeige."""
     werte: tuple                 # x, y, z, wanken, nicken, gieren, lenken, Tempo in km/h, Schwimmwinkel. Winkel in Grad
     raeder: tuple                # je Rad: x, y, Hub, Drehung in Grad, Radlast, Längskraft, Seitenkraft, Zustand
+    instrumente: Instrumentenwerte
 
 
 @dataclass(frozen=True, eq=False)
@@ -57,6 +59,8 @@ class Bildzustand:
     schwimmwinkel: bool = True
     spur: bool = True
     verstaerkung: int = 1                # Wanken und Nicken vergrößert zeigen
+    instrumente: bool = True
+    bordcomputer: bool = False
     # Große Teile. Sie ändern sich selten und werden nur dann neu übertragen.
     buehne: Buehne = Buehne()
     spuren: tuple = (None, None)         # Spurdaten von Fahrt A und B

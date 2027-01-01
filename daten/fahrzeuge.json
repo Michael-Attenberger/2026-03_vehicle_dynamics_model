@@ -11,7 +11,8 @@
       "wankzentrum_m": [0.05, 0.12],
       "reifenradius_m": 0.30, "traegheit_rad_kgm2": 0.8, "reifenfeder_N_mm": 200,
       "schraeglaufsteifigkeit_kN_rad": [59.2, 54.2], "reibwert": 1.00,
-      "lenkuebersetzung": 15.5, "antrieb": "vorn", "leistung_kW": 60
+      "lenkuebersetzung": 15.5, "antrieb": "vorn", "leistung_kW": 60,
+      "getriebe": {"gaenge": [3.8, 2.2, 1.5, 1.12, 0.87, 0.70], "achse": 4.1, "leerlauf_1_min": 800, "hoechstdrehzahl_1_min": 6000}
     },
     {
       "name": "Limousine", "form": "limousine",
@@ -23,7 +24,8 @@
       "wankzentrum_m": [0.06, 0.12],
       "reifenradius_m": 0.32, "traegheit_rad_kgm2": 1.1, "reifenfeder_N_mm": 220,
       "schraeglaufsteifigkeit_kN_rad": [74.7, 86.9], "reibwert": 1.00,
-      "lenkuebersetzung": 15.5, "antrieb": "hinten", "leistung_kW": 140
+      "lenkuebersetzung": 15.5, "antrieb": "hinten", "leistung_kW": 140,
+      "getriebe": {"gaenge": [4.7, 3.1, 2.1, 1.67, 1.29, 1.0, 0.84, 0.67], "achse": 3.1, "leerlauf_1_min": 700, "hoechstdrehzahl_1_min": 6000}
     },
     {
       "name": "SUV", "form": "suv",
@@ -35,7 +37,50 @@
       "wankzentrum_m": [0.07, 0.13],
       "reifenradius_m": 0.36, "traegheit_rad_kgm2": 1.7, "reifenfeder_N_mm": 260,
       "schraeglaufsteifigkeit_kN_rad": [87.7, 107.2], "reibwert": 0.95,
-      "lenkuebersetzung": 16.0, "antrieb": "allrad", "leistung_kW": 150
+      "lenkuebersetzung": 16.0, "antrieb": "allrad", "leistung_kW": 150,
+      "getriebe": {"gaenge": [4.7, 3.1, 2.1, 1.67, 1.29, 1.0, 0.84, 0.67], "achse": 3.4, "leerlauf_1_min": 700, "hoechstdrehzahl_1_min": 5800}
+    },
+    {
+      "name": "Kleinwagen BEV", "form": "klein",
+      "masse_kg": 1480, "masse_je_rad_kg": 38,
+      "laenge_m": 4.00, "breite_m": 1.72, "hoehe_m": 1.47,
+      "radstand_m": 2.50, "schwerpunkt_hinter_vorderachse_m": 1.12, "schwerpunkt_hoehe_m": 0.50, "spurweite_m": 1.47,
+      "traegheit_wanken_kgm2": 480, "traegheit_nicken_kgm2": 1750, "traegheit_gieren_kgm2": 2000,
+      "feder_N_mm": [27, 27], "daempfer_Ns_m": [2100, 2100], "stabilisator_N_mm": [9, 3],
+      "wankzentrum_m": [0.05, 0.12],
+      "reifenradius_m": 0.30, "traegheit_rad_kgm2": 0.9, "reifenfeder_N_mm": 220,
+      "schraeglaufsteifigkeit_kN_rad": [70.5, 71.5], "reibwert": 1.00,
+      "lenkuebersetzung": 15.5, "antrieb": "vorn", "leistung_kW": 100,
+      "elektromotor": {"drehmoment_Nm": 250, "uebersetzung": 9.5, "hoechsttempo_km_h": 160, "batterie_kWh": 45, "ladeleistung_kW": 70,
+                       "rekuperation_m_s2": 0.8}
+    },
+    {
+      "name": "Limousine BEV", "form": "limousine",
+      "masse_kg": 1950, "masse_je_rad_kg": 44,
+      "laenge_m": 4.70, "breite_m": 1.83, "hoehe_m": 1.45,
+      "radstand_m": 2.80, "schwerpunkt_hinter_vorderachse_m": 1.45, "schwerpunkt_hoehe_m": 0.48, "spurweite_m": 1.57,
+      "traegheit_wanken_kgm2": 700, "traegheit_nicken_kgm2": 2950, "traegheit_gieren_kgm2": 3300,
+      "feder_N_mm": [33, 38], "daempfer_Ns_m": [2700, 3000], "stabilisator_N_mm": [12, 6],
+      "wankzentrum_m": [0.06, 0.12],
+      "reifenradius_m": 0.32, "traegheit_rad_kgm2": 1.3, "reifenfeder_N_mm": 250,
+      "schraeglaufsteifigkeit_kN_rad": [84, 111], "reibwert": 1.00,
+      "lenkuebersetzung": 15.5, "antrieb": "hinten", "leistung_kW": 200,
+      "elektromotor": {"drehmoment_Nm": 380, "uebersetzung": 9.5, "hoechsttempo_km_h": 200, "batterie_kWh": 75, "ladeleistung_kW": 120,
+                       "rekuperation_m_s2": 0.8}
+    },
+    {
+      "name": "SUV BEV", "form": "suv",
+      "masse_kg": 2350, "masse_je_rad_kg": 52,
+      "laenge_m": 4.70, "breite_m": 1.92, "hoehe_m": 1.70,
+      "radstand_m": 2.85, "schwerpunkt_hinter_vorderachse_m": 1.44, "schwerpunkt_hoehe_m": 0.60, "spurweite_m": 1.63,
+      "traegheit_wanken_kgm2": 980, "traegheit_nicken_kgm2": 3850, "traegheit_gieren_kgm2": 4250,
+      "feder_N_mm": [40, 46], "daempfer_Ns_m": [3400, 3750], "stabilisator_N_mm": [16, 8],
+      "wankzentrum_m": [0.07, 0.13],
+      "reifenradius_m": 0.36, "traegheit_rad_kgm2": 1.8, "reifenfeder_N_mm": 280,
+      "schraeglaufsteifigkeit_kN_rad": [95.5, 125], "reibwert": 0.95,
+      "lenkuebersetzung": 16.0, "antrieb": "allrad", "leistung_kW": 250,
+      "elektromotor": {"drehmoment_Nm": 520, "uebersetzung": 10.0, "hoechsttempo_km_h": 180, "batterie_kWh": 80, "ladeleistung_kW": 150,
+                       "rekuperation_m_s2": 0.8}
     }
   ]
 }

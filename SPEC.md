@@ -1,6 +1,6 @@
 # SPEC: Fahrdynamik-Modell eines Pkw mit 3D-Animation
 
-Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027** (siehe [Abschnitt 9](#9-freigabe)). Das Programm ist gebaut, der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
+Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
 
 | Version | Datum | Inhalt |
 |---|---|---|
@@ -8,6 +8,7 @@ Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027** (siehe [Abschnitt 9](#
 | 2.0 | 01.01.2027 | Qualitätsanforderungen, Softwarearchitektur, UML-Diagramme und Freigabe ergänzt. Die Funktionen sind gleich geblieben. |
 | 2.1 | 01.01.2027 | Anforderung „objektorientiert programmieren“ ergänzt (Q9, Regeln OO1 bis OO7, Prüfungen C1 bis C6). Architektur und Diagramme daran angepasst. |
 | 2.2 | 01.01.2027 | Modularer Aufbau (Q10, Regeln MO1 bis MO7), Standardmodule bevorzugen (Q11, Regeln SM1 bis SM4), moderne Oberfläche (M20) in drei Varianten (M21), Prüfungen D1 bis D12. Neues Dokument mit Bildern. Nach dem Bau Messwerte und Diagramme an das fertige Programm angepasst, die Anforderungen sind gleich geblieben. |
+| 2.3 | 01.01.2027 | Instrumente im Bild: Tacho, Drehzahl oder Leistung (M22), Bordcomputer (M23), Elektroantrieb mit drei neuen Fahrzeugen (M24). Prüfungen B14 bis B19, A19 bis A21, C7 und D13. Neue Diagramme U19 bis U21. Nach dem Bau Bilder, Messwerte und die Regeln für wenig Platz angepasst, die Anforderungen sind gleich geblieben. |
 
 Dazu gehören:
 
@@ -20,6 +21,7 @@ Kennzeichnung im Text:
 - **(Annahme)**: nicht abgefragt, sinnvoll festgelegt und jederzeit änderbar
 - **(Prototyp)**: vor dem Programmieren mit einem kleinen Testprogramm des Modells nachgerechnet
 - **(Umsetzung)**: beim Programmieren gemessen oder festgelegt
+- **(2.3)**: neu in Version 2.3
 - Ohne Kennzeichnung: vom Auftraggeber entschieden oder direkt daraus abgeleitet
 
 ## 1. Zweck
@@ -65,6 +67,9 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 | M19 | **Hilfe:** Eine kurze Seite erklärt Bedienung, Fachbegriffe und Grenzen des Modells. |
 | M20 | **Moderne Oberfläche:** Das Programm sieht aus wie ein aktuelles Programm, mit hellem und dunklem Farbschema, einheitlichen Symbolen und klarer Gliederung. Die Regeln stehen in [Abschnitt 5](#gestaltung). |
 | M21 | **Drei Oberflächen zur Wahl:** FluentWinUI3, Flet und Dear PyGui. Alle drei bieten dieselben Funktionen und benutzen dasselbe Modell. Gewählt wird beim Start. |
+| M22 | **Instrumente im Bild (2.3):** Ein runder Tacho mit Zeiger zeigt die Geschwindigkeit. Daneben steht ein zweites Rundinstrument: bei Autos mit Verbrennungsmotor die Motordrehzahl, bei Elektroautos die Leistung in kW. Wird Strom zurückgewonnen, steht der Zeiger links von der Null. |
+| M23 | **Bordcomputer (2.3):** Eine Tafel mit Zahlen, die sich ein- und ausblenden lässt. Sie zeigt Strecke, Fahrzeit und Durchschnittstempo. Dazu kommen Gang und Leistung oder beim Elektroauto Ladezustand, verbrauchte und zurückgewonnene Energie. |
+| M24 | **Elektroantrieb (2.3):** Zu jedem der drei Fahrzeuge gibt es ein Gegenstück mit Batterie und Elektromotor (BEV). Der Motor treibt an und gewinnt beim Gaswegnehmen und Bremsen Strom zurück. |
 
 ### SOLL
 
@@ -100,7 +105,10 @@ Sie sagen, **wie gut** das Programm arbeiten muss. Die Prüfungen stehen in Absc
 - Keine Kollisionen und keine Schäden. Pylonen werden nur gezählt.
 - Kein ESP und keine anderen Assistenzsysteme außer ABS.
 - Keine Steigungen, Bodenwellen, Bordsteine und kein Seitenwind. Die Fahrbahn ist eben.
-- Kein Rückwärtsfahren, kein Anhänger, keine Schaltvorgänge.
+- Kein Rückwärtsfahren, kein Anhänger.
+- Keine spürbaren Schaltvorgänge. Der Gang bestimmt nur die angezeigte Drehzahl, nicht die Zugkraft. **(2.3)**
+- Kein Kraftstoffverbrauch. Dafür wären Messdaten eines Motors nötig. **(2.3)**
+- Kein Hybrid, kein Laden an der Säule, keine Temperatur und keine Alterung der Batterie. **(2.3)**
 - Keine echten Automarken und keine 3D-Modelle aus dem Internet.
 - Kein Lenkrad, kein Gamepad, keine VR-Brille, kein Ton.
 - Keine Anmeldung, kein Server, keine Cloud.
@@ -137,6 +145,42 @@ Alle Werte sind typische Startwerte. **(Annahme, Prototyp)** Sie stehen in einer
 
 ¹ Zusätzliche Radkraft pro Millimeter Unterschied zwischen linker und rechter Einfederung.
 
+**Getriebe der Verbrenner (2.3).** Die Werte dienen nur dem Drehzahlmesser. **(Annahme, Prototyp)**
+
+| Größe | Kleinwagen | Limousine | SUV |
+|---|---|---|---|
+| Übersetzung der Gänge | 3,8 / 2,2 / 1,5 / 1,12 / 0,87 / 0,70 | 4,7 / 3,1 / 2,1 / 1,67 / 1,29 / 1,0 / 0,84 / 0,67 | wie Limousine |
+| Übersetzung der Achse | 4,1 | 3,1 | 3,4 |
+| Leerlauf | 800 1/min | 700 1/min | 700 1/min |
+| Höchstdrehzahl, ab hier roter Bereich | 6000 1/min | 6000 1/min | 5800 1/min |
+
+### Eingang: Elektro-Fahrzeuge
+
+Die drei Fahrzeuge stehen zusätzlich in der Auswahlliste. Ein Elektroauto unterscheidet sich nicht nur im Motor: Die Batterie macht es schwerer, senkt den Schwerpunkt und verteilt das Gewicht gleichmäßiger. Deshalb hat jedes eigene Werte. **(Annahme, Prototyp)**
+
+| Größe | Kleinwagen BEV | Limousine BEV | SUV BEV |
+|---|---|---|---|
+| Masse gesamt | 1480 kg | 1950 kg | 2350 kg |
+| davon je Rad mit Aufhängung | 38 kg | 44 kg | 52 kg |
+| Schwerpunkt hinter der Vorderachse | 1,12 m | 1,45 m | 1,44 m |
+| Schwerpunkthöhe | 0,50 m | 0,48 m | 0,60 m |
+| Trägheit Wanken / Nicken / Gieren | 480 / 1750 / 2000 kg m² | 700 / 2950 / 3300 kg m² | 980 / 3850 / 4250 kg m² |
+| Federrate je Rad, vorn / hinten | 27 / 27 N/mm | 33 / 38 N/mm | 40 / 46 N/mm |
+| Dämpfung je Rad, vorn / hinten | 2100 / 2100 Ns/m | 2700 / 3000 Ns/m | 3400 / 3750 Ns/m |
+| Stabilisator, vorn / hinten | 9 / 3 N/mm | 12 / 6 N/mm | 16 / 8 N/mm |
+| Trägheit je Rad | 0,9 kg m² | 1,3 kg m² | 1,8 kg m² |
+| Reifenfederrate | 220 N/mm | 250 N/mm | 280 N/mm |
+| Schräglaufsteifigkeit je Rad, vorn / hinten | 70,5 / 71,5 kN/rad | 84 / 111 kN/rad | 95,5 / 125 kN/rad |
+| Antrieb | vorn | hinten | Allrad, 50 : 50 |
+| Leistung | 100 kW | 200 kW | 250 kW |
+| Größtes Motordrehmoment | 250 Nm | 380 Nm | 520 Nm |
+| Übersetzung, nur ein Gang | 9,5 | 9,5 | 10,0 |
+| Höchstgeschwindigkeit | 160 km/h | 200 km/h | 180 km/h |
+| Batterie, nutzbar | 45 kWh | 75 kWh | 80 kWh |
+| Größte Leistung beim Zurückgewinnen | 70 kW | 120 kW | 150 kW |
+
+Alle anderen Werte, zum Beispiel Abmessungen, Reifenradius und Reibwert, sind wie beim Verbrenner.
+
 ### Eingang: Regler
 
 Diese Werte kann der Nutzer ändern. **(Annahme: Grenzen)**
@@ -151,6 +195,7 @@ Diese Werte kann der Nutzer ändern. **(Annahme: Grenzen)**
 | Schräglaufsteifigkeit der Reifen | 50 bis 150 % des Ausgangswerts, vorn und hinten getrennt |
 | Reibwert der Reifen | 0,7 bis 1,2 |
 | Antriebsart | vorn, hinten, Allrad |
+| Rekuperation beim Gaswegnehmen, nur Elektro **(2.3)** | 0 bis 2,5 m/s², Startwert 0,8 m/s² |
 
 Ändert der Nutzer die Masse, passt das Programm die Trägheiten im gleichen Verhältnis an.
 
@@ -190,6 +235,7 @@ Strecke für den doppelten Spurwechsel, `b` ist die Fahrzeugbreite:
 
 - **CSV:** eine Zeile pro 0,01 s. Trennzeichen Semikolon, Dezimalkomma, UTF-8. So öffnet deutsches Excel die Datei direkt, und R liest sie mit `read.csv2`. Die erste Zeile enthält Name und Einheit, zum Beispiel `Gierrate [Grad/s]`.
 - **Inhalt der CSV:** Zeit, Position, Geschwindigkeit, Längs- und Querbeschleunigung, Gierwinkel, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Gas und Bremse. Dazu für jedes Rad: Radlast, Längskraft, Seitenkraft, Schlupf, Schräglaufwinkel, Drehzahl und Federweg.
+- **Neue Spalten (2.3),** immer ganz rechts, damit vorhandene Auswertungen weiter passen: Strecke, Motordrehzahl, Gang, Leistung, Ladezustand, verbrauchte und zurückgewonnene Energie. Was es beim gewählten Fahrzeug nicht gibt, bleibt leer. Die Motordrehzahl steht auch beim Elektroauto in der Datei.
 - **Einstellungen:** Neben jeder CSV-Datei liegt eine JSON-Datei mit Fahrzeug, Fahrbahn und Manöver. Damit lässt sich die Fahrt später genau wiederholen.
 - **PNG:** Animation 1920 x 1080, Diagramme 2000 x 1280 mit weißem Hintergrund.
 - **MP4:** 1920 x 1080, 30 Bilder pro Sekunde. Bei Zeitlupe läuft auch das Video langsam.
@@ -226,6 +272,8 @@ Ein Fenster in deutscher Sprache. Links wird eingestellt, rechts wird gezeigt. D
 | [x] Kräfte           |         \__|__/        |  ____/  |              |
 | [x] Spur             +------------------------+------------------------+
 | [x] Schwimmwinkel    | Ergebnis A: keine Pylone berührt, max. 0,71 g   |
+| [x] Instrumente      |                                                 |
+| [ ] Bordcomputer     |                                                 |
 +----------------------+-------------------------------------------------+
 ```
 
@@ -257,6 +305,7 @@ Diese Regeln machen „modern“ prüfbar. Sie gelten für alle drei Varianten. 
 | G6 | **Scharf:** Auf hochauflösenden Bildschirmen sind Text und 3D-Bilder in voller Auflösung. Ausnahme: Flet zeigt bewegte 3D-Bilder in halber Auflösung. Steht das Bild still, ist auch dort die volle Auflösung zu sehen. **(Umsetzung)** |
 | G7 | **Passt sich an:** Ab 1100 x 700 Punkt ist alles erreichbar, nichts überdeckt sich. |
 | G8 | **Gleiche Farben:** Fahrt A, Fahrt B, Räder und Kräfte haben in jeder Variante dieselbe Farbe. |
+| G9 | **Instrumente stören nicht (2.3):** Sie stehen unten in den Ecken und lassen die Mitte mit dem Auto frei. Reicht der Platz nicht, erscheinen Zahlen statt Zeiger. |
 
 ### Kameras
 
@@ -283,13 +332,40 @@ Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein
 - Kraftpfeile haben überall denselben Maßstab. Eine Legende erklärt Farbe und Länge. Im Cockpit fehlen die Pfeile, weil sie dort die Sicht verdecken. **(Umsetzung)**
 - Ein blockiertes oder abhebendes Rad wird farbig markiert und als Text gemeldet.
 - Fahrt A und Fahrt B unterscheiden sich in Farbe und Linienart, nicht nur in der Farbe.
+- Elektro-Fahrzeuge haben dieselbe Karosserie wie ihr Gegenstück. Der Name steht im Bordcomputer und in der Ergebniszeile. **(2.3)**
+
+### Instrumente und Bordcomputer
+
+Die Instrumente gehören zur Animation. Sie erscheinen deshalb in allen drei Oberflächen gleich und sind auch in PNG und Video zu sehen.
+
+![Vier 3D-Bilder, oben links Tacho und Drehzahlmesser von Fahrt A in Blau, oben rechts Tacho und Leistungsanzeige von Fahrt B in Orange, darunter je ein Bordcomputer](doku/bilder/instrumente_vier_bilder.png)
+
+*Bild aus dem fertigen Programm, Bordcomputer eingeschaltet. Fahrt A ist die Limousine, Fahrt B die Limousine BEV. Sie rollt ohne Gas und lädt gerade mit 19 kW.*
+
+| Instrument | Skala | Zeigt |
+|---|---|---|
+| Tacho | 0 bis 260 km/h, in jedem Fahrzeug gleich | Tempo des Autos, darunter als Zahl |
+| Drehzahlmesser, nur Verbrenner | 0 bis 7000 1/min, roter Bereich ab der Höchstdrehzahl | Motordrehzahl, darunter als Zahl |
+| Leistungsanzeige, nur Elektro | je nach Fahrzeug, zum Beispiel −150 bis 200 kW | rechts von der Null: Antrieb. Links davon, grün: Der Motor lädt die Batterie |
+
+| Bordcomputer | Verbrenner | Elektro |
+|---|---|---|
+| immer | Strecke, Fahrzeit, Durchschnittstempo | Strecke, Fahrzeit, Durchschnittstempo |
+| dazu | Gang, Leistung | Ladezustand, verbrauchte und zurückgewonnene Energie |
+
+- **Ein Satz je Fahrt:** Fahrt A hat blaue Ränder, Fahrt B orange. So lassen sich ein Verbrenner und ein Elektroauto direkt vergleichen.
+- **Platz bei vier Bildern:** Fahrt A steht in den linken Bildern, Fahrt B in den rechten. Oben sind die Instrumente, unten der Bordcomputer.
+- **Platz bei einem Bild:** Fahrt A steht links unten, Fahrt B rechts unten, der Bordcomputer jeweils darüber.
+- **Wenig Platz:** Ist ein Bild niedriger als 150 Punkt oder zu schmal für zwei Zeiger neben dem Auto, steht dort nur eine Textzeile mit Tempo und Drehzahl oder Leistung. Bei einem Bild werden die Zeiger kleiner, damit der Bordcomputer darüber passt. Reicht auch das nicht, bleibt der Bordcomputer, und die Zahlen der Instrumente stehen in seiner Überschrift. Fahrt A und B sehen immer gleich aus. **(Umsetzung)**
+- **Ein- und ausschalten:** Schalter unter „Anzeigen“ oder die Tasten I (Instrumente) und B (Bordcomputer), auch beim freien Fahren. Beim Start sind die Instrumente an und der Bordcomputer aus. **(Annahme)**
+- **Vorhandener Text:** Schwimmwinkel und Fahrbahn stehen im ersten Bild unten neben den Instrumenten. Ist dort kein Platz, stehen sie unter dem Namen der Kamera. **(Umsetzung)** Das Tempo steht dort nur noch, wenn die Instrumente ausgeschaltet sind.
 
 ### Bedienung
 
 - **Feste Manöver:** Das Programm berechnet zuerst die ganze Fahrt und spielt sie dann ab. Dadurch sind Zeitlupe, Zurückspringen und Vergleich möglich.
 - **Freies Fahren:** Pfeiltasten oder W, A, S, D. Die Leertaste ist die Vollbremsung, R setzt das Auto zurück. Das Lenkrad dreht sich beim Drücken schrittweise und stellt sich beim Loslassen zurück. Esc beendet die Fahrt. Danach lässt sie sich wie ein festes Manöver ansehen und speichern.
 - **Wiedergabe:** Die Leertaste schaltet zwischen Start und Pause um. Die Geschwindigkeit reicht von 0,1-fach bis 1-fach. Pfeiltasten springen ein Einzelbild vor oder zurück.
-- **Diagramme:** Zwei Diagramme sind sichtbar. In jedem ist die Größe frei wählbar: Geschwindigkeit, Längs- und Querbeschleunigung, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Radlasten, Schräglaufwinkel oder Schlupf.
+- **Diagramme:** Zwei Diagramme sind sichtbar. In jedem ist die Größe frei wählbar: Geschwindigkeit, Längs- und Querbeschleunigung, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Radlasten, Schräglaufwinkel, Schlupf, Motordrehzahl oder Leistung **(2.3)**.
 - **Ergebnis in Worten:** Nach jeder Fahrt steht dort ein Satz, zum Beispiel „Bremsweg 42,7 m“ oder „3 Pylonen berührt“.
 - **Ungültige Eingaben:** Das Programm sagt, welcher Wert falsch ist und welcher Bereich erlaubt ist.
 
@@ -327,13 +403,13 @@ Der gesamte Python-Code wird objektorientiert geschrieben. Es gelten diese Regel
 | OO2 | **Keine losen Funktionen:** Funktionen außerhalb von Klassen gibt es nur zum Starten (`main.py`) und für reine Umrechnungen (`modell/einheiten.py`), zum Beispiel m/s in km/h. | – |
 | OO3 | **Eine Aufgabe je Klasse:** Eine Klasse hat höchstens 300 Zeilen **(Annahme)**. Wird sie größer, wird sie aufgeteilt. | `Wiedergabe` und `Export` statt einer großen Steuerung |
 | OO4 | **Kapselung:** Innere Werte beginnen mit `_`. Andere Klassen benutzen nur öffentliche Methoden und Eigenschaften. | `simulation.tempo` statt Zugriff auf den Zustand |
-| OO5 | **Vererbung für Varianten:** Gibt es mehrere Arten einer Sache, legt eine abstrakte Oberklasse fest, was alle können. Abfragen wie „wenn Manöver gleich …“ entfallen. | `Manoever` mit `Kreisfahrt`, `Lenksprung`, `Spurwechsel` |
+| OO5 | **Vererbung für Varianten:** Gibt es mehrere Arten einer Sache, legt eine abstrakte Oberklasse fest, was alle können. Abfragen wie „wenn Manöver gleich …“ entfallen. | `Manoever` mit `Kreisfahrt`, `Lenksprung`, `Spurwechsel`. Neu in 2.3: `Antrieb` mit `Verbrenner` und `Elektroantrieb` |
 | OO6 | **Zusammensetzen vor Vererben:** Besteht eine Sache aus Teilen, hat das Objekt diese Teile. | `Fahrzeugmodell` hat vier `Rad`, jedes `Rad` hat einen `Reifen` |
 | OO7 | **Feste Richtung:** Klassen des Modells kennen keine Klassen der Oberfläche. | `modell/`, `manoever/`, `ausgabe/` und `steuerung/` benutzen kein PySide6 |
 
 - In QML ist jeder Baustein eine eigene Datei mit Eigenschaften und Signalen. Fachliche Berechnungen stehen dort nicht.
 - Große Zahlentabellen bleiben NumPy-Tabellen. Sie gehören aber immer einem Objekt, zum Beispiel der `Aufzeichnung`.
-- Die Klassen und ihre Beziehungen zeigen die [UML-Diagramme](doku/UML.md) U2 bis U5 und U14 bis U16.
+- Die Klassen und ihre Beziehungen zeigen die [UML-Diagramme](doku/UML.md) U2 bis U5, U14 bis U16 und U19.
 
 ### Modularer Aufbau
 
@@ -407,6 +483,22 @@ B = Schräglaufsteifigkeit / (C · µ · Fz)
 
 **Bremse und ABS:** Bremskraft 70 % vorn, 30 % hinten. Das ABS ist ein vereinfachter Schlupfregler für jedes Rad. Unter 4 km/h ist es aus.
 
+**Verbrenner (2.3):** Zugkraft und Fahrverhalten bleiben genau wie bisher. Neu sind nur Gang und Drehzahl für die Anzeige. Die Drehzahl folgt aus der Drehzahl der Antriebsräder, dem Gang und der Achsübersetzung. Die Automatik schaltet nach diesen Regeln **(Annahme, Prototyp)**:
+
+```text
+hochschalten über     2000 1/min + Gas · (Höchstdrehzahl − 2000 1/min)
+runterschalten unter  1050 1/min + Gas · 1900 1/min
+mindestens 0,3 s zwischen zwei Schaltungen, nie unter der Leerlaufdrehzahl
+```
+
+**Elektroantrieb (2.3):** Ein Motor mit einem Gang treibt die gewählten Räder an. **(Annahme, Prototyp)**
+
+- **Zugkraft:** Unten begrenzt das Drehmoment, oben die Leistung. Ab der Höchstgeschwindigkeit treibt der Motor nicht mehr an. Die Begrenzung durchdrehender Räder gilt wie beim Verbrenner.
+- **Gaspedal:** Ab 10 % Pedalweg treibt der Motor an. Darunter gewinnt er Strom zurück, am stärksten bei losgelassenem Pedal. Steht der Regler auf 0, rollt das Auto frei.
+- **Zurückgewinnen ohne Bremse:** Das Auto verzögert mit dem eingestellten Wert zusätzlich zum Fahrwiderstand. Zwischen 15 und 5 km/h geht die Wirkung auf null zurück. Der Motor begrenzt den Schlupf selbst, damit auf Eis kein Rad blockiert.
+- **Zurückgewinnen beim Bremsen:** Der Motor übernimmt an den angetriebenen Rädern so viel Bremskraft wie möglich, den Rest die Reibbremse. Die Verteilung 70 : 30 bleibt. Der Bremsweg ändert sich dadurch nicht. Regelt das ABS ein Rad, bremst dort nur die Reibbremse.
+- **Batterie:** Zwischen Batterie und Rad gehen in jeder Richtung 10 % verloren. Licht und Steuergeräte brauchen 0,5 kW. Jede Fahrt beginnt mit 80 % Ladung.
+
 **Fahrer:** Beim Spurwechsel lenkt der berechnete Fahrer nach der Krümmung der Solllinie, mit 0,14 s Vorhalt. Dazu korrigiert er Abstand und Richtung. Das Lenkrad dreht sich höchstens mit 600 Grad pro Sekunde. Bei der Kreisfahrt schaut er 0,45 s voraus und hält den Radius. Das Auto wird dabei mit 0,5 · √(Fahrbahnfaktor) m/s² schneller. **(Umsetzung)**
 
 **Weitere Kräfte:** Luftwiderstand (cw · A = 0,65 m²), Rollwiderstand (1,1 %) und Begrenzung durch die Motorleistung. Drehen die Antriebsräder durch, begrenzt das Programm ihre Drehzahl auf 50 km/h oder das 1,5-fache des Fahrzeugtempos. **(Umsetzung)**
@@ -455,6 +547,9 @@ Das Repo ist öffentlich und steht unter der MIT-Lizenz. Qt Quick 3D und Qt Grap
 - **Sehr langsame Fahrt:** Unter etwa 4 km/h sind Reifenkräfte ungenau. Der Bremsweg endet deshalb bei 0,5 km/h.
 - **Eis und Schnee:** Nur der Reibwert ändert sich. Echte Winterreifen verhalten sich anders.
 - **Kein ESP:** Moderne Autos bleiben in vielen Situationen stabiler als das Modell. Die Hilfe weist darauf hin.
+- **Drehzahl ist berechnet, nicht gemessen (2.3):** Der Motor hat in jedem Gang dieselbe Leistung. Beim Gaswegnehmen bremst ein Verbrenner im Modell nicht, in Wirklichkeit etwas.
+- **Elektromotor vereinfacht (2.3):** Der Wirkungsgrad ist immer gleich, und die Drehmasse des Motors fehlt. Verbrauchswerte sind deshalb Richtwerte und kein Vergleich mit WLTP-Angaben.
+- **Starke Rekuperation (2.3):** Beim Spurwechsel ist der Fuß vom Gas. Mit dem größten Wert wird ein Elektroauto bei 50 km/h so langsam, dass es das Ende der Strecke nicht erreicht. Mit dem Startwert fährt es durch. **(Prototyp)** Startet die Fahrt langsamer als etwa 40 km/h, reicht auch der Startwert nicht. Das Ergebnis sagt dann: „Das Auto erreicht das Ende der Strecke nicht.“ **(Umsetzung)**
 - **Vier Bilder gleichzeitig** brauchen mehr Grafikleistung. Ist der Computer zu langsam, verringert das Programm zuerst Schatten und Kantenglättung.
 - **Video:** Das Speichern läuft Bild für Bild und kann länger dauern als die Fahrt. Ein Video von 6,4 s mit vier Bildern dauert auf dem Mac des Auftraggebers rund 4 s. **(Umsetzung)** Es läuft im Bildprozess und damit auch bei minimiertem Fenster weiter.
 - **Flet:** In voller Auflösung zeigt Flet nur 17 Bilder pro Sekunde, in halber Auflösung 42 bis 44. Der allererste Start braucht Internet. **(Umsetzung)**
@@ -477,7 +572,7 @@ Erledigt:
 
 ### Modell
 
-Diese Prüfungen laufen automatisch. Wenn nichts anderes steht, gelten trockene Fahrbahn und die Ausgangswerte der drei Fahrzeuge. Der Prototyp hat B2 bis B11 mit seinen eigenen Reglern erfüllt, Ausnahmen stehen dabei.
+Diese Prüfungen laufen automatisch. Wenn nichts anderes steht, gelten trockene Fahrbahn und die Ausgangswerte der drei Verbrenner. Der Prototyp hat B2 bis B11 mit seinen eigenen Reglern erfüllt, Ausnahmen stehen dabei.
 
 | Nr. | Prüfung | Erwartetes Ergebnis | Gehört zu |
 |---|---|---|---|
@@ -494,6 +589,19 @@ Diese Prüfungen laufen automatisch. Wenn nichts anderes steht, gelten trockene 
 | B11 | Doppelter Spurwechsel mit 50 und mit 80 km/h | Bei 50 km/h berührt kein Fahrzeug eine Pylone. Bei 80 km/h berührt jedes Fahrzeug Pylonen, und das Programm meldet die Anzahl (im Prototyp nur Berührung geprüft, nicht gezählt) | M7 |
 | B12 | 3 s Slalom bei 80 km/h mit dem eigenen Rechenweg und mit SciPy berechnen | Position weicht höchstens 1 cm ab | M1 |
 | B13 | Rechenzeit auf Apple M1 messen | Höchstens 0,25 s für 1 s Fahrt | M1, M9 |
+
+Neu in Version 2.3, mit dem fertigen Programm gemessen.
+
+| Nr. | Prüfung | Erwartetes Ergebnis | Gehört zu |
+|---|---|---|---|
+| B14 | B1 bis B11 und B13 mit den drei Elektro-Fahrzeugen wiederholen | Es gelten dieselben Grenzen, aber eigene Zahlen. Radlast vorn / hinten: Kleinwagen 4007 / 3252 N, Limousine 4612 / 4953 N, SUV 5703 / 5824 N. Eigenlenkgradient: 0,68, 0,62 und 0,78 Grad pro g. Neigung der Limousine in der Kurve: 3,5 bis 4,5 Grad pro g | M24 |
+| B15 | Aus dem Stand mit Vollgas auf 100 km/h | Kleinwagen BEV 8,4 s, Limousine BEV 6,0 s, SUV BEV 5,4 s, Abweichung höchstens 5 % | M24 |
+| B16 | Gas wegnehmen bei 80 km/h, mit 0,8 und 2,5 m/s² Rekuperation, zusätzlich auf Eis | Verzögerung ist Einstellung plus Fahrwiderstand, Abweichung höchstens 10 %. Auf Eis blockiert kein Rad | M24 |
+| B17 | Energie nachrechnen: mit halbem Gas auf 100 km/h, danach 10 s mit 100 km/h | Energie am Rad ist Bewegungsenergie plus Verluste, auf 1 % genau. Verbrauch 14,7 / 16,3 / 17,6 kWh je 100 km auf 3 % genau. Der Ladezustand passt zur verbrauchten und zurückgewonnenen Energie | M23, M24 |
+| B18 | Gas wegnehmen in der Kurve auf Schnee, 60 km/h, 1,5 m/s² Querbeschleunigung, Rekuperation 2,5 m/s² | Bei der Limousine BEV mit Hinterradantrieb drängt das Heck nach außen, Schwimmwinkel über 5 Grad. Kleinwagen BEV und SUV BEV bleiben unter 2 Grad | M24 |
+| B19 | Vollgas, Bremsen und Kreisfahrt mit den drei Verbrennern, Drehzahl nachrechnen | Außerhalb der Schaltvorgänge ist die Drehzahl gleich Raddrehzahl mal Übersetzung, auf 1 % genau. Sie bleibt zwischen Leerlauf und Höchstdrehzahl, die Automatik schaltet nicht hin und her. Ausgenommen ist das Anfahren, solange die Kupplung schleift oder Räder durchdrehen ¹ | M22 |
+
+¹ Die angezeigte Drehzahl ist einen Rechenschritt (1 ms) alt. Drehen die Räder beim Anfahren durch, macht das beim Kleinwagen kurz bis zu 1,05 % aus. Zu sehen ist das nicht. **(Umsetzung)**
 
 ### Animation und Bedienung
 
@@ -519,6 +627,9 @@ Diese Prüfungen laufen in der Standard-Variante. Was in den anderen Varianten z
 | A16 | Internet ausschalten und alle Funktionen nutzen | Alles funktioniert wie vorher | Datenschutz |
 | A17 | Eine Person ohne Vorwissen sieht den Spurwechsel mit Kraftpfeilen | Sie kann danach sagen, welche Räder am meisten tragen und warum das Auto rutscht | M12, M19 |
 | A18 | Neigung 3-fach verstärken, eigenes Fahrzeug speichern, freie Fahrt wiederholen, Reibungskreis öffnen | Alles arbeitet wie beschrieben. Der Hinweis auf die Verstärkung steht im Bild | S1 bis S4 |
+| A19 | **(2.3)** Limousine und Limousine BEV mit demselben Manöver berechnen und Zeiger an drei Zeitpunkten mit der CSV-Datei vergleichen | Tempo, Drehzahl und Leistung stimmen auf einen halben Teilstrich. Beim Laden steht der Zeiger links von der Null | M22, M24 |
+| A20 | **(2.3)** Instrumente und Bordcomputer mit Schalter und Taste ein- und ausblenden, beim Abspielen und beim freien Fahren | Beides reagiert sofort, die Fahrt läuft weiter. Die Zahlen passen zur CSV-Datei | M23 |
+| A21 | **(2.3)** 1 und 4 Bilder, ein und zwei Autos, großes Fenster und 1100 x 700 ansehen. PNG und Video speichern | Nichts überdeckt sich, das Auto bleibt sichtbar, alle Zahlen sind lesbar. PNG und Video zeigen dieselben Instrumente. A5 gilt weiter | M17, M18, M22, M23, G9 |
 
 ### Objektorientierter Aufbau
 
@@ -532,6 +643,7 @@ C1, C3 und C4 prüft ein Test, der den Quelltext liest. Dafür reicht Python ohn
 | C4 | Länge aller Klassen messen | Keine Klasse hat mehr als 300 Zeilen | Q9, OO3 |
 | C5 | Jedes Manöver mit allen drei Fahrzeugen vor und nach dem Umbau rechnen | Position weicht höchstens 1 mm ab **(Annahme)**, die Ergebnistexte sind gleich | Q1, Q9 |
 | C6 | Klassen und Beziehungen mit den UML-Diagrammen vergleichen, dabei OO6 und OO7 prüfen | Code und Diagramme stimmen überein | Q9, OO6, OO7 |
+| C7 | **(2.3)** Die 29 gespeicherten Referenzfahrten nach dem Einbau von Version 2.3 wiederholen | Alle Fahrten der Verbrenner sind genau gleich geblieben | Q1, M22 |
 
 ### Module, Standardmodule und Oberflächen
 
@@ -545,36 +657,46 @@ D1 bis D4, D6 und D11 laufen automatisch.
 | D4 | Im Test eine vierte Oberfläche ohne Fenster und eine Bildquelle ohne Grafik einsetzen | Eine Fahrt läuft vollständig durch, ohne Änderung an vorhandenen Klassen | Q10, MO1, MO4 |
 | D5 | Code und Anforderungsdateien mit den Tabellen in Abschnitt 6 vergleichen | Keine fremde Bibliothek, kein nachgebautes Standardmodul ohne Begründung | Q7, Q11, SM1 bis SM3 |
 | D6 | Dieselbe Fahrt in jeder Oberfläche berechnen und speichern | Die CSV-Dateien sind Byte für Byte gleich | M21, Q2 |
-| D7 | In Flet und Dear PyGui jede Funktion M2 bis M19 einmal benutzen | Alles ist vorhanden und arbeitet gleich | M21 |
+| D7 | In Flet und Dear PyGui jede Funktion M2 bis M19 und M22 bis M24 einmal benutzen | Alles ist vorhanden und arbeitet gleich | M21 |
 | D8 | Bildrate in Flet und Dear PyGui auf Apple M1 messen, 4 Bilder, 2 Autos, Fenster 1440 x 900 | Mindestens 30 Bilder pro Sekunde | M21, Q4 |
 | D9 | Regeln G1 bis G8 in jeder Variante durchgehen, Kontrast nachrechnen | Alle erfüllt, hell und dunkel | M20, SM4 |
 | D10 | Video starten und das Fenster sofort minimieren | Das Video ist vollständig und hat die richtige Länge | M18 |
 | D11 | Variante starten, deren Bibliothek fehlt | Meldung mit dem Befehl zum Installieren, kein Absturz | Q7, Q10, MO5 |
 | D12 | A16 (Internet aus) in Flet und Dear PyGui wiederholen | Alles funktioniert wie vorher | Q6 |
+| D13 | **(2.3)** Bildrate mit eingeschalteten Instrumenten und Bordcomputer messen, wie A5 und D8 | Die Grenzen von A5 und D8 gelten weiter. In Flet sind die Zahlen auch im bewegten Bild lesbar | M21, M22, Q4 |
 
 Das Programm ist abgenommen, wenn alle Prüfungen A bis D erfüllt sind. A18 gehört dazu, weil die SOLL-Funktionen gebaut sind.
 
 ### Stand der Abnahme
 
-Stand 01.01.2027, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. 87 sind vorhanden, alle sind bestanden.
+Stand 01.01.2027, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. 119 sind vorhanden, alle sind bestanden.
 
 | Prüfungen | Stand |
 |---|---|
 | B1 bis B13 | bestanden, automatisch. Rechenzeit rund 0,09 s je Sekunde Fahrt |
 | A1, A4, A6 bis A9, A12, A15, A18 | bestanden, automatisch |
 | A2, A3 | bestanden, automatisch und auf Bildern angesehen |
-| A5 | bestanden: 60 Bilder pro Sekunde, mit einem und mit vier Bildern |
+| A5 | bestanden: 60 Bilder pro Sekunde, mit einem und mit vier Bildern, mit und ohne Instrumente |
 | A10 | zum Teil: Fünf Minuten mit zufälligen Tasten sind automatisch geprüft. Ob sich die Lenkung ohne Verzögerung anfühlt, muss ein Mensch sagen |
 | A11 | zum Teil: Der Aufbau der Datei ist geprüft, Excel selbst noch nicht |
 | A13, A14 | zum Teil: Länge, Größe und Schärfe sind geprüft, PowerPoint noch nicht |
 | A16, D12 | bestanden, alle drei Varianten mit gesperrtem Netz |
 | A17 | offen, braucht eine Person ohne Vorwissen |
+| A19, A20 | bestanden, automatisch. Die Anzeige stimmt zu allen geprüften Zeitpunkten mit der CSV-Datei überein |
+| A21 | bestanden, automatisch und auf Bildern angesehen, auch bei 1100 x 700 Punkt |
+| B14 | bestanden, automatisch, alle Manöver mit den drei Elektro-Fahrzeugen |
+| B15 | bestanden: 8,4 / 6,0 / 5,4 s |
+| B16 | bestanden: größte Abweichung 8 %. Auf Eis blockiert kein Rad |
+| B17 | bestanden: Energie auf 0,1 % genau, Verbrauch 14,8 / 16,3 / 17,6 kWh je 100 km |
+| B18 | bestanden: Kleinwagen BEV 0,1, Limousine BEV 13,2, SUV BEV 0,4 Grad |
+| B19 | bestanden, mit der Ausnahme beim Anfahren aus Fußnote 1 |
 | C1 bis C4 | bestanden, automatisch |
 | C5 | bestanden: 29 Fahrten vor und nach dem Umbau genau gleich |
 | C6 | bestanden: alle Klassen, Oberklassen und gezeigten Methoden mit dem Code verglichen |
+| C7 | bestanden: 29 Fahrten vor und nach Version 2.3 genau gleich |
 | D1 bis D6, D10, D11 | bestanden, automatisch. Die Tabellen zu D5 sind zusätzlich durchgesehen |
 | D7 | bestanden, automatisch über die Bedienelemente. Echte Tastatur noch offen (O5) |
-| D8 | bestanden: Dear PyGui 59, Flet 42 bis 44 Bilder pro Sekunde |
+| D8, D13 | bestanden, mit eingeschalteten Instrumenten und Bordcomputer: Dear PyGui 54 bis 55, Flet 42 bis 44 Bilder pro Sekunde. Im bewegten Bild von Flet sind alle Zahlen lesbar |
 | D9 | bestanden mit einer kleinen Abweichung bei G7, siehe [Oberflächen](doku/OBERFLAECHEN.md#gestaltungsregeln-g1-bis-g8) |
 | alles auf Windows | offen (O2) |
 
@@ -583,7 +705,7 @@ Stand 01.01.2027, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -
 | Dokument | Diagramme |
 |---|---|
 | [ARCHITEKTUR.md](doku/ARCHITEKTUR.md) | Kontext, Komponenten, Pakete, Verteilung |
-| [UML.md](doku/UML.md) | Anwendungsfälle (U1), Klassen (U2 bis U5, U14 bis U16), Sequenzen (U6 bis U9, U17, U18), Aktivität (U10), Zustände (U11 bis U13) |
+| [UML.md](doku/UML.md) | Anwendungsfälle (U1), Klassen (U2 bis U5, U14 bis U16, U19), Sequenzen (U6 bis U9, U17, U18, U21), Aktivität (U10), Zustände (U11 bis U13, U20) |
 | [OBERFLAECHEN.md](doku/OBERFLAECHEN.md) | Bilder der drei Varianten, Messwerte, Vergleich |
 
 Welche Anforderung zu welchem Baustein, Diagramm und Test gehört, steht in der [Zuordnung](doku/ARCHITEKTUR.md#10-zuordnung-anforderung-baustein-diagramm-prüfung).
@@ -600,12 +722,22 @@ Regeln für die Pflege:
 
 | Dokument | Version | Entscheidung | Datum |
 |---|---|---|---|
-| SPEC.md | 2.2 | freigegeben | 01.01.2027 |
-| doku/ARCHITEKTUR.md | 2.2 | freigegeben | 01.01.2027 |
-| doku/UML.md | 2.2 | freigegeben | 01.01.2027 |
-| doku/OBERFLAECHEN.md | 2.2 | freigegeben | 01.01.2027 |
+| SPEC.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
+| doku/ARCHITEKTUR.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
+| doku/UML.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
+| doku/OBERFLAECHEN.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
+| alle vier Dokumente | 2.2 | freigegeben und gebaut | 01.01.2027 |
 
-Dazu gehört die Wahl der Oberflächen:
+Version 2.3 braucht **keine neue Bibliothek**. Mit der Freigabe gelten diese vier Festlegungen:
+
+| Festlegung | Grund | Andere Möglichkeit |
+|---|---|---|
+| Elektroautos sind drei eigene Fahrzeuge in der Liste | Batterie, Gewicht und Schwerpunkt ändern sich mit | Umschalter „Verbrenner oder Elektro“ bei gleichem Gewicht, das wäre unrealistisch |
+| Der Gang bestimmt nur die angezeigte Drehzahl | Alle bisherigen Ergebnisse bleiben gleich | Getriebe mit Zugkraft je Gang. Kreisfahrt und freies Fahren ergäben dann andere Werte |
+| Rekuperation startet mit 0,8 m/s² und ist einstellbar | entspricht einer schwachen Stufe, der Spurwechsel bleibt fahrbar | stärkerer Startwert |
+| Instrumente beim Start an, Bordcomputer aus | Das Bild bleibt übersichtlich | beides an oder beides aus |
+
+Zu Version 2.2 gehörte die Wahl der Oberflächen:
 
 | Variante | Entscheidung | Stand |
 |---|---|---|

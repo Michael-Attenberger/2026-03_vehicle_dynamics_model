@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Signal, Slot
 
-from steuerung import Gestaltung
+from steuerung import Gestaltung, Instrumentenwerte, Zeigerskala
 
 
 class AutoBruecke(QObject):
@@ -16,6 +16,7 @@ class AutoBruecke(QObject):
         super().__init__(eltern)
         self.fahrzeug = None
         self._werte, self._raeder = [0.0] * 9, [[0.0] * 8 for _ in range(4)]
+        self._instrumente = self._anzeige(Instrumentenwerte(0.0, 0.0, "0", "", Zeigerskala("", 0.0, 1.0, 1.0), "", ()))
 
     def setzeFahrzeug(self, fahrzeug):
         self.fahrzeug = fahrzeug
@@ -24,7 +25,16 @@ class AutoBruecke(QObject):
     def setzeLage(self, lage):
         if lage is not None:
             self._werte, self._raeder = list(lage.werte), [list(rad) for rad in lage.raeder]
+            self._instrumente = self._anzeige(lage.instrumente)
             self.geaendert.emit()
+
+    @staticmethod
+    def _anzeige(w):
+        """`Instrumentenwerte` als Wörterbuch für QML."""
+        skala = w.skala
+        return {"tempo": w.tempo, "zweiter": w.zweiter, "text": w.text, "zusatz": w.zusatz, "titel": w.titel,
+                "zeilen": [list(z) for z in w.zeilen], "einheit": skala.einheit, "von": skala.von, "bis": skala.bis,
+                "strich": skala.strich, "teiler": skala.teiler, "rotAb": skala.rot_ab, "gruenBis": skala.gruen_bis}
 
     def _masse(self):
         fz = self.fahrzeug
@@ -35,6 +45,7 @@ class AutoBruecke(QObject):
 
     werte = Property("QVariantList", lambda s: s._werte, notify=geaendert)
     raeder = Property("QVariantList", lambda s: s._raeder, notify=geaendert)
+    instrumente = Property("QVariantMap", lambda s: s._instrumente, notify=geaendert)
     masse = Property("QVariantMap", _masse, notify=fahrzeugGeaendert)
     da = Property(bool, lambda s: s.fahrzeug is not None, notify=fahrzeugGeaendert)
 
@@ -53,7 +64,7 @@ class SzenenBruecke(QObject):
         super().__init__(eltern)
         self._autos = (AutoBruecke(self), AutoBruecke(self))
         self._zustand = None
-        self._buehne, self._kameras, self._umgefallen, self._anzeige = {}, [], [], (True, True, True, 1)
+        self._buehne, self._kameras, self._umgefallen, self._anzeige = {}, [], [], (True, True, True, 1, True, False)
         self._spuren = {}
         self._guete, self._bildzeit, self._bilder = 2, 1 / 60, 0
 
@@ -86,7 +97,8 @@ class SzenenBruecke(QObject):
         if list(zustand.umgefallen) != self._umgefallen:
             self._umgefallen = list(zustand.umgefallen)
             self.pylonenGeaendert.emit()
-        anzeige = (zustand.kraefte, zustand.schwimmwinkel, zustand.spur, zustand.verstaerkung)
+        anzeige = (zustand.kraefte, zustand.schwimmwinkel, zustand.spur, zustand.verstaerkung, zustand.instrumente,
+                   zustand.bordcomputer)
         if anzeige != self._anzeige:
             self._anzeige = anzeige
             self.anzeigeGeaendert.emit()
@@ -134,4 +146,6 @@ class SzenenBruecke(QObject):
     schwimmwinkel = Property(bool, lambda s: s._anzeige[1], notify=anzeigeGeaendert)
     spur = Property(bool, lambda s: s._anzeige[2], notify=anzeigeGeaendert)
     verstaerkung = Property(int, lambda s: s._anzeige[3], notify=anzeigeGeaendert)
+    instrumente = Property(bool, lambda s: s._anzeige[4], notify=anzeigeGeaendert)
+    bordcomputer = Property(bool, lambda s: s._anzeige[5], notify=anzeigeGeaendert)
     guete = Property(int, lambda s: s._guete, notify=gueteGeaendert)

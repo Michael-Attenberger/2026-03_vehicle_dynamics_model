@@ -4,7 +4,7 @@ from .kamera import (Begleitkamera, Cockpitkamera, Draufsichtkamera, FreieKamera
 
 
 class Anzeige:
-    """Ein großes oder vier kleine Bilder, dazu Kräfte, Spuren und Verstärkung."""
+    """Ein großes oder vier kleine Bilder, dazu Kräfte, Spuren, Instrumente und Verstärkung."""
 
     def __init__(self, geaendert):
         self._geaendert = geaendert
@@ -15,7 +15,8 @@ class Anzeige:
         self.vier = True
         self.gross = 0                       # welches Bild bei einem großen Bild zu sehen ist
         self._auswahl = [0, 2, 3, 5]         # Nummern der vier Kameras
-        self.kraefte = self.spur = self.schwimmwinkel = True
+        self.kraefte = self.spur = self.schwimmwinkel = self.instrumente = True
+        self.bordcomputer = False
         self.verstaerkung = 1
         self.stand = 0                       # steigt mit jeder Änderung
 
@@ -101,6 +102,15 @@ class Anzeige:
 
     def setzeSchwimmwinkel(self, an):
         self.schwimmwinkel = bool(an)
+        self._melde()
+
+    def setzeInstrumente(self, an):
+        """Tacho und Drehzahl- oder Leistungsanzeige."""
+        self.instrumente = bool(an)
+        self._melde()
+
+    def setzeBordcomputer(self, an):
+        self.bordcomputer = bool(an)
         self._melde()
 
     def setzeVerstaerkung(self, faktor):

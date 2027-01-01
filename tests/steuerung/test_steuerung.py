@@ -91,6 +91,26 @@ class Eingabe(unittest.TestCase):
         self.e.setzeParameter("tempo", "80")
         self.assertEqual((self.e.parameter["lenkrad"], self.e.lenkrad_auto), (30, False))
 
+    def test_rekuperation(self):
+        """Der Regler gehört zu den Elektroautos. Er gilt nur für sie."""
+        self.assertIn("rekuperation", self.e.reglerListe)
+        self.assertNotIn("rekuperation", self.e.regler)
+        self.e.setzeFahrzeug("SUV BEV")
+        self.assertEqual(self.e.regler["rekuperation"], 0.8)
+        self.e.setzeRegler("rekuperation", "3")
+        self.assertTrue(self.st.fehler)
+        self.e.setzeRegler("rekuperation", "1,5")
+        self.assertFalse(self.st.fehler, self.st.meldung)
+        self.stand.manoever("Vollbremsung geradeaus")
+        self.st.berechne("A")
+        self.stand.warten()
+        self.assertEqual(self.st.fahrten.a.fahrzeug.reglerwerte["rekuperation"], 1.5)
+        self.e.sichereFahrzeug("Sparsam")
+        self.e.setzeFahrzeug("Kleinwagen")
+        self.assertNotIn("rekuperation", self.e.regler)
+        self.e.setzeFahrzeug("Sparsam")
+        self.assertEqual(self.e.regler["rekuperation"], 1.5)
+
     def test_a12_laden(self):
         erst = self.stand.rechne(manoever="Bremsen in der Kurve", fahrzeug="SUV", links="nass", tempo=70)
         self.st.export.messwerteSpeichern()

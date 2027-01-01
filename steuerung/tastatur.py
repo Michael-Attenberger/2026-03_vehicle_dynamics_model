@@ -18,6 +18,10 @@ class Tastatur:
             return False
         if name.isdecimal() and 1 <= int(name) <= len(st.anzeige.kameras):
             st.anzeige.kameraTaste(int(name) - 1)
+        elif name == "I":
+            st.anzeige.setzeInstrumente(not st.anzeige.instrumente)
+        elif name == "B":
+            st.anzeige.setzeBordcomputer(not st.anzeige.bordcomputer)
         elif st.live.laeuft:
             return False
         elif name == "Space":

@@ -64,6 +64,8 @@ class Einstellungsspalte:
         for name, text, tun in (("kraefte", "Kräfte an den Rädern", a.setzeKraefte),
                                 ("schwimmwinkel", "Schwimmwinkel", a.setzeSchwimmwinkel),
                                 ("spur", "Reifenspuren", a.setzeSpur),
+                                ("instrumente", "Instrumente", a.setzeInstrumente),
+                                ("bordcomputer", "Bordcomputer", a.setzeBordcomputer),
                                 ("dreht_mit", "Draufsicht dreht mit", a.setzeDrehtMit)):
             zeile, self._schalter[name] = b.schalter(text, tun)
             zeilen.append(zeile)
@@ -115,7 +117,9 @@ class Einstellungsspalte:
         self._b.fuellen(self._fahrzeug, e.fahrzeuge)
         self._fahrzeug.value = e.fahrzeug
         for k, feld in self._regler.items():
-            feld.setze(e.regler[k])
+            feld.element.visible = k in e.regler             # Rekuperation gibt es nur bei Elektroautos
+            if k in e.regler:
+                feld.setze(e.regler[k])
         self._antrieb.value = Gestaltung.ANTRIEBSNAMEN[e.regler["antrieb"]]
         for feld, text, name, belag in zip(self._belaege, self._seiten, e.seiten, (e.links, e.rechts)):
             feld.value, text.value = belag, name

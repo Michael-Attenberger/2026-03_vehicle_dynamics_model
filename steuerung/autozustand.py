@@ -5,14 +5,17 @@ from modell import Aufzeichnung
 from modell.einheiten import schwimmwinkel, tempo_kmh
 
 from .bildzustand import Autolage
+from .instrumente import Tafel
 
 
 class AutoZustand:
     """Liest die Messwerte einer Fahrt und rechnet sie für die Anzeige um. Winkel in Grad."""
 
-    def __init__(self):
+    def __init__(self, welche):
+        """`welche` ist "A" oder "B"."""
+        self._welche = welche
         self.lauf = None
-        self._zeile = None
+        self._zeile = self._tafel = None
         self.x = self.y = self.z = self.wank = self.nick = self.gier = self.gier_weich = 0.0
         self.zuschauerplatz = (0.0, -12.0)
         self.lage = None                 # Autolage für die 3D-Szene
@@ -26,6 +29,7 @@ class AutoZustand:
         self.lauf, self._zeile, self.lage = lauf, None, None
         if lauf is not None:
             self.zuschauerplatz = lauf.manoever.zuschauerplatz()
+            self._tafel = Tafel.fuer(lauf.fahrzeug, f"{self._welche} · {lauf.auftrag.name_fahrzeug}")
 
     def zeigen(self, zeit):
         """Stellt das Auto auf die Lage zu dieser Zeit."""
@@ -42,7 +46,8 @@ class AutoZustand:
             (self.x, self.y, self.z, self.wank, self.nick, self.gier, degrees(w["lenkrad"]) / fz.lenkuebersetzung,
              float(tempo_kmh(w["u"], w["v"])), schwimmwinkel(w["u"], w["v"])),
             tuple((*ort, hub, degrees(drehung) % 360, last, laengs, seite, lage)
-                  for ort, hub, drehung, last, laengs, seite, lage in raeder))
+                  for ort, hub, drehung, last, laengs, seite, lage in raeder),
+            self._tafel.werte(w))
 
     @property
     def messwerte(self):

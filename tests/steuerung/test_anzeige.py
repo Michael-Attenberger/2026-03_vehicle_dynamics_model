@@ -1,4 +1,5 @@
-"""Abnahme A1 bis A4, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
+"""Abnahme A1 bis A4, A19, A20, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
+import csv
 import unittest
 
 import numpy as np
@@ -78,6 +79,100 @@ class Kameras(unittest.TestCase):
         self.assertEqual((bild.name, bild.stellung.neigung), ("Drohne", -45.0))
 
 
+class Instrumente(unittest.TestCase):
+    """Tacho, Motordrehzahl oder Leistung und Bordcomputer."""
+
+    def setUp(self):
+        self.stand = Stand(self)
+        self.st = self.stand.st
+
+    def messwerte(self):
+        """Inhalt der CSV-Datei: Spalte -> Zahlen. Leere Zellen sind None."""
+        vorher = self.stand.dateien("*.csv")
+        self.st.export.messwerteSpeichern()
+        datei, = set(self.stand.dateien("*.csv")).difference(vorher)
+        with open(datei, encoding="utf-8-sig", newline="") as f:
+            kopf, *zeilen = csv.reader(f, delimiter=";")
+        return {k: [float(w.replace(",", ".")) if w else None for w in spalte] for k, *spalte in zip(kopf, *zeilen)}
+
+    @staticmethod
+    def zahl(text):
+        """"1,25 km" wird zu (1250, 10): die Zahl und eine Einheit der letzten Stelle."""
+        zahl, einheit = text.replace("−", "-").split()
+        mal = 1000 if einheit in ("km", "kWh") else 1
+        return float(zahl.replace(",", ".")) * mal, 10.0 ** -len(zahl.partition(",")[2]) * mal
+
+    def test_a19_wie_in_der_datei(self):
+        for fahrzeug, manoever, tempo in (
+                ("Limousine", "Vollbremsung geradeaus", 130), ("SUV BEV", "Vollbremsung geradeaus", 130),
+                ("Kleinwagen BEV", "Stationäre Kreisfahrt", None), ("Kleinwagen", "Lenksprung", 90)):
+            self.stand.rechne(manoever=manoever, fahrzeug=fahrzeug, **({"tempo": tempo} if tempo else {}))
+            datei, auftrag = self.messwerte(), self.st.fahrten.a.auftrag
+            for n in range(0, len(datei["Zeit [s]"]), 97):
+                self.st.setzeZeit(datei["Zeit [s]"][n])
+                anzeige, zeile = self.st.takt(0).autos[0].instrumente, {k: w[n] for k, w in datei.items()}
+                tafel = dict(anzeige.zeilen)
+                self.assertEqual(anzeige.titel, f"A · {auftrag.name_fahrzeug}")
+                self.assertAlmostEqual(anzeige.tempo, zeile["Geschwindigkeit [km/h]"], delta=0.1)
+                soll = {"Strecke": zeile["Strecke [m]"], "Fahrzeit": zeile["Zeit [s]"]}
+                if "BEV" in fahrzeug:
+                    self.assertAlmostEqual(anzeige.zweiter, zeile["Leistung [kW]"], delta=0.1)
+                    self.assertEqual(anzeige.zusatz, "lädt" if round(anzeige.zweiter) < 0 else "")
+                    soll |= {"Ladezustand": zeile["Ladezustand [%]"], "Verbraucht": 1000 * zeile["Verbrauchte Energie [kWh]"],
+                             "Zurückgewonnen": 1000 * zeile["Zurückgewonnene Energie [kWh]"]}
+                else:
+                    self.assertAlmostEqual(anzeige.zweiter, zeile["Motordrehzahl [1/min]"], delta=1)
+                    self.assertEqual((anzeige.zusatz, tafel["Gang"]), (f"Gang {zeile['Gang']:.0f}", f"{zeile['Gang']:.0f}"))
+                    soll["Leistung"] = zeile["Leistung [kW]"]
+                for name, wert in soll.items():
+                    gezeigt, stelle = self.zahl(tafel[name])
+                    self.assertAlmostEqual(gezeigt, wert, delta=stelle, msg=(fahrzeug, n, name))
+                if n:
+                    self.assertAlmostEqual(self.zahl(tafel["Ø Tempo"])[0], 3.6 * soll["Strecke"] / soll["Fahrzeit"], delta=1)
+
+    def test_skalen(self):
+        """Jeder Wert liegt auf der Skala. Der rote Bereich beginnt bei der Höchstdrehzahl."""
+        for fahrzeug in self.st.einstellungen.fahrzeuge:
+            for manoever in ("Vollbremsung geradeaus", "Lenksprung"):
+                self.stand.rechne(manoever=manoever, fahrzeug=fahrzeug)
+                for zeit in np.linspace(0, self.st.wiedergabe.dauer, 9):
+                    self.st.setzeZeit(zeit)
+                    anzeige = self.st.takt(0).autos[0].instrumente
+                    skala = anzeige.skala
+                    self.assertTrue(skala.von <= anzeige.zweiter <= skala.bis, (fahrzeug, anzeige))
+            if "BEV" in fahrzeug:
+                self.assertEqual((skala.einheit, skala.gruen_bis), ("kW", 0))
+                self.assertLess(skala.von, 0)
+            else:
+                self.assertEqual(skala.einheit, "1/min")
+                self.assertTrue(5000 <= skala.rot_ab < skala.bis)
+
+    def test_a20_schalter_und_tasten(self):
+        st, anzeige = self.st, self.st.anzeige
+        self.stand.rechne(manoever="Stationäre Kreisfahrt", fahrzeug="Limousine BEV")
+        sichtbar = lambda: (st.takt(0).instrumente, st.takt(0).bordcomputer)
+        self.assertEqual(sichtbar(), (True, False))                      # so startet das Programm
+        anzeige.setzeInstrumente(False)
+        anzeige.setzeBordcomputer(True)
+        self.assertEqual(sichtbar(), (False, True))
+        self.assertTrue(st.tastatur.taste("I") and st.tastatur.taste("B"))
+        self.assertEqual(sichtbar(), (True, False))
+        st.tastatur.taste("I", False)
+        st.tastatur.taste("B", False)
+        self.assertEqual(sichtbar(), (True, False))                      # Loslassen bewirkt nichts
+        self.stand.manoever("Freies Fahren")
+        st.hauptknopf()
+        st.tastatur.taste("Up")
+        for _ in range(120):
+            bild = st.takt(1 / 60)
+        st.tastatur.taste("I")
+        st.tastatur.taste("B")
+        self.assertEqual(sichtbar(), (False, True))
+        self.assertTrue(st.live.laeuft)
+        self.assertGreater(bild.autos[0].instrumente.zweiter, 50)        # kW bei Vollgas
+        st.live.beenden()
+
+
 class Diagramme(unittest.TestCase):
     def test_spitzen_bleiben(self):
         aufzeichnung = Aufzeichnung()
@@ -98,9 +193,9 @@ class Diagramme(unittest.TestCase):
     def test_jede_messgroesse(self):
         stand = Stand(self)
         stand.rechne(manoever="Doppelter Spurwechsel")
-        stand.rechne("B", fahrzeug="SUV")
+        stand.rechne("B", fahrzeug="SUV BEV")
         stand.st.setzeZeit(2.0)
-        self.assertEqual(len(MESSGROESSEN), 12)
+        self.assertEqual(len(MESSGROESSEN), 14)
         for name in MESSGROESSEN:
             d, ablesung = stand.st.fahrten.diagramm(name), stand.st.wiedergabe.ablesen(name)
             self.assertEqual([len(k) for k in d.kurven], [4, 4] if d.je_rad else [1, 1], name)

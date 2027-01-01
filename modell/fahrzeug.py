@@ -7,7 +7,9 @@ from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import ClassVar
 
+from .antrieb import Antriebsdaten, Verbrennerdaten
 from .einheiten import G
+from .elektroantrieb import Elektrodaten
 from .stellgroesse import Auswahl, Stellgroesse
 
 
@@ -28,7 +30,9 @@ class Fahrzeug:
         "schraeg_v": Stellgroesse("Schräglaufsteifigkeit vorn", "%", 50, 150, 5),
         "schraeg_h": Stellgroesse("Schräglaufsteifigkeit hinten", "%", 50, 150, 5),
         "reibwert":  Stellgroesse("Reibwert der Reifen", "", 0.7, 1.2, 0.05, 2),
+        **Elektrodaten.REGLER,       # nur bei Elektroautos
     })
+    ANTRIEBSARTEN: ClassVar = MappingProxyType({"getriebe": Verbrennerdaten, "elektromotor": Elektrodaten})
 
     name: str
     form: str
@@ -57,6 +61,7 @@ class Fahrzeug:
     antrieb: str
     leistung: float
     nennlast: tuple             # Radlast, für die `schraeg` gilt. Gehört zum Reifen.
+    antriebsdaten: Antriebsdaten
 
     @classmethod
     def aus_json(cls, d):
@@ -74,7 +79,8 @@ class Fahrzeug:
             wankzentrum=paar(d["wankzentrum_m"]), radradius=d["reifenradius_m"], j_rad=d["traegheit_rad_kgm2"],
             reifenfeder=d["reifenfeder_N_mm"] * 1e3, schraeg=paar(d["schraeglaufsteifigkeit_kN_rad"], 1e3),
             reibwert=d["reibwert"], lenkuebersetzung=d["lenkuebersetzung"], antrieb=d["antrieb"],
-            leistung=d["leistung_kW"] * 1e3, nennlast=(vorn, masse * G / 2 - vorn))
+            leistung=d["leistung_kW"] * 1e3, nennlast=(vorn, masse * G / 2 - vorn),
+            antriebsdaten=next(art.aus_json(d[k]) for k, art in cls.ANTRIEBSARTEN.items() if k in d))
 
     @staticmethod
     def _paar(werte, faktor=1.0):
@@ -107,15 +113,17 @@ class Fahrzeug:
     @property
     def reglerwerte(self):
         """Reglerstellung, die genau dieses Fahrzeug ergibt."""
-        return {**{k: 100.0 for k in self.REGLER}, "masse": self.masse, "sp_laengs": 100 * self.sp_laengs / self.radstand,
-                "sp_hoehe": self.sp_hoehe, "reibwert": self.reibwert, "antrieb": self.antrieb}
+        return {**{k: 100.0 for k, groesse in self.REGLER.items() if groesse.einheit == "%"},
+                "masse": self.masse, "sp_laengs": 100 * self.sp_laengs / self.radstand, "sp_hoehe": self.sp_hoehe,
+                "reibwert": self.reibwert, "antrieb": self.antrieb, **self.antriebsdaten.reglerwerte}
 
-    @classmethod
-    def pruefe_regler(cls, werte):
+    def pruefe_regler(self, werte):
         """Erste Meldung zu einem falschen Wert, sonst leerer Text."""
+        vorhanden = self.reglerwerte
         for schluessel, wert in werte.items():
-            stellgroesse = cls.ANTRIEB if schluessel == "antrieb" else cls.REGLER.get(schluessel)
-            meldung = stellgroesse.pruefe(wert) if stellgroesse else "Die Fahrzeugdaten enthalten einen unbekannten Wert."
+            if schluessel not in vorhanden:
+                return "Die Fahrzeugdaten enthalten einen unbekannten Wert."
+            meldung = (self.ANTRIEB if schluessel == "antrieb" else self.REGLER[schluessel]).pruefe(wert)
             if meldung:
                 return meldung
         return ""
@@ -132,7 +140,7 @@ class Fahrzeug:
             j_wank=self.j_wank * m, j_nick=self.j_nick * m, j_gier=self.j_gier * m,
             feder=self._mal(self.feder, r, "feder"), daempfer=self._mal(self.daempfer, r, "daempf"),
             stabi=self._mal(self.stabi, r, "stabi"), schraeg=self._mal(self.schraeg, r, "schraeg"),
-            reibwert=r["reibwert"], antrieb=r["antrieb"])
+            reibwert=r["reibwert"], antrieb=r["antrieb"], antriebsdaten=self.antriebsdaten.mit_reglern(r))
 
     @staticmethod
     def _mal(paar, regler, name):

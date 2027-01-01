@@ -28,7 +28,8 @@ class Ausgabe(unittest.TestCase):
             kopf, *werte = csv.reader(f, delimiter=";")
         self.assertIn("Gierrate [Grad/s]", kopf)
         self.assertIn("Längsbeschleunigung [m/s²]", kopf)
-        self.assertEqual(len(kopf), 14 + 7 * 4)
+        self.assertEqual(len(kopf), 14 + 7 * 4 + 7)
+        self.assertEqual((kopf[13], kopf[14 + 7 * 4]), ("Bremse [%]", "Strecke [m]"))       # Neues steht ganz rechts
         self.assertTrue(all(len(z) == len(kopf) for z in werte))
         self.assertNotIn(".", "".join(werte[5]))                # Dezimalkomma
         zahl = lambda z, n: float(werte[z][kopf.index(n)].replace(",", "."))
@@ -38,6 +39,16 @@ class Ausgabe(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             CsvSchreiber().schreiben(ziel, lauf.aufzeichnung)
         self.assertEqual(ziel.read_bytes(), roh)
+
+    def test_was_es_nicht_gibt_bleibt_leer(self):
+        nur_verbrenner, nur_elektro = {"Gang"}, {"Ladezustand [%]", "Verbrauchte Energie [kWh]", "Zurückgewonnene Energie [kWh]"}
+        for name, leer in (("Limousine", nur_elektro), ("Limousine BEV", nur_verbrenner)):
+            ziel = self.ordner.mit_endung(self.ordner.freier_pfad(auftrag(name, "bremsen"), (".csv",)), ".csv")
+            CsvSchreiber().schreiben(ziel, fahre(name, "bremsen").aufzeichnung)
+            with open(ziel, encoding="utf-8-sig", newline="") as f:
+                kopf, *werte = csv.reader(f, delimiter=";")
+            self.assertEqual({k for k, *spalte in zip(kopf, *werte) if "" in spalte}, leer, name)
+            self.assertTrue(all(set(spalte) == {""} for k, *spalte in zip(kopf, *werte) if k in leer), name)
 
     def test_dateiname(self):
         a = auftrag("Limousine", "spurwechsel")

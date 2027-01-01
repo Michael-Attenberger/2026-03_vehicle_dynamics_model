@@ -53,4 +53,5 @@ class Fahrzeugkatalog:
 
     def _gueltig(self, eintrag):
         return (isinstance(eintrag, dict) and isinstance(eintrag.get("regler"), dict)
-                and eintrag.get("basis") in self._fahrzeuge and not Fahrzeug.pruefe_regler(eintrag["regler"]))
+                and eintrag.get("basis") in self._fahrzeuge
+                and not self._fahrzeuge[eintrag["basis"]].pruefe_regler(eintrag["regler"]))

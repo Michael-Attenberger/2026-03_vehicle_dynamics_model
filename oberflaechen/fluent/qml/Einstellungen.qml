@@ -73,6 +73,8 @@ ColumnLayout {
                 Schalter { text: "Kräfte an den Rädern"; an: steuerung.kraefte; onGeschaltet: (an) => steuerung.schalte("Kraefte", an) }
                 Schalter { text: "Schwimmwinkel"; an: steuerung.schwimmwinkel; onGeschaltet: (an) => steuerung.schalte("Schwimmwinkel", an) }
                 Schalter { text: "Reifenspuren"; an: steuerung.spur; onGeschaltet: (an) => steuerung.schalte("Spur", an) }
+                Schalter { text: "Instrumente"; an: steuerung.instrumente; onGeschaltet: (an) => steuerung.schalte("Instrumente", an) }
+                Schalter { text: "Bordcomputer"; an: steuerung.bordcomputer; onGeschaltet: (an) => steuerung.schalte("Bordcomputer", an) }
                 Schalter { text: "Draufsicht dreht mit"; an: steuerung.drehtMit; onGeschaltet: (an) => steuerung.schalte("DrehtMit", an) }
                 RowLayout {
                     Text { Layout.fillWidth: true; text: "Neigung"; font.pixelSize: Stil.normal; color: Stil.text }

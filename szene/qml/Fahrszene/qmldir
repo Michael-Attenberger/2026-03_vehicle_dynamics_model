@@ -4,9 +4,12 @@ Ansicht 1.0 Ansicht.qml
 Auto 1.0 Auto.qml
 Bildflaeche 1.0 Bildflaeche.qml
 Bildwand 1.0 Bildwand.qml
+Bordcomputer 1.0 Bordcomputer.qml
 Diagramm 1.0 Diagramm.qml
 Diagrammblatt 1.0 Diagrammblatt.qml
+Instrumente 1.0 Instrumente.qml
 KameraRig 1.0 KameraRig.qml
 Kraefte 1.0 Kraefte.qml
 Pfeil 1.0 Pfeil.qml
+Rundinstrument 1.0 Rundinstrument.qml
 Szene 1.0 Szene.qml

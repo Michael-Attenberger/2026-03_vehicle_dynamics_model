@@ -122,6 +122,11 @@ class Flet(unittest.TestCase):
         await self.bediene(regler, "on_change")
         await self.bediene(regler, "on_change_end")
 
+    def zeige_regler(self, name):
+        """Ist der Regler mit diesem Namen zu sehen?"""
+        regler = self.zeile(name, self.ft.Slider)
+        return all(e.visible for e in self.elemente() if regler in (getattr(e, "controls", None) or ()))
+
     async def taste(self, name, unten=True):
         tasten = self.fenster.tasten.element
         (tasten.on_key_down if unten else tasten.on_key_up)(SimpleNamespace(key=getattr(self.ft.KeyboardKey, name)))
@@ -189,6 +194,13 @@ class Flet(unittest.TestCase):
             await self.schiebe("Masse", 1500)
             await self.klicke("Ausgangswerte")
             self.assertEqual(e.regler["masse"], 1150)
+            self.assertFalse(self.zeige_regler("Rekuperation"))          # gibt es nur bei Elektroautos
+            await self.waehle("Kleinwagen BEV")
+            self.assertTrue(self.zeige_regler("Rekuperation"))
+            await self.schiebe("Rekuperation", 1.5)
+            self.assertEqual(e.regler["rekuperation"], 1.5)
+            await self.waehle("Kleinwagen")
+            self.assertFalse(self.zeige_regler("Rekuperation"))
             await self.klicke("Fahrzeugdaten schließen")
             await self.waehle("nass", 0)
             await self.waehle("Schnee", 1)
@@ -201,7 +213,8 @@ class Flet(unittest.TestCase):
             auftrag = st.fahrten.a.auftrag
             self.assertEqual((auftrag.parameter["tempo"], auftrag.abs_an, auftrag.rechts), (60, False, "Schnee"))
             for text, wert in (("Kräfte an den Rädern", "kraefte"), ("Schwimmwinkel", "schwimmwinkel"),
-                               ("Reifenspuren", "spur"), ("Draufsicht dreht mit", "dreht_mit")):
+                               ("Reifenspuren", "spur"), ("Draufsicht dreht mit", "dreht_mit"),
+                               ("Instrumente", "instrumente"), ("Bordcomputer", "bordcomputer")):
                 vorher = getattr(a, wert)
                 await self.schalte(text, not vorher)
                 self.assertEqual(getattr(a, wert), not vorher, text)
@@ -231,8 +244,13 @@ class Flet(unittest.TestCase):
             await self.warten(lambda: st.wiedergabe.a.lage.werte[6] > 1)
             await self.taste("ARROW_LEFT", False)
             await self.warten(lambda: abs(st.wiedergabe.a.lage.werte[6]) < 0.5)
+            await self.taste("I")
+            await self.taste("B")
+            self.assertEqual((st.anzeige.instrumente, st.anzeige.bordcomputer, st.live.laeuft), (False, True, True))
             await self.taste("ESCAPE")
             self.assertFalse(st.live.laeuft)
+            await self.taste("I")
+            self.assertTrue(st.anzeige.instrumente)
             await self.klicke("Als Fahrt B wiederholen")
             await self.fertig()
             self.assertIsNotNone(st.fahrten.b)

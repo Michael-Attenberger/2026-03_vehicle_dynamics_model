@@ -4,16 +4,18 @@ import csv
 import numpy as np
 
 from modell import Rad
-from modell.einheiten import schlupf_prozent, schwimmwinkel, tempo_kmh, umdrehungen, zahl_text
+from modell.einheiten import kilowattstunden, schlupf_prozent, schwimmwinkel, tempo_kmh, umdrehungen, zahl_text
 
 
 class CsvSchreiber:
-    """Semikolon, Dezimalkomma und UTF-8 mit Kennung, damit deutsches Excel alles richtig liest."""
+    """Semikolon, Dezimalkomma und UTF-8 mit Kennung, damit deutsches Excel alles richtig liest.
+
+    Was es bei einem Fahrzeug nicht gibt, bleibt leer, zum Beispiel der Gang beim Elektroauto."""
 
     def schreiben(self, pfad, aufzeichnung):
         """Legt eine neue Datei an. Eine vorhandene wird nicht überschrieben."""
         spalten = self._spalten(aufzeichnung)
-        texte = [[zahl_text(x, stellen) for x in werte] for _, werte, stellen in spalten]
+        texte = [[zahl_text(x, stellen) if x == x else "" for x in werte] for _, werte, stellen in spalten]
         with open(pfad, "x", encoding="utf-8-sig", newline="") as f:
             schreiber = csv.writer(f, delimiter=";", lineterminator="\r\n")
             schreiber.writerow(name for name, _, _ in spalten)
@@ -39,4 +41,9 @@ class CsvSchreiber:
                 ("Drehzahl {} [1/min]", umdrehungen(a.je_rad("drehzahl")), 2),
                 ("Federweg {} [mm]", 1e3 * a.je_rad("federweg"), 3)):
             liste += [(name.format(rad), tabelle[:, i], stellen) for i, rad in enumerate(Rad.NAMEN)]
-        return liste
+        # Neues steht immer rechts, damit vorhandene Auswertungen weiter passen
+        return liste + [
+            ("Strecke [m]", d("weg"), 3), ("Motordrehzahl [1/min]", umdrehungen(d("motordrehzahl")), 1),
+            ("Gang", d("gang"), 0), ("Leistung [kW]", d("leistung") / 1e3, 3),
+            ("Ladezustand [%]", 100 * d("ladezustand"), 3), ("Verbrauchte Energie [kWh]", kilowattstunden(d("verbraucht")), 5),
+            ("Zurückgewonnene Energie [kWh]", kilowattstunden(d("zurueckgewonnen")), 5)]

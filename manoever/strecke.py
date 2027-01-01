@@ -95,15 +95,16 @@ class Spurwechselstrecke(Strecke):
         return 0.0, 0.0, 0.0
 
     def verfehlte_gassen(self, fahrzeug, aufzeichnung):
-        """Zählt Gassen, in denen die Fahrzeugmitte außerhalb der Gasse liegt oder die nie erreicht werden."""
+        """Anzahl der Gassen, aus denen die Fahrzeugmitte herausfährt, und der Gassen, die das Auto nie erreicht."""
         x, y, gier = (aufzeichnung.spalte(n) for n in ("x", "y", "gier"))
         vor = fahrzeug.mitte_vor_schwerpunkt
         mx, my = x + vor * np.cos(gier), y + vor * np.sin(gier)
-        fehler = 0
+        verlassen = offen = 0
         for x0, x1, mitte, weite in self.gassen:
             drin = (mx >= x0) & (mx <= x1)
-            fehler += int(not drin.any() or bool((np.abs(my[drin] - mitte) > weite / 2).any()))
-        return fehler
+            offen += int(not drin.any())
+            verlassen += int((np.abs(my[drin] - mitte) > weite / 2).any())
+        return verlassen, offen
 
 
 class Uebungsplatz(Strecke):

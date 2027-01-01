@@ -17,7 +17,8 @@ ColumnLayout {
         Repeater {
             model: steuerung.reglerListe
             Zahlenfeld {
-                wert: steuerung.reglerWerte[modelData.schluessel]
+                visible: modelData.schluessel in steuerung.reglerWerte       // Rekuperation gibt es nur bei Elektroautos
+                wert: steuerung.reglerWerte[modelData.schluessel] ?? 0
                 onEingabe: (t) => steuerung.setzeRegler(modelData.schluessel, t)
             }
         }

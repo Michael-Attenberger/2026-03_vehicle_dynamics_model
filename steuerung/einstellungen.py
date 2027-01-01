@@ -51,7 +51,7 @@ class Einstellungen:
 
     @property
     def reglerListe(self):
-        """Schlüssel -> Stellgroesse."""
+        """Schlüssel -> Stellgroesse aller Regler. Welche das gewählte Fahrzeug hat, steht in `regler`."""
         return Fahrzeug.REGLER
 
     @property

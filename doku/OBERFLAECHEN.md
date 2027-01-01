@@ -1,6 +1,6 @@
 # Oberflächen: drei Varianten im Vergleich
 
-Version 2.2 vom 01.01.2027, **freigegeben am 01.01.2027**, danach an das fertige Programm angepasst. Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Neu sind die [Instrumente](#instrumente-und-bordcomputer) in allen Bildern. Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 Dieses Dokument zeigt die drei fertigen Oberflächen und hilft bei der Wahl.
 
@@ -9,7 +9,7 @@ Dieses Dokument zeigt die drei fertigen Oberflächen und hilft bei der Wahl.
 Alle drei Varianten können dasselbe und liefern dieselben Zahlen. **FluentWinUI3 ist der Standard.**
 
 - **FluentWinUI3** zeigt die 3D-Szene direkt, ist am schnellsten und braucht keine zusätzliche Bibliothek.
-- **Dear PyGui** ist genauso flüssig und braucht nur ein kleines zusätzliches Paket. Es sieht eher nach Werkzeug aus.
+- **Dear PyGui** ist fast genauso flüssig und braucht nur ein kleines zusätzliches Paket. Es sieht eher nach Werkzeug aus.
 - **Flet** sieht ebenfalls modern aus. Bewegte 3D-Bilder sind halb so fein, und es bringt 17 Pakete und ein Zusatzprogramm mit.
 
 | Variante | Startbefehl |
@@ -22,7 +22,7 @@ Wie man die Pakete installiert, steht in der [README](../README.md#installieren)
 
 ## Was die Bilder zeigen
 
-Die Bilder sind Fotos der fertigen Programme. Alle zeigen dieselbe Fahrt: doppelter Spurwechsel mit 50 km/h nach 2,35 s. Blau ist die Limousine (Fahrt A), orange der SUV (Fahrt B). Jede Variante gibt es hell und dunkel.
+Die Bilder sind Fotos der fertigen Programme. Alle zeigen dieselbe Fahrt: doppelter Spurwechsel mit 50 km/h nach 2,35 s. Blau ist die Limousine mit Verbrennungsmotor (Fahrt A), orange die Limousine BEV mit Elektromotor (Fahrt B). Jede Variante gibt es hell und dunkel.
 
 ## Variante 1: FluentWinUI3
 
@@ -67,9 +67,9 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 
 | | FluentWinUI3 | Flet | Dear PyGui |
 |---|---|---|---|
-| 3D-Bilder pro Sekunde | **60** | 42 bis 44, halb so fein | **59** |
-| dasselbe in voller Auflösung | 60 | 17 | 59 |
-| Arbeitsspeicher | rund 0,65 GB | rund 0,7 GB | rund 0,75 GB |
+| 3D-Bilder pro Sekunde | **60** | 42 bis 44, halb so fein | **54 bis 55** |
+| dasselbe in voller Auflösung | 60 | 17 ¹ | 54 bis 55 |
+| Arbeitsspeicher ¹ | rund 0,65 GB | rund 0,7 GB | rund 0,75 GB |
 | Neue Pakete | **keine** | 17 | 1 |
 | Zusätzlicher Platz | **keiner** | 151 MB Zusatzprogramm und rund 6 MB | rund 8 MB |
 | Lizenz der neuen Teile | – | Apache-2.0, MIT, BSD, MPL-2.0, PSF | MIT |
@@ -79,7 +79,9 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 | Hell und dunkel | eingebaut | eingebaut | selbst festgelegt |
 | Windows | noch nicht getestet | noch nicht getestet | noch nicht getestet |
 
-**Zu den Messwerten:** Jeder Wert stammt aus 3 bis 5 s Wiedergabe mit sichtbarem Fenster. „Volle Auflösung“ sind bei Flet und Dear PyGui rund 2200 x 700 Bildpunkte für alle vier Bilder zusammen, bei FluentWinUI3 ein Fenster mit 1920 x 1080. Beim Arbeitsspeicher sind alle beteiligten Prozesse zusammengezählt. Die Werte gelten nur für diesen Mac.
+¹ gemessen mit Version 2.2, seitdem nicht wiederholt
+
+**Zu den Messwerten:** Instrumente und Bordcomputer waren eingeschaltet. Ohne sie ist die Bildrate gleich. Jeder Wert stammt aus 3 bis 5 s Wiedergabe mit sichtbarem Fenster. „Volle Auflösung“ sind bei Flet und Dear PyGui rund 2200 x 700 Bildpunkte für alle vier Bilder zusammen, bei FluentWinUI3 ein Fenster mit 1920 x 1080. Beim Arbeitsspeicher sind alle beteiligten Prozesse zusammengezählt. Die Werte gelten nur für diesen Mac.
 
 **Warum Flet langsamer ist:** Jedes Bild wird vom Programm an das getrennte Anzeigeprogramm geschickt. In voller Auflösung sind das rund 6 MB je Bild.
 
@@ -91,6 +93,24 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 - Fahrt A ist durchgezogen, Fahrt B gestrichelt.
 
 Wie das technisch geht, zeigen die Diagramme [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen), [U17](UML.md#u17-start-und-wahl-der-oberfläche) und [U18](UML.md#u18-3d-bild-in-flet-und-dear-pygui).
+
+## Instrumente und Bordcomputer
+
+Alle drei Oberflächen zeigen sie gleich, weil sie zur 3D-Szene gehören. Beide Bilder zeigen den Spurwechsel nach 2,6 s, der Fuß ist vom Gas. Das Elektroauto lädt mit 19 kW, der Zeiger steht im grünen Bereich.
+
+**Ein großes Bild:**
+
+![Ein großes 3D-Bild, links unten Tacho und Drehzahlmesser in Blau, rechts unten Tacho und Leistungsanzeige in Orange, darüber je ein Bordcomputer](bilder/instrumente_ein_bild.png)
+
+**Vier Bilder:**
+
+![Vier 3D-Bilder, oben die Instrumente beider Fahrten, unten die Bordcomputer](bilder/instrumente_vier_bilder.png)
+
+- Der Zeiger ist für den schnellen Blick da, die Zahl darunter für den genauen Wert.
+- Der Rand zeigt, zu welcher Fahrt das Instrument gehört: Blau ist Fahrt A, Orange ist Fahrt B.
+- Der Bordcomputer ist hier eingeschaltet. Beim Start ist er aus.
+- Ist ein Bild sehr klein, stehen dort Zahlen statt Zeiger. So bleibt das Auto sichtbar.
+- Genaue Regeln für Skalen, Platz und Tasten stehen in der [SPEC, Abschnitt 5](../SPEC.md#instrumente-und-bordcomputer).
 
 ## Gestaltungsregeln G1 bis G8
 

@@ -68,7 +68,7 @@ class Tempomat:
         """Gas von 0 bis 1 für das Solltempo in m/s."""
         grenze, je_ms = sim.groesstes_moment, sim.fahrzeug.masse * sim.fahrzeug.radradius
         if self._summe is None:
-            self._summe = sim.gas * grenze
+            self._summe = sim.antriebsmoment
         fehler = soll - sim.laengstempo
         self._summe = max(0.0, min(grenze, self._summe + je_ms * 1.0 * fehler * sim.SCHRITT))
-        return max(0.0, min(1.0, (self._summe + 3.0 * je_ms * fehler) / grenze))
+        return sim.gas_fuer(self._summe + 3.0 * je_ms * fehler)
