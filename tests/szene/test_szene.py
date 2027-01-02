@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A13, A14, A21 und A25 bis A27 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem zweiten
-Prozess, dazu die Lage der 3D-Teile."""
+"""Abnahme A13, A14, A21, A25 bis A28 und A31 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem
+zweiten Prozess, dazu die Lage der 3D-Teile."""
 import time
 import unittest
 from dataclasses import replace
@@ -15,7 +15,7 @@ from steuerung import Gestaltung
 from szene import Bildprozess, SzenenBruecke
 from szene.bildspeicher import Bildspeicher
 
-from ..hilfe import ELEKTRO, NUTZFAHRZEUGE, VERBRENNER, videolaenge
+from ..hilfe import ELEKTRO, NUTZFAHRZEUGE, RAUPE, TRAKTOREN, VERBRENNER, videolaenge
 from ..steuerung.stand import Stand
 
 
@@ -175,7 +175,7 @@ class MitBildprozess(unittest.TestCase):
 class Lage:
     """A25 und A27: Hier entsteht kein Bild. Gefragt wird nur, wo die 3D-Teile von Fahrt A liegen.
     Dreimal, damit die Prüfungen gleichzeitig laufen."""
-    FAHRZEUGE = ()
+    FAHRZEUGE, WANKEN = (), 1.5          # so weit neigt sich jedes mindestens, in Grad
     QML = """import QtQuick
         import QtQuick3D
         import Fahrszene
@@ -187,7 +187,8 @@ class Lage:
     @classmethod
     def setUpClass(cls):
         cls.app = QGuiApplication.instance() or QGuiApplication(["tests", "-platform", "offscreen"])
-        from szene import boden, karosserie, nutzfahrzeug, spur  # noqa: F401  (meldet die 3D-Formen bei QML an)
+        # Meldet die 3D-Formen bei QML an
+        from szene import boden, karosserie, nutzfahrzeug, raupenband, spur, traktorform  # noqa: F401
         cls.engine, cls.bruecke = QQmlEngine(), SzenenBruecke()
         cls.bruecke.einrichten(cls.engine)
         cls.bauteil = QQmlComponent(cls.engine)
@@ -262,7 +263,7 @@ class Lage:
             lauf = self.stand.rechne(manoever="Stationäre Kreisfahrt", fahrzeug=name)
             fz, auto = lauf.fahrzeug, self.stand.st.wiedergabe.a
             self.stand.st.setzeZeit(0.9 * lauf.dauer)
-            self.assertGreater(auto.wank, 1.5, name)
+            self.assertGreater(auto.wank, self.WANKEN, name)
             for verstaerkung in (1, 3):
                 anzeige.setzeVerstaerkung(verstaerkung)
                 self.zeige(self.stand.st.takt(0))
@@ -273,7 +274,7 @@ class Lage:
                     for achse in fz.achsen:
                         p = self.ort(aufbau, fz.sp_laengs - achse.ort, 0, achse.wankzentrum - fz.sp_hoehe)
                         self.assertLess(abs(p[1]), 0.02, (name, achse.ort))
-                    hinten, links, hoch = cockpit.AUGEN[fz.form]
+                    hinten, links, hoch = cockpit.auge(fz)
                     auge = self.ort(aufbau, fz.mitte_vor_schwerpunkt + fz.laenge / 2 - hinten, links, hoch - fz.sp_hoehe)
                     s, g = cockpit.stellung(auto), np.radians(auto.gier)
                     dx, dy = s.x - auto.x, s.y - auto.y
@@ -291,6 +292,64 @@ class LageZweiAchsen(Lage, unittest.TestCase):
 
 class LageMehrAchsen(Lage, unittest.TestCase):
     FAHRZEUGE = NUTZFAHRZEUGE[5:]
+
+
+class LageTraktoren(Lage, unittest.TestCase):
+    """A28 und A31: dazu Räder und Bänder."""
+    FAHRZEUGE, WANKEN = TRAKTOREN, 0.5
+
+    def punkte(self, teil):
+        """Alle Ecken dieses Netzes in Fahrzeugkoordinaten in m."""
+        geometrie = teil.property("geometry")
+        ecken = np.frombuffer(bytes(geometrie.vertexData()), np.float32).reshape(-1, geometrie.stride() // 4)[:, :3]
+        null, achsen = self.ort(teil), [self.ort(teil, *e) for e in np.eye(3)]
+        return null + ecken @ (np.array(achsen) - null)
+
+    def gummi(self, art):
+        """Alle Reifen oder Bänder als Punkte in der Szene."""
+        netze = [t for t in self.modelle("auto") if type(t.property("geometry")).__name__ == art]
+        return [self.punkte(t) for t in netze if t.property("geometry").vertexData().size()]
+
+    def test_a28_reifen_stehen_auf_der_strasse(self):
+        """Größe und Spurweite wie in der SPEC. Auch beim Bremsen und mit dreifacher Verstärkung schwebt hinten kein Rad."""
+        for name in TRAKTOREN[:-1]:
+            self.stand.rechne(manoever="Vollbremsung geradeaus", fahrzeug=name)
+            fz = self.stand.st.fahrten.a.fahrzeug
+            self.zeige(self.stand.st.takt(0), w2=0.0, w3=0.0, w4=0.0)
+            reifen = sorted(self.gummi("Stollenreifen"), key=lambda p: (-round(p[:, 0].mean(), 1), -p[:, 1].mean()))
+            self.assertEqual(len(reifen), 4, name)
+            for p, (achse, seite) in zip(reifen, ((a, s) for a in fz.achsen for s in (1, -1))):
+                self.assertAlmostEqual(np.ptp(p[:, 2]), 2 * achse.radius, delta=0.06, msg=name)       # der Durchmesser
+                self.assertAlmostEqual(np.ptp(p[:, 1]), achse.reifenbreite, delta=0.03, msg=name)
+                self.assertAlmostEqual(p[:, 1].mean(), seite * achse.spurweite / 2, delta=0.03, msg=name)
+                self.assertAlmostEqual(p[:, 0].mean(), fz.sp_laengs - achse.ort, delta=0.03, msg=name)
+                self.assertAlmostEqual(p[:, 2].min(), 0, delta=0.06, msg=name)
+            for verstaerkung in (1, 3):
+                self.stand.st.anzeige.setzeVerstaerkung(verstaerkung)
+                self.stand.st.setzeZeit(1.0)
+                self.zeige(self.stand.st.takt(0))
+                for p in self.gummi("Stollenreifen"):
+                    self.assertAlmostEqual(p[:, 2].min(), 0, delta=0.08, msg=(name, verstaerkung))
+            self.stand.st.anzeige.setzeVerstaerkung(1)
+
+    def test_a28_band_steht_auf_der_strasse_still(self):
+        """Der Traktor fährt 5 cm. Unten bleiben die Stollen an ihrem Ort, oben laufen sie nach vorn."""
+        self.stand.rechne(manoever="Vollbremsung geradeaus", fahrzeug=RAUPE)
+        fz, zustand, lagen = self.stand.st.fahrten.a.fahrzeug, self.stand.st.takt(0), []
+        for weg in (0.0, 0.05):
+            auto = replace(zustand.autos[0], baender=(weg, weg))
+            self.zeige(replace(zustand, autos=(auto, None)))
+            lagen.append(self.gummi("Raupenband"))
+        for vorher, nachher, seite in zip(*lagen, (1, -1)):
+            self.assertAlmostEqual(vorher[:, 1].mean(), seite * fz.achsen[0].spurweite / 2, delta=0.01)
+            self.assertAlmostEqual(np.ptp(vorher[:, 1]), fz.achsen[0].reifenbreite, delta=0.02)
+            self.assertAlmostEqual(vorher[:, 2].min(), 0, delta=0.01)
+            bewegt, wandert = np.abs(nachher - vorher).max(axis=1) > 1e-4, (nachher - vorher)[:, 0]
+            unten = bewegt & (vorher[:, 2] < 0.02) & (np.abs(vorher[:, 0] - fz.sp_laengs + 1.5) < 1)
+            self.assertGreater(unten.sum(), 20)
+            np.testing.assert_allclose(wandert[unten], -0.05, atol=1e-3)
+            self.assertGreater(wandert[bewegt & (vorher[:, 2] > 1.2)].min(), 0)
+        self.assertEqual(len(self.gummi("Stollenreifen")), 0)
 
 
 if __name__ == "__main__":

@@ -219,6 +219,31 @@ class DearPyGui(unittest.TestCase):
         self.assertFalse(st.fehler, st.meldung)
         st.fahrten.entferneB()
 
+    def test_a30_traktoren(self):
+        st, dpg = self.st, self.dpg
+        self.waehle("Vollbremsung geradeaus")
+        for name, masse, tempo, hinten, vorn, abs_an in (
+                ("Fendt 500 Vario (516)", (6850, 11750), 50, False, True, False),
+                ("Lkw 13 t", (6300, 13000), 90, True, True, True),
+                ("Fendt 1100 Vario MT (1167)", (18805, 27000), 40, False, False, False),
+                ("SUV", (800, 3000), 200, True, True, True)):
+            self.waehle(name)
+            self.assertEqual((self.bereich("Masse"), self.bereich("Tempo")[1]), (masse, tempo), name)
+            self.assertEqual((bool(self.regler("Federn hinten")), bool(self.regler("Stabilisator vorn"))), (hinten, vorn), name)
+            self.assertEqual(dpg.get_value(self.element("ABS", "mvCheckbox")), abs_an, name)
+        self.waehle("Doppelter Spurwechsel")
+        self.waehle("Fendt 1100 Vario MT (1167)")
+        self.rechne("Fahrt A berechnen")
+        self.waehle("Kleinwagen")
+        self.rechne("Fahrt B berechnen")
+        self.assertTrue(st.fehler)
+        self.assertIn("verschieden lang", st.meldung)
+        self.waehle("Fendt 200 Vario (211)")
+        self.rechne("Fahrt B berechnen")
+        self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [8, 4])
+        self.assertFalse(st.fehler, st.meldung)
+        st.fahrten.entferneB()
+
     def test_freies_fahren(self):
         st, dpg = self.st, self.dpg
         self.waehle("Freies Fahren")

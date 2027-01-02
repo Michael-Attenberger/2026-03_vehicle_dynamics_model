@@ -241,6 +241,48 @@ class Fluent(unittest.TestCase):
         self.stand.manoever("Doppelter Spurwechsel")
         einstellungen.setzeFahrzeug("Limousine")
 
+    def test_a30_traktoren(self):
+        """Regler, Bereiche und der Schalter für das ABS passen zu Pkw, Lkw, Traktor und Raupentraktor."""
+        einstellungen = self.st.einstellungen
+        self.stand.manoever("Vollbremsung geradeaus")
+        knopf, = [e for e in self.elemente("Knopf_") if e.property("text") == "Fahrzeugdaten ändern …"]
+        knopf.clicked.emit()
+        for name, masse, tempo, entfallen, abs_an in (
+                ("Fendt 500 Vario (516)", (6850, 11750), 50, {"feder_h", "daempf_h", "stabi_h"}, False),
+                ("Lkw 13 t", (6300, 13000), 90, set(), True),
+                ("Fendt 1100 Vario MT (1167)", (18805, 27000), 40, {"feder_h", "daempf_h", "stabi_h", "stabi_v"}, False),
+                ("SUV", (800, 3000), 200, set(), True)):
+            einstellungen.setzeFahrzeug(name)
+            self.laufen()
+            daten = {e.property("modelData")["schluessel"]: e.property("modelData") for e in self.elemente("Zahlenfeld_")}
+            self.assertEqual(tuple(daten["masse"][k] for k in ("min", "max")), masse, name)
+            self.assertEqual(daten["tempo"]["max"], tempo, name)
+            self.assertEqual({"feder_h", "daempf_h", "stabi_h", "stabi_v"} - set(daten), entfallen, name)
+            schalter, = [e for e in self.elemente("Schalter_") if e.property("text") == "ABS"]
+            self.assertEqual(schalter.property("an"), abs_an, name)
+        knopf.clicked.emit()
+        einstellungen.setzeFahrzeug("Fendt 1100 Vario MT (1167)")
+        for belag, zeit, text in (("trocken", 1.7, "Ohne Last: 3L, 3R, 4L, 4R"), ("Schnee", 2.5, "Band blockiert: links und rechts")):
+            for seite in ("links", "rechts"):
+                einstellungen.setzeFahrbahn(seite, belag)
+            self.rechne("A")
+            self.st.wiedergabe.anhalten()
+            self.st.setzeZeit(zeit)
+            self.laufen()
+            self.assertIn(text, [e.property("text") for e in self.elemente("Schild_")])
+        for seite in ("links", "rechts"):
+            einstellungen.setzeFahrbahn(seite, "trocken")
+        self.stand.manoever("Doppelter Spurwechsel")
+        self.rechne("A")
+        einstellungen.setzeFahrzeug("Kleinwagen")
+        self.st.berechne("B")
+        self.assertTrue(self.st.fehler)
+        self.assertIn("verschieden lang", self.st.meldung)
+        einstellungen.setzeFahrzeug("Fendt 200 Vario (211)")
+        self.rechne("B")
+        self.assertEqual([len(auto.raeder) for auto in self.st.takt(0).autos], [8, 4])
+        einstellungen.setzeFahrzeug("Limousine")
+
     def test_keine_meldungen_von_qml(self):
         self.laufen()
         self.assertEqual([m for m in self.meldungen if ".qml" in m], [])

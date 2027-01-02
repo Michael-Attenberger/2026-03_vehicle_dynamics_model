@@ -17,9 +17,10 @@ class Einstellungen:
         self._arten = (manoever or Manoeverkatalog.standard()).arten()
         self._eigene = self._fahrzeuge.eigene()
         self.links = self.rechts = "trocken"
-        self.abs_an = self.lenkrad_auto = True
+        self.lenkrad_auto = True
         self.art = next(a for a in self._arten if a.schluessel == "spurwechsel")
         self._parameter = {}                 # (Fahrzeugart, Manöver) -> Werte. Jede Fahrzeugart merkt sich ihre eigenen.
+        self._abs = {True: True, False: False}       # Stellung beim Start -> jetzige Stellung des Schalters
         self.fahrzeug = self._basis = ""
         self._regler = {}
         self.setzeFahrzeug("Limousine")
@@ -64,7 +65,7 @@ class Einstellungen:
 
     @property
     def regler(self):
-        """Reglerstellung. Bei Lkw fehlt „antrieb“, denn dort gehören die angetriebenen Achsen fest zum Fahrzeug."""
+        """Reglerstellung. Bei Lkw und Traktoren fehlt „antrieb“, denn dort gehören die angetriebenen Achsen fest dazu."""
         return dict(self._regler)
 
     @property
@@ -75,6 +76,11 @@ class Einstellungen:
     def textWinkel(self):
         """Beschriftung des Schalters für den vorgeschlagenen Lenkradwinkel."""
         return f"Winkel für {zahl_text(self._original.art.lenksprung, 0)} m/s² berechnen"
+
+    @property
+    def abs_an(self):
+        """Ist das ABS an? Traktoren haben dafür einen eigenen Schalter, denn bei ihnen ist es beim Start aus."""
+        return self._abs[self._original.art.mit_abs]
 
     @property
     def _original(self):
@@ -167,7 +173,7 @@ class Einstellungen:
         return self._uebernehmen(self.parameterListe[schluessel], self._werte, schluessel, self._zahl(text))
 
     def setzeAbs(self, an):
-        self.abs_an = bool(an)
+        self._abs[self._original.art.mit_abs] = bool(an)
         self._geaendert.ausloesen("einstellung")
 
     def setzeLenkradAuto(self, an):
@@ -193,7 +199,8 @@ class Einstellungen:
         self._basis = auftrag.fahrzeug
         self.fahrzeug = auftrag.bezeichnung if auftrag.bezeichnung in self._eigene else auftrag.fahrzeug
         self._regler = self._original.reglerwerte | auftrag.regler
-        self.links, self.rechts, self.abs_an = auftrag.links, auftrag.rechts, auftrag.abs_an
+        self.links, self.rechts = auftrag.links, auftrag.rechts
+        self._abs[self._original.art.mit_abs] = auftrag.abs_an
         self.art, self.lenkrad_auto = auftrag.art, False
         self._werte.update(auftrag.parameter)
         self._geaendert.ausloesen("manoever")

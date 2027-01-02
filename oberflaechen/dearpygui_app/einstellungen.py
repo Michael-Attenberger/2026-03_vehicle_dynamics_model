@@ -131,7 +131,7 @@ class Einstellungsspalte:
         dpg.set_value(self._fahrzeug, e.fahrzeug)
         for k, feld in self._regler.items():
             feld.setze(e.regler[k], not frei)
-        antrieb = e.regler.get("antrieb")                                # fehlt bei Lkw, dort steht er im Namen
+        antrieb = e.regler.get("antrieb")                                # fehlt bei Lkw und Traktoren, dort steht er fest
         dpg.configure_item(self._antriebszeile, show=bool(antrieb))
         if antrieb:
             dpg.set_value(self._antrieb, Gestaltung.ANTRIEBSNAMEN[antrieb])

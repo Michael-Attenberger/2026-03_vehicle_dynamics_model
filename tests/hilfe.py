@@ -10,7 +10,8 @@ from modell import Fahrzeugkatalog
 KATALOG = Fahrzeugkatalog.standard()
 NAMEN = tuple(KATALOG.namen())
 FAHRZEUGE = {name: KATALOG.hole(name) for name in NAMEN}
-VERBRENNER, ELEKTRO, NUTZFAHRZEUGE = NAMEN[:3], NAMEN[3:6], NAMEN[6:]       # die ersten beiden sind Pkw
+VERBRENNER, ELEKTRO, NUTZFAHRZEUGE = NAMEN[:3], NAMEN[3:6], NAMEN[6:16]     # die ersten beiden sind Pkw
+TRAKTOREN, RAUPE = NAMEN[16:], NAMEN[24]                                    # acht mit Rädern, einer mit Raupen
 
 
 def auftrag(fahrzeug, manoever, links="trocken", rechts=None, abs_an=True, regler=None, **parameter):

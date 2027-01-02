@@ -11,11 +11,12 @@ from types import MappingProxyType
 from typing import ClassVar
 
 from .achse import Fahrzeugachse
-from .antrieb import Antriebsdaten, Verbrennerdaten
+from .antrieb import Antriebsdaten, Variodaten, Verbrennerdaten
 from .einheiten import G, KMH
 from .elektroantrieb import Elektrodaten
 from .fahrzeugart import FAHRZEUGARTEN, Fahrzeugart
 from .momentanpol import Momentanpolachse
+from .reifen import Reifen
 from .stellgroesse import Auswahl, Stellgroesse
 
 
@@ -40,7 +41,8 @@ class Fahrzeug:
         "reibwert":  Stellgroesse("Reibwert der Reifen", "", 0.7, 1.2, 0.05, 2),
         **Elektrodaten.REGLER,       # nur bei Elektroautos
     })
-    ANTRIEBSARTEN: ClassVar = MappingProxyType({"getriebe": Verbrennerdaten, "elektromotor": Elektrodaten})
+    ANTRIEBSARTEN: ClassVar = MappingProxyType({"getriebe": Verbrennerdaten, "variogetriebe": Variodaten,
+                                                "elektromotor": Elektrodaten})
 
     name: str
     form: str
@@ -56,7 +58,7 @@ class Fahrzeug:
     j_wank: float
     j_nick: float
     j_gier: float
-    radradius: float
+    radradius: float            # bei verschieden großen Rädern der Radius der angetriebenen Hinterräder
     reibwert: float
     lenkuebersetzung: float
     luft: float                 # halbe Luftdichte mal cw·A
@@ -70,12 +72,13 @@ class Fahrzeug:
     def aus_json(cls, d):
         """Baut ein Fahrzeug aus einem Eintrag der JSON-Datei."""
         art, antrieb = FAHRZEUGARTEN[d.get("art", "pkw")], d.get("antrieb", "")
-        achsen = Fahrzeugachse.liste(d["achsen"]) if "achsen" in d else Fahrzeugachse.paar(d, cls.ANTEILE[antrieb])
+        achsen = (Fahrzeugachse.liste(d["achsen"], d["reifenradius_m"]) if "achsen" in d
+                  else Fahrzeugachse.paar(d, cls.ANTEILE[antrieb]))
         laenge = d["laenge_m"]
         mitte = laenge / 2 - d["ueberhang_vorn_m"] if "ueberhang_vorn_m" in d else achsen[-1].ort / 2
         fahrzeug = cls(
             name=d["name"], form=d["form"], art=art, masse=float(d["masse_kg"]),
-            massebereich=art.grenzen.get("masse") or (d["leermasse_kg"], d["masse_kg"]),
+            massebereich=art.grenzen.get("masse") or (d["leermasse_kg"], d.get("gesamtmasse_kg", d["masse_kg"])),
             laenge=laenge, breite=d["breite_m"], hoehe=d["hoehe_m"], mitte=mitte,
             sp_laengs=d["schwerpunkt_hinter_vorderachse_m"], sp_hoehe=d["schwerpunkt_hoehe_m"],
             j_wank=float(d["traegheit_wanken_kgm2"]), j_nick=float(d["traegheit_nicken_kgm2"]),
@@ -113,8 +116,26 @@ class Fahrzeug:
         teile = [n * (1 - kippen * x) for n, x in zip(lasten, hebel)]
         return tuple(teil / sum(teile) for teil in teile)
 
+    def momentanteile(self, achsanteile):
+        """Anteil jedes Rads an einem Moment, das sich auf die Achsen verteilt. Gleiche Kraft braucht an kleinen Rädern
+        weniger Moment, deshalb zählt der Radius im Verhältnis zum `radradius`."""
+        return tuple(anteil / 2 * (achse.radius / self.radradius)
+                     for anteil, achse in zip(achsanteile, self.achsen) for _ in ("links", "rechts"))
+
+    def _linear_raupe(self):
+        """Dasselbe für Gummibänder: Der Unterschied ihrer Geschwindigkeiten dreht das Fahrzeug, die Seitenkräfte
+        drehen es zurück."""
+        werte = [(2 * a.schraeg, self.sp_laengs - a.ort) for a in self.achsen]
+        s0, s1, s2 = (sum(c * x ** n for c, x in werte) for n in range(3))
+        halb = self.achsen[0].spurweite / 2
+        laengs = halb * Reifen.LAENGS * s0
+        return ((halb + (s2 - s1 * s1 / s0) / laengs) * self.radstand / halb,
+                -s1 * self.masse / s0 / laengs * self.radstand / halb)
+
     def _linear(self):
         """Wirksamer Radstand in m und Eigenlenkgradient in rad je m/s² aus dem linearen Einspurmodell."""
+        if self.art.raupe:
+            return self._linear_raupe()
         werte = [(2 * a.schraeg, self.sp_laengs - a.ort, a.lenkanteil) for a in self.achsen]
         s0, s1, s2 = (sum(c * x ** n for c, x, _ in werte) for n in range(3))
         l0, l1 = (sum(c * k * x ** n for c, x, k in werte) for n in range(2))
@@ -149,8 +170,8 @@ class Fahrzeug:
     def reglerwerte(self):
         """Reglerstellung, die genau dieses Fahrzeug ergibt."""
         antrieb = {"antrieb": self.antrieb} if self.art.antrieb_waehlbar else {}
-        return {**{k: 100.0 for k, groesse in self.REGLER.items() if groesse.einheit == "%"},
-                "masse": self.masse, "sp_laengs": 100 * self.sp_laengs / self.radstand, "sp_hoehe": self.sp_hoehe,
+        prozent = {k: 100.0 for k, g in self.REGLER.items() if g.einheit == "%" and k not in self.art.ohne_regler}
+        return {**prozent, "masse": self.masse, "sp_laengs": 100 * self.sp_laengs / self.radstand, "sp_hoehe": self.sp_hoehe,
                 "reibwert": self.reibwert, **antrieb, **self.antriebsdaten.reglerwerte}
 
     @property
@@ -185,8 +206,8 @@ class Fahrzeug:
             achsen=tuple(self._geregelt(a, r) for a in self.achsen))
 
     def _geregelt(self, achse, regler):
-        """Diese Achse mit der neuen Reglerstellung."""
-        neu = {n: getattr(achse, n) * regler[f"{k}_{'v' if achse.vorn else 'h'}"] / 100
+        """Diese Achse mit der neuen Reglerstellung. Wo ein Regler entfällt, bleibt der Wert."""
+        neu = {n: getattr(achse, n) * regler.get(f"{k}_{'v' if achse.vorn else 'h'}", 100.0) / 100
                for n, k in (("feder", "feder"), ("daempfer", "daempf"), ("stabi", "stabi"), ("schraeg", "schraeg"))}
         if "antrieb" in regler:
             neu["antriebsanteil"] = self.ANTEILE[regler["antrieb"]][0 if achse.vorn else 1]

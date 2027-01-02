@@ -67,13 +67,13 @@ class Strecke:
 class Spurwechselstrecke(Strecke):
     """Doppelter Spurwechsel in Anlehnung an ISO 3888-2: drei Gassen, passend zur Fahrzeugbreite.
 
-    Für Lkw gilt die Norm nicht. Für sie sind alle Längen um den Längenfaktor größer (Entscheidung E31)."""
+    Für Lkw und Traktoren gilt die Norm nicht. Für sie sind alle Längen um den Längenfaktor größer (Entscheidung E31)."""
     GASSEN_X = ((0.0, 12.0), (25.5, 36.5), (49.0, 61.0))     # Anfang und Ende der Gassen in m
 
     def __init__(self, breite, laengenfaktor=1.0):
         self.laengenfaktor = laengenfaktor
         orte = [(x0 * laengenfaktor, x1 * laengenfaktor) for x0, x1 in self.GASSEN_X]
-        self.ende = orte[-1][1]
+        self.ende = self.laenge(laengenfaktor)
         ein, mitte, aus = 1.1 * breite + 0.25, breite + 1.0, max(3.0, 1.3 * breite + 0.25)
         self.versatz = ein / 2 + 1.0 + mitte / 2
         # Je Gasse: Anfang, Ende, Mitte, Breite
@@ -82,6 +82,11 @@ class Spurwechselstrecke(Strecke):
                           for x0, x1, mitte, weite in self.gassen for x in np.linspace(x0, x1, 5) for seite in (1, -1)],
                          [(x0, mitte + seite * weite / 2, x1, mitte + seite * weite / 2)
                           for x0, x1, mitte, weite in self.gassen for seite in (1, -1)])
+
+    @classmethod
+    def laenge(cls, laengenfaktor):
+        """Vom Anfang der ersten bis zum Ende der letzten Gasse in m."""
+        return cls.GASSEN_X[-1][1] * laengenfaktor
 
     def solllinie(self, x, frueh=2.7):
         """Ideallinie: seitliche Lage, Steigung und Krümmung.

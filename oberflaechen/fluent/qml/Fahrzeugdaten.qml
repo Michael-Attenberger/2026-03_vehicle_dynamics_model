@@ -23,7 +23,7 @@ ColumnLayout {
                 onEingabe: (t) => steuerung.setzeRegler(modelData.schluessel, t)
             }
         }
-        // Bei Lkw gehören die angetriebenen Achsen fest zum Fahrzeug
+        // Bei Lkw und Traktoren gehören die angetriebenen Achsen fest zum Fahrzeug
         Text { visible: steuerung.antrieb >= 0; text: "Antriebsart"; font.pixelSize: Stil.normal; color: Stil.text }
         Auswahl {
             visible: steuerung.antrieb >= 0

@@ -1,6 +1,6 @@
-# SPEC: Fahrdynamik-Modell für Pkw, Transporter und Lkw mit 3D-Animation
+# SPEC: Fahrdynamik-Modell für Pkw, Transporter, Lkw und Traktoren mit 3D-Animation
 
-Version 2.5 vom 02.01.2027, **freigegeben und gebaut** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
+Version 2.6 vom 02.01.2027, **freigegeben und gebaut** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
 
 | Version | Datum | Inhalt |
 |---|---|---|
@@ -11,6 +11,7 @@ Version 2.5 vom 02.01.2027, **freigegeben und gebaut** (siehe [Abschnitt 9](#9-f
 | 2.3 | 01.01.2027 | Instrumente im Bild: Tacho, Drehzahl oder Leistung (M22), Bordcomputer (M23), Elektroantrieb mit drei neuen Fahrzeugen (M24). Prüfungen B14 bis B19, A19 bis A21, C7 und D13. Neue Diagramme U19 bis U21. Nach dem Bau Bilder, Messwerte und die Regeln für wenig Platz angepasst, die Anforderungen sind gleich geblieben. |
 | 2.4 | 02.01.2027 | Zehn Nutzfahrzeuge von 3,5 bis 32 t (M25) mit zwei, drei oder vier Achsen (M26). Korrektur der Lastverlagerung in Kurven, sie betrifft auch alle Pkw ([Abschnitt 6](#korrektur-der-lastverlagerung-24)). Prüfungen B20 bis B28, A22 bis A24, C8 und D14. Neue Diagramme U22 und U23. Nach dem Bau Bild, Messwerte und eine Ausnahme bei der Drehzahl ergänzt, die Anforderungen sind gleich geblieben. |
 | 2.5 | 02.01.2027 | Momentanpolachse in der Animation, einblendbar (M27). Der Aufbau wankt im Bild um diese Achse statt um den Schwerpunkt ([Abschnitt 5](#momentanpolachse-25)). Prüfungen A25 bis A27, C9 und D15. Nach dem Bau Bilder, Messwerte und die Lage der Schilder im Bild ergänzt, die Anforderungen sind gleich geblieben. |
+| 2.6 | 02.01.2027 | Neun Traktoren Fendt Vario, vom 200 bis zum 1100 MT (M28). Der 1100 Vario MT fährt auf Raupen (M29). Stufenloses Getriebe, verschieden große Räder, Reifen als einzige Federung hinten. Prüfungen B29 bis B36, A28 bis A31, C10 und D16. Neue Diagramme U24 und U25. Nach dem Bau Bilder, Messwerte, der eigene Stand des ABS-Schalters und die Meldungen für die Bänder ergänzt, die Anforderungen sind gleich geblieben. |
 
 Dazu gehören:
 
@@ -26,11 +27,13 @@ Kennzeichnung im Text:
 - **(2.3)**: neu in Version 2.3
 - **(2.4)**: neu in Version 2.4
 - **(2.5)**: neu in Version 2.5
+- **(2.6)**: neu in Version 2.6
+- **(Hersteller)**: aus den veröffentlichten technischen Daten von Fendt, Quellen in [Abschnitt 4](#eingang-traktoren-26)
 - Ohne Kennzeichnung: vom Auftraggeber entschieden oder direkt daraus abgeleitet
 
 ## 1. Zweck
 
-Das Programm berechnet, wie sich ein Pkw, ein Transporter oder ein Lkw **(2.4)** beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus verschiedenen Blickwinkeln. Es soll Fahrdynamik verständlich machen, zum Beispiel in Vorträgen, in Schulungen oder beim eigenen Lernen.
+Das Programm berechnet, wie sich ein Pkw, ein Transporter, ein Lkw **(2.4)** oder ein Traktor **(2.6)** beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus verschiedenen Blickwinkeln. Es soll Fahrdynamik verständlich machen, zum Beispiel in Vorträgen, in Schulungen oder beim eigenen Lernen.
 
 Der Zuschauer soll drei Dinge sehen und verstehen:
 
@@ -50,7 +53,7 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 
 | Nr. | Funktion |
 |---|---|
-| M1 | **Fahrzeugmodell:** Zweispurmodell mit 14 Freiheitsgraden, bei drei Achsen 18 und bei vier Achsen 22 **(2.4)**. Es berechnet die Bewegung des Aufbaus und jedes Rad einzeln. |
+| M1 | **Fahrzeugmodell:** Zweispurmodell mit 14 Freiheitsgraden, bei drei Achsen 18 und bei vier Achsen 22 **(2.4)**, beim Raupentraktor 15 **(2.6)**. Es berechnet die Bewegung des Aufbaus und jedes Rad einzeln. |
 | M2 | **Fahrzeug wählen:** Kleinwagen, Limousine und SUV mit typischen Werten. |
 | M3 | **Fahrzeugdaten ändern:** Regler für Masse, Schwerpunkt, Federn, Dämpfer, Stabilisatoren, Reifen und Antriebsart. Ein Knopf stellt die Ausgangswerte wieder her. |
 | M4 | **Fahrbahn wählen:** trocken, nass, Schnee oder Eis. Linke und rechte Seite lassen sich getrennt einstellen (µ-Split). Bei Kreisfahrten ist links innen und rechts außen. |
@@ -77,6 +80,8 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 | M25 | **Nutzfahrzeuge (2.4):** Zehn weitere Fahrzeuge stehen zur Wahl: Kleintransporter bis 3,5 t, Leicht-Lkw bis 7,5 t, Lkw bis 13 t sowie Lkw 4x2, 4x4, 6x2, 6x4, 8x4, 8x6 und 8x8. Alle Manöver, Anzeigen und Speicherfunktionen gelten auch für sie. Die Werte stehen in [Abschnitt 4](#eingang-transporter-und-lkw-24). |
 | M26 | **Zwei bis vier Achsen (2.4):** Jede Achse hat eigene Werte. Sie kann gelenkt oder angetrieben sein und Zwillingsreifen tragen. Radlasten, Kräfte, Spuren und Messwerte gibt es für jedes Rad, also für bis zu acht. |
 | M27 | **Momentanpolachse (2.5):** Jede Achse des Fahrzeugs hat einen Momentanpol in einer bestimmten Höhe. Eine rote Linie verbindet diese Punkte in Längsrichtung. Sie ragt vorn und hinten je 1 m über das Fahrzeug hinaus und lässt sich ein- und ausblenden. Einzelheiten stehen in [Abschnitt 5](#momentanpolachse-25). |
+| M28 | **Traktoren (2.6):** Neun weitere Fahrzeuge stehen zur Wahl, je eines aus den Baureihen Fendt 200, 300, 500, 600, 700, 800, 900 und 1000 Vario sowie 1100 Vario MT. Räder und Spurweiten sind vorn und hinten verschieden groß, das Getriebe ist stufenlos. Alle Manöver, Anzeigen und Speicherfunktionen gelten auch für sie. Die Werte stehen in [Abschnitt 4](#eingang-traktoren-26). |
+| M29 | **Raupenlaufwerk (2.6):** Der Fendt 1100 Vario MT fährt auf zwei Gummibändern. Er lenkt, indem ein Band schneller läuft als das andere. Das Modell berechnet je Band vier Stellen, an denen es auf die Straße drückt. In der Animation laufen die Bänder sichtbar um. |
 
 ### SOLL
 
@@ -93,11 +98,11 @@ Sie sagen, **wie gut** das Programm arbeiten muss. Die Prüfungen stehen in Absc
 
 | Nr. | Anforderung | Messbar durch | Prüfung |
 |---|---|---|---|
-| Q1 | **Richtig:** Das Modell stimmt mit Handrechnung und einem zweiten Rechenverfahren überein. | Radlast auf 1 %, Position auf 1 cm genau | B1 bis B12, B20 bis B22 |
+| Q1 | **Richtig:** Das Modell stimmt mit Handrechnung und einem zweiten Rechenverfahren überein. | Radlast auf 1 %, Position auf 1 cm genau | B1 bis B12, B20 bis B22, B29, B30 |
 | Q2 | **Wiederholbar:** Gleiche Einstellungen ergeben immer die gleichen Werte. | keine Abweichung | A9, A12 |
 | Q3 | **Verständlich und einheitlich:** Alle Bilder und Diagramme zeigen denselben Zeitpunkt. Meldungen nennen Ursache und Abhilfe. | Sichtprüfung, Test mit einem Laien | A4, A7, A15, A17 |
 | Q4 | **Flüssig:** Die Animation ruckelt nicht. | 60 Bilder pro Sekunde bei 1 Bild, 30 bei 4 Bildern | A5 |
-| Q5 | **Schnell genug für freies Fahren:** Das Modell rechnet deutlich schneller als die echte Zeit. | höchstens 0,25 s für 1 s Fahrt | B13, B28, A10 |
+| Q5 | **Schnell genug für freies Fahren:** Das Modell rechnet deutlich schneller als die echte Zeit. | höchstens 0,25 s für 1 s Fahrt | B13, B28, B36, A10 |
 | Q6 | **Ohne Internet:** Alle Funktionen laufen auf dem eigenen Computer. | Prüfung mit gesperrtem Netz | A16 |
 | Q7 | **Wenig Abhängigkeiten:** nur genehmigte Bibliotheken, mit fester Version und Prüfsumme. Installiert wird nur, was die gewählte Oberfläche braucht. | Inhalt der drei Anforderungsdateien | D5, D11 |
 | Q8 | **Sicherer Umgang mit Dateien:** Nichts wird überschrieben. Geladene Dateien werden vollständig geprüft. | zweites Speichern, fehlerhafte Datei laden | A12, Durchsicht |
@@ -107,7 +112,7 @@ Sie sagen, **wie gut** das Programm arbeiten muss. Die Prüfungen stehen in Absc
 
 ### Bewusst nicht
 
-- Keine Verwendung für Gutachten oder zur Unfallrekonstruktion. Die Fahrzeugwerte sind typische Werte und nicht an einem echten Auto gemessen.
+- Keine Verwendung für Gutachten oder zur Unfallrekonstruktion. Die Fahrzeugwerte sind typische Werte und nicht an einem echten Auto gemessen. Das gilt auch für die Traktoren: Nur ein Teil ihrer Werte kommt vom Hersteller. **(2.6)**
 - Keine Auswertung mit R. Die CSV-Datei lässt sich aber in R öffnen.
 - Keine Kollisionen und keine Schäden. Pylonen werden nur gezählt.
 - Kein ESP und keine anderen Assistenzsysteme außer ABS.
@@ -119,7 +124,10 @@ Sie sagen, **wie gut** das Programm arbeiten muss. Die Prüfungen stehen in Absc
 - Keine spürbaren Schaltvorgänge. Der Gang bestimmt nur die angezeigte Drehzahl, nicht die Zugkraft. **(2.3)**
 - Kein Kraftstoffverbrauch. Dafür wären Messdaten eines Motors nötig. **(2.3)**
 - Kein Hybrid, kein Laden an der Säule, keine Temperatur und keine Alterung der Batterie. **(2.3)**
-- Keine echten Automarken und keine 3D-Modelle aus dem Internet.
+- Keine 3D-Modelle aus dem Internet. Bei Pkw, Transporter und Lkw auch keine echten Marken.
+- **Marke bei den Traktoren (2.6):** Auf Wunsch des Auftraggebers stehen Hersteller und Baureihe im Namen. Es bleibt bei Name und technischen Daten: kein Logo, keine Hausfarbe, keine nachgebaute Form. Fendt ist eine Marke von AGCO. Das Programm ist kein Produkt von Fendt oder AGCO und nicht mit ihnen abgestimmt. Dieser Hinweis steht auch in README und Hilfe.
+- **Traktoren nur auf der Straße (2.6):** kein Acker und kein weicher Boden, kein Pflug, kein Anhänger, kein Frontlader, kein Ballast, keine Zapfwelle.
+- Kein Wenden auf der Stelle und kein Rückwärtsfahren mit dem Raupentraktor. **(2.6)**
 - Kein Lenkrad, kein Gamepad, keine VR-Brille, kein Ton.
 - Keine Anmeldung, kein Server, keine Cloud.
 - Keine Nutzung im Browser oder auf dem Handy, auch wenn Flet das könnte.
@@ -265,6 +273,92 @@ Bei Zwillingsreifen gelten die Werte für beide Reifen zusammen. Hat der 6x2 zwe
 | Verteilung der Bremskraft | 70 % vorn, 30 % hinten | nach Achslast beim Bremsen | nach Achslast beim Bremsen |
 | Einlauflänge der Reifen, längs / quer | 0,15 / 0,5 m | 0,15 / 0,55 m | 0,25 / 0,8 m |
 
+### Eingang: Traktoren (2.6)
+
+![Neun Traktoren im gleichen Maßstab von der Seite, vom kleinen Fendt 200 Vario bis zum Raupentraktor Fendt 1100 Vario MT. Blaue Räder sind angetrieben, ein orangefarbener Strich kennzeichnet gelenkte Achsen, darunter steht die Last je Achse](doku/bilder/traktoren_achsen.png)
+
+*Schema aller neun Fahrzeuge. Die Form ist absichtlich neutral. So sehen sie im Programm aus, hier beim Bremsen mit Kraftpfeilen:*
+
+![Neun 3D-Bilder: acht Radtraktoren mit großen Hinterrädern und ein Raupentraktor mit umlaufendem Gummiband, an jedem Rad ein grüner und ein orangefarbener Pfeil](doku/bilder/traktoren.png)
+
+*Beim Raupentraktor sind die hinteren Rollen orange: Beim starken Bremsen trägt das hintere Ende der Bänder keine Last.*
+
+**Welches Modell je Baureihe:** Eine Baureihe besteht aus mehreren Modellen, die sich vor allem in der Motorleistung unterscheiden. In der Liste steht jeweils **das stärkste**. Seine Nummer steht in Klammern hinter dem Namen, zum Beispiel „Fendt 900 Vario (942)“. **(Annahme)**
+
+**Gewicht:** Die Traktoren fahren **leer und ohne Ballast**. Fendt nennt dafür zwei verschiedene Werte. Beim 200, 300, 900, 1000 und 1100 MT ist es das Leergewicht mit vollen Tanks und ohne Fahrer. Beim 500, 600, 700 und 800 ist es das Betriebsgewicht mit gängigem Zubehör, auf 5 % genau. Lkw sind dagegen voll beladen. Der Grund: Ein Traktor trägt im Alltag meist keine Ladung auf sich, sondern zieht sie. Der Regler „Masse“ reicht bis zum zulässigen Gesamtgewicht bei Höchstgeschwindigkeit. **(Annahme)**
+
+**Diese Werte kommen vom Hersteller.** Ausnahmen sind gekennzeichnet.
+
+| Fahrzeug | Gewicht ohne Ballast | Zulässig bei Höchsttempo | Länge x Breite x Höhe | Radstand | Spurweite vorn / hinten | Reifen vorn / hinten | Größte Leistung | Höchsttempo |
+|---|---|---|---|---|---|---|---|---|
+| Fendt 200 Vario (211) | 4280 kg | 7500 kg | 4,12 x 2,19 x 2,62 m | 2,37 m | 1,69 / 1,66 m | 440/65 R24 / 540/65 R34 | 91 kW | 40 km/h |
+| Fendt 300 Vario (314) | 5010 kg | 9000 kg | 4,34 x 2,32 x 2,86 m | 2,42 m | 1,82 / 1,80 m | 480/65 R24 / 540/65 R38 | 112 kW | 40 km/h |
+| Fendt 500 Vario (516) | 6850 kg | 11750 kg | 4,96 x 2,51 x 2,98 m | 2,56 m | 1,88 / 1,86 m ¹ | 540/65 R28 / 650/65 R38 | 128 kW | 50 km/h |
+| Fendt 600 Vario (620) | 7740 kg | 13500 kg | 5,20 x 2,55 x 3,08 m | 2,72 m | 1,90 / 1,88 m ² | 540/65 R30 / 650/65 R42 | 165 kW | 50 km/h |
+| Fendt 700 Vario (728) | 9430 kg ³ | 14000 kg | 5,52 x 2,65 x 3,28 m | 2,90 m | 1,98 / 2,00 m ¹ | 540/65 R34 / 650/85 R38 | 223 kW | 60 km/h |
+| Fendt 800 Vario (832) | 9900 kg | 16000 kg | 5,65 x 2,75 x 3,33 m ³ | 3,02 m | 2,00 / 2,10 m | 600/65 R34 / 710/75 R42 | 252 kW | 60 km/h |
+| Fendt 900 Vario (942) | 11780 kg | 17000 kg | 5,58 x 2,75 x 3,39 m ¹ | 3,15 m | 2,10 / 2,00 m | 650/60 R38 / 750/70 R44 | 305 kW | 60 km/h |
+| Fendt 1000 Vario (1052) | 14000 kg | 18000 kg | 6,35 x 2,77 x 3,55 m | 3,30 m | 2,10 / 2,00 m | VF 650/65 R38 / VF 750/75 R46 | 405 kW | 60 km/h |
+| Fendt 1100 Vario MT (1167) | 18805 kg | 27000 kg | 6,76 x 2,98 x 3,55 m | 3,00 m ⁴ | 2,29 m | Gummiband, 0,70 m breit | 500 kW | 40 km/h |
+
+- ¹ aus einem Testbericht: beim 516 und 942 von der DLG, beim 728 von profi. Die Länge des 942 stammt vom fast baugleichen Vorgänger.
+- ² **(Annahme)**, an den kleineren 516 angelehnt.
+- ³ Der Hersteller nennt einen Bereich. Beim 728 reicht er von 9200 bis 9650 kg. Beim 832 reicht die Länge von 5,27 bis 5,66 m.
+- ⁴ Abstand vom Leitrad vorn zum Antriebsrad hinten.
+- Beim 1167 stammen Länge, Höhe und beide Gewichte aus dem englischen Prospekt von Fendt.
+
+**Diese Werte sind berechnet oder geschätzt. (Annahme, Prototyp)** Der Hersteller veröffentlicht sie nicht. Die Lastverteilung folgt den Messungen in Testberichten: 40 : 60 beim 942, 39 : 61 beim 728 und 516.
+
+| Fahrzeug | Last auf der Achse vorn / hinten | Schwerpunkthöhe | Trägheit Wanken / Nicken / Gieren in t m² | Feder je Vorderrad | Dämpfer je Vorderrad | Stabilisator vorn | Schräglaufsteifigkeit je Rad vorn / hinten | Reifenradius vorn / hinten |
+|---|---|---|---|---|---|---|---|---|
+| Fendt 200 Vario (211) | 1,7 / 2,6 t | 0,86 m | 1,5 / 4,5 / 4,7 | 65 N/mm | 4,9 kNs/m | 100 N/mm | 65 / 111 kN/rad | 0,57 / 0,75 m |
+| Fendt 300 Vario (314) | 2,0 / 3,0 t | 0,91 m | 2,0 / 5,9 / 6,1 | 75 N/mm | 5,7 kNs/m | 120 N/mm | 77 / 130 kN/rad | 0,59 / 0,80 m |
+| Fendt 500 Vario (516) | 2,7 / 4,2 t | 0,98 m | 3,1 / 10,5 / 11,0 | 100 N/mm | 7,5 kNs/m | 150 N/mm | 102 / 180 kN/rad | 0,67 / 0,86 m |
+| Fendt 600 Vario (620) | 3,0 / 4,7 t | 1,02 m | 3,7 / 13,1 / 13,6 | 115 N/mm | 8,5 kNs/m | 170 N/mm | 115 / 204 kN/rad | 0,70 / 0,91 m |
+| Fendt 700 Vario (728) | 3,7 / 5,8 t | 1,10 m | 4,8 / 17,9 / 18,7 | 140 N/mm | 10,5 kNs/m | 210 N/mm | 141 / 248 kN/rad | 0,74 / 0,98 m |
+| Fendt 800 Vario (832) | 4,0 / 5,9 t | 1,13 m | 5,5 / 19,8 / 20,6 | 150 N/mm | 11,1 kNs/m | 220 N/mm | 152 / 256 kN/rad | 0,78 / 1,01 m |
+| Fendt 900 Vario (942) | 4,7 / 7,1 t | 1,17 m | 6,5 / 22,9 / 23,8 | 175 N/mm | 13,1 kNs/m | 270 N/mm | 180 / 305 kN/rad | 0,82 / 1,03 m |
+| Fendt 1000 Vario (1052) | 5,6 / 8,4 t | 1,23 m | 7,8 / 35,3 / 36,7 | 215 N/mm | 15,9 kNs/m | 320 N/mm | 214 / 363 kN/rad | 0,85 / 1,08 m |
+| Fendt 1100 Vario MT (1167) | 4,4 / 5,6 / 5,0 / 3,9 t ⁵ | 1,15 m | 12,2 / 53,7 / 55,9 | 200 / 270 N/mm ⁵ | 13,0 / 17,4 kNs/m ⁵ | keiner | 162 / 207 / 207 / 162 kN/rad ⁵ | 0,90 m |
+
+⁵ Leitrad, vordere Laufrollen, hintere Laufrollen, Antriebsrad. Gefedert sind die beiden vorderen Stellen.
+
+| Größe, vorn / hinten | Fendt 200 und 300 | Fendt 500 und 600 | Fendt 700, 800, 900 und 1000 | Fendt 1100 Vario MT |
+|---|---|---|---|---|
+| Höhe des Momentanpols (Wankzentrum) | 0,58 und 0,60 / 0 m | 0,68 und 0,70 / 0 m | 0,40 / 0 m | 0,45 vorn, gleichmäßig fallend auf 0 m hinten |
+| Federrate der Reifen je Rad | 370 und 380 / 430 und 450 N/mm | 400 und 420 / 490 und 520 N/mm | 440 bis 520 / 560 bis 660 N/mm | 1500 N/mm je Stelle |
+| Dämpfung der Reifen je Rad | 1,5 / 2,0 kNs/m | 1,5 / 2,0 kNs/m | 1,5 / 2,0 kNs/m | 5,0 kNs/m |
+| Masse je Rad mit Achsanteil | 115 und 135 / 245 und 280 kg | 200 und 215 / 395 und 440 kg | 245 bis 395 / 515 bis 730 kg | 300 bis 420 kg je Stelle |
+| Trägheit je Rad | 21 und 27 / 78 und 100 kg m² | 52 und 59 / 167 und 208 kg m² | 78 bis 167 / 286 bis 497 kg m² | 150 kg m² je Stelle |
+| Nenndrehzahl des Motors (Hersteller) | 2100 1/min | 1900 1/min | 1700 1/min | 1730 1/min |
+| Motordrehzahl bei Höchsttempo | 1750 1/min | 1500 und 1400 1/min | 1450 1/min, beim 800 und 1000 vom Hersteller | 1450 1/min |
+
+**Was für alle Traktoren gilt (Annahme, Prototyp):**
+
+| Größe | Radtraktor | Raupentraktor |
+|---|---|---|
+| Reibwert des Reifens, trocken | 0,80 | 0,80 |
+| Antrieb | alle Räder, Verteilung nach Achslast | beide Bänder |
+| Größte Zugkraft in Vielfachen des Gewichts | 0,20 | 0,20 |
+| Größte Bremskraft in Vielfachen des Gewichts | 0,65 | 0,65 |
+| Bremse: Zeit bis zur vollen Kraft | 0,3 s | 0,3 s |
+| Rollwiderstand | 1,8 % | 3 % |
+| Luftwiderstand cw · A | 3,9 bis 6,7 m² | 7,2 m² |
+| Lenkübersetzung, größter Radwinkel | 18, 50 Grad | 18, entspricht 50 Grad |
+| Einlauflänge der Reifen, längs / quer | 0,40 / 0,90 m | 0,40 / 0,60 m |
+| Leerlauf des Motors | 650 1/min | 650 1/min |
+
+- **Reifen:** Die Universität Hohenheim hat große Traktorreifen auf Asphalt gemessen. Ein Reifen 650/65 R38 hatte bei 20 kN Radlast eine Schräglaufsteifigkeit von 183 kN/rad. Das Modell rechnet für denselben Reifen am Fendt 500 mit 180 kN/rad. Auch Reibwert (0,76 bis 0,90), Einlauflänge (0,62 bis 0,89 m) und Dämpfung (1,1 bis 2,0 kNs/m) liegen im gemessenen Bereich.
+- **Bremse:** In Testberichten erreichte der 728 im Mittel 6,4 m/s² und der 516 4,9 m/s². Das Modell benutzt für alle denselben Wert, rund 6,4 m/s².
+- **Zugkraft:** Mit dem Wert der Lkw (0,35) wäre ein Traktor in rund 4 s auf 36 km/h. Mit 0,20 sind es rund 6 s. Das entspricht einer sanfteren Einstellung des Getriebes.
+
+**Quellen:**
+
+- Technische Daten von Fendt: [200](https://api.fendt.com/techdata/AT/de/1152980), [300](https://api.fendt.com/techdata/AT/de/1153013), [500](https://api.fendt.com/techdata/AT/de/1520018), [600](https://api.fendt.com/techdata/AT/de/1465241), [700](https://api.fendt.com/techdata/AT/de/1551551), [800](https://api.fendt.com/techdata/AT/de/1519888), [900](https://api.fendt.com/techdata/AT/de/1153774), [1000](https://api.fendt.com/techdata/AT/de/1519937) und [1100 MT](https://api.fendt.com/techdata/AT/de/1152877)
+- Prospekt von Fendt zum 1100 MT: [englische Ausgabe, bei einem Händler gespeichert](https://cdn.shopify.com/s/files/1/0271/6280/4339/files/Fendt1100VarioMT_2001_EN_web.pdf)
+- Testberichte: [DLG zum 942](https://pruefberichte.dlg.org/filestorage/PowerMix_Datenblatt_FENDT_942_Gen6_DE_V2.pdf), [DLG zum 516](https://pruefberichte.dlg.org/filestorage/0214_Fendt_516_Vario.pdf), [profi zum 728](https://www.profi.de/dl/5/8/5/b/0/7/technische_daten_0224_0.pdf)
+- Reifen: [Dissertation der Universität Hohenheim](https://d-nb.info/1027352774/34)
+
 ### Eingang: Regler
 
 Diese Werte kann der Nutzer ändern. **(Annahme: Grenzen)** Die Tabelle gilt für Pkw.
@@ -292,6 +386,18 @@ Transporter und Lkw haben eigene Grenzen, alle anderen Regler bleiben gleich. �
 | Schwerpunkthöhe | 0,60 bis 1,40 m | 0,80 bis 2,50 m |
 | Reibwert der Reifen | 0,7 bis 1,2 | 0,5 bis 1,0 |
 | Antriebsart | vorn, hinten, Allrad | entfällt, sie steht im Namen |
+
+Auch Traktoren haben eigene Grenzen **(2.6, Annahme)**:
+
+| Regler | Radtraktor | Raupentraktor |
+|---|---|---|
+| Masse | vom Gewicht ohne Ballast bis zum zulässigen Gesamtgewicht, zum Beispiel 11780 bis 17000 kg beim 942 | 18805 bis 27000 kg |
+| Schwerpunkt längs | 40 bis 75 % | 30 bis 70 % |
+| Schwerpunkthöhe | 0,60 bis 2,00 m | 0,60 bis 2,00 m |
+| Reibwert der Reifen | 0,5 bis 1,0 | 0,5 bis 1,0 |
+| Antriebsart | entfällt, immer alle Räder | entfällt |
+| Federn, Dämpfer und Stabilisator hinten | entfallen, hinten federn nur die Reifen | entfallen |
+| Stabilisator vorn | 0 bis 300 % | entfällt |
 
 ### Eingang: Fahrbahn
 
@@ -339,12 +445,29 @@ Strecke für den doppelten Spurwechsel, `b` ist die Fahrzeugbreite:
 - **Strecke für Lkw:** Die Norm ISO 3888-2 gilt nur bis 3,5 t. Ein 10 m langer Lkw passt nicht durch diese Gassen. Für Lkw sind deshalb alle **Längen 2,5-mal so groß**, die Breiten folgen derselben Regel. Die Strecke ist dann 152,5 m lang. Das ist eine eigene Festlegung und keine Norm.
 - **Vorbilder:** Für schwere Nutzfahrzeuge gelten bei der Kreisfahrt ISO 14792 und beim Lenkverhalten ISO 14793. Das Programm lehnt sich nur daran an.
 
+**Startwerte für Traktoren (2.6, Annahme, Prototyp).** Sie gelten für Radtraktoren und Raupentraktor.
+
+| Manöver | Startwerte |
+|---|---|
+| Stationäre Kreisfahrt | Radius 30 m. Bei 100 m wären auch die schnellsten Traktoren zu langsam für die Haftgrenze |
+| Lenksprung | 40 km/h, Lenkwinkel für 2 m/s² |
+| Doppelter Spurwechsel | 40 km/h auf der doppelt so langen Strecke |
+| Vollbremsung geradeaus | 40 km/h, ABS aus |
+| Bremsen in der Kurve | Radius 30 m, 30 km/h, ABS aus |
+
+- **Tempo:** Der einstellbare Bereich endet beim Höchsttempo des Traktors, also bei 40, 50 oder 60 km/h.
+- **Strecke für Traktoren:** Alle **Längen sind doppelt so groß**, die Strecke ist 122 m lang. Auf der kurzen Strecke schaffen nur sieben der neun Traktoren 30 km/h ohne Berührung und keiner 40 km/h. Auch das ist eine eigene Festlegung und keine Norm.
+- **Tempo halten beim Spurwechsel:** Andere Fahrzeuge rollen ab der Einfahrt ohne Gas. Traktoren halten ihr Tempo. Ohne Gas bliebe der Raupentraktor vor dem Ende der Strecke stehen, weil seine Bänder in der Kurve stark bremsen.
+- **ABS:** Laut dem Branchenverband [CEMA](https://cema-agri.org/file/76) ist ABS für Traktoren bis 60 km/h nicht vorgeschrieben. Am Gesetzestext ist das nicht geprüft. Der Schalter bleibt, steht beim Start aber auf „aus“. Das Programm merkt sich den Stand für Traktoren und für alle anderen Fahrzeuge getrennt. Wechselt der Nutzer vom Traktor zum Pkw, ist das ABS also wieder an. **(Umsetzung)**
+
 ### Ausgang
 
 - **CSV:** eine Zeile pro 0,01 s. Trennzeichen Semikolon, Dezimalkomma, UTF-8. So öffnet deutsches Excel die Datei direkt, und R liest sie mit `read.csv2`. Die erste Zeile enthält Name und Einheit, zum Beispiel `Gierrate [Grad/s]`.
 - **Inhalt der CSV:** Zeit, Position, Geschwindigkeit, Längs- und Querbeschleunigung, Gierwinkel, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Gas und Bremse. Dazu für jedes Rad: Radlast, Längskraft, Seitenkraft, Schlupf, Schräglaufwinkel, Drehzahl und Federweg.
 - **Neue Spalten (2.3),** immer ganz rechts, damit vorhandene Auswertungen weiter passen: Strecke, Motordrehzahl, Gang, Leistung, Ladezustand, verbrauchte und zurückgewonnene Energie. Was es beim gewählten Fahrzeug nicht gibt, bleibt leer. Die Motordrehzahl steht auch beim Elektroauto in der Datei.
 - **Drei und vier Achsen (2.4):** Dateien von Fahrzeugen mit zwei Achsen behalten ihre Spalten VL, VR, HL und HR. Ab drei Achsen heißen die Räder nach Achse und Seite, zum Beispiel `Radlast 3L [N]` für die dritte Achse links. Die Datei hat dann mehr Spalten.
+- **Raupentraktor (2.6):** Die vier Stellen je Band heißen von vorn nach hinten 1 bis 4: Leitrad, vordere und hintere Laufrollen, Antriebsrad. `Radlast 4L [N]` ist also die Last unter dem linken Antriebsrad.
+- **Stufenloses Getriebe (2.6):** Die Spalte Gang bleibt bei Traktoren leer.
 - **Einstellungen:** Neben jeder CSV-Datei liegt eine JSON-Datei mit Fahrzeug, Fahrbahn und Manöver. Damit lässt sich die Fahrt später genau wiederholen.
 - **PNG:** Animation 1920 x 1080, Diagramme 2000 x 1280 mit weißem Hintergrund.
 - **MP4:** 1920 x 1080, 30 Bilder pro Sekunde. Bei Zeitlupe läuft auch das Video langsam.
@@ -434,6 +557,8 @@ Seite, Front und Heck folgen nur Ort und Fahrtrichtung des Autos. Sie neigen sic
 
 **Große Fahrzeuge (2.4):** Der Abstand der Kameras wächst mit Länge und Höhe des Fahrzeugs, damit auch ein 10 m langer Lkw ganz im Bild ist. Im Cockpit sitzt der Fahrer höher, im Transporter auf 1,8 m und im Lkw auf 2,0 bis 2,5 m. Die Bilder der Pkw bleiben, wie sie sind. Sind zwei Fahrzeuge zu sehen, richtet sich der Abstand nach dem größeren. **(Annahme)**
 
+**Traktoren (2.6):** Im Cockpit sitzt der Fahrer 0,75 m unter dem Kabinendach, also auf 1,9 bis 2,8 m. Alles andere gilt wie für große Fahrzeuge. **(Annahme)**
+
 Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein Doppelklick auf ein Bild macht es groß, ein weiterer Doppelklick führt zurück.
 
 ### Darstellung
@@ -447,6 +572,10 @@ Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein
 - Elektro-Fahrzeuge haben dieselbe Karosserie wie ihr Gegenstück. Der Name steht im Bordcomputer und in der Ergebniszeile. **(2.3)**
 - **Transporter und Lkw (2.4):** Es gibt drei neue Formen: Kastenwagen, Lkw mit Koffer und Lkw mit Kippmulde. Der Leicht-Lkw hat ein kleineres Fahrerhaus. Zu sehen sind alle Achsen am richtigen Platz, Zwillingsreifen und alle gelenkten Räder. Auch diese Formen sind neutral und entstehen aus einfachen Körpern.
 - **Kraftpfeile bei schweren Fahrzeugen (2.4):** Ein Lkw-Rad trägt etwa zehnmal so viel wie ein Pkw-Rad. 1 m Pfeil steht deshalb beim Pkw weiter für 5 kN, beim Transporter für 10 kN und beim Lkw für 40 kN. Werden zwei Fahrzeuge verglichen, gilt für beide der Maßstab des schwereren. Die Legende nennt ihn. **(Annahme)**
+- **Traktoren (2.6):** Es gibt zwei neue Formen. Der **Radtraktor** hat Motorhaube, Kabine, Kotflügel, kleine Vorderräder und große Hinterräder mit Stollen. Der **Raupentraktor** hat je Seite ein Band mit Stollen, das sichtbar umläuft. Darin liegen Leitrad, Laufrollen und Antriebsrad. Farbe und Form sind neutral.
+- **Was sich dabei bewegt (2.6):** Vorn federn die Räder sichtbar ein. Hinten sind sie fest am Aufbau und neigen sich mit ihm, dort federn nur die Reifen. Beim Raupentraktor ändern die Bänder ihr Tempo in der Kurve, die Räder lenken nicht.
+- **Kraftpfeile (2.6):** Es bleibt bei den drei Maßstäben. 1 m Pfeil steht beim Fendt 200 und 300 für 10 kN, bei den übrigen Traktoren für 40 kN.
+- **Blockierte Bänder (2.6):** Blockiert ein Band, sind alle vier Stellen dieser Seite farbig markiert. Im Bild steht dann „Band blockiert: links“. Trägt eine Stelle keine Last, steht dort zum Beispiel „Ohne Last: 4L, 4R“, denn abheben kann ein Band nur als Ganzes. **(Umsetzung)**
 
 ### Instrumente und Bordcomputer
 
@@ -458,14 +587,14 @@ Die Instrumente gehören zur Animation. Sie erscheinen deshalb in allen drei Obe
 
 | Instrument | Skala | Zeigt |
 |---|---|---|
-| Tacho | 0 bis 260 km/h, beim Lkw 0 bis 120 km/h **(2.4)** | Tempo des Autos, darunter als Zahl |
-| Drehzahlmesser, nur Verbrenner | 0 bis 7000 1/min, Transporter bis 5000, Lkw bis 3000 **(2.4)**, roter Bereich ab der Höchstdrehzahl | Motordrehzahl, darunter als Zahl |
+| Tacho | 0 bis 260 km/h, beim Lkw 0 bis 120 km/h **(2.4)**, beim Traktor 0 bis 80 km/h **(2.6)** | Tempo des Autos, darunter als Zahl |
+| Drehzahlmesser, nur Verbrenner | 0 bis 7000 1/min, Transporter bis 5000, Lkw bis 3000 **(2.4)**, Traktor bis 3000 **(2.6)**, roter Bereich ab der Höchstdrehzahl, beim Traktor ab der Nenndrehzahl | Motordrehzahl, darunter als Zahl |
 | Leistungsanzeige, nur Elektro | je nach Fahrzeug, zum Beispiel −150 bis 200 kW | rechts von der Null: Antrieb. Links davon, grün: Der Motor lädt die Batterie |
 
 | Bordcomputer | Verbrenner | Elektro |
 |---|---|---|
 | immer | Strecke, Fahrzeit, Durchschnittstempo | Strecke, Fahrzeit, Durchschnittstempo |
-| dazu | Gang, Leistung | Ladezustand, verbrauchte und zurückgewonnene Energie |
+| dazu | Gang, Leistung. Beim Traktor steht „stufenlos“ statt des Gangs **(2.6)** | Ladezustand, verbrauchte und zurückgewonnene Energie |
 
 - **Ein Satz je Fahrt:** Fahrt A hat blaue Ränder, Fahrt B orange. So lassen sich ein Verbrenner und ein Elektroauto direkt vergleichen.
 - **Platz bei vier Bildern:** Fahrt A steht in den linken Bildern, Fahrt B in den rechten. Oben sind die Instrumente, unten der Bordcomputer.
@@ -508,6 +637,13 @@ So wird sie gezeichnet:
 - Die Kamera im Cockpit macht die Bewegung mit.
 - **Nur die Darstellung hat sich geändert.** Rechnung, Ergebnisse, Diagramme und CSV-Dateien sind genau gleich geblieben.
 
+**Traktoren (2.6):** Auch sie haben je Achse einen Momentanpol, und die Linie folgt denselben Regeln. Zwei Dinge sehen anders aus:
+
+- **Sie fällt deutlich nach hinten ab.** Vorn liegt der Momentanpol hoch, bei der Pendelachse in der Höhe des Drehbolzens. Hinten ist die Achse fest mit dem Aufbau verbunden. Dort kann sich der Aufbau nur über die Reifen neigen, der Momentanpol liegt deshalb auf Straßenhöhe.
+- **Das hintere Ende liegt rechnerisch unter der Straße,** je nach Traktor 0,3 bis 0,6 m, weil die Linie mit gleicher Neigung 1 m über das Heck hinausläuft. Sie bleibt trotzdem ganz zu sehen, denn sie liegt über allen anderen Teilen des Bildes.
+
+Beim Raupentraktor gibt es vier rote Punkte, einen je Auflagestelle.
+
 ### Bedienung
 
 - **Feste Manöver:** Das Programm berechnet zuerst die ganze Fahrt und spielt sie dann ab. Dadurch sind Zeitlupe, Zurückspringen und Vergleich möglich.
@@ -519,11 +655,19 @@ So wird sie gezeichnet:
 
 Neu für Transporter und Lkw **(2.4)**:
 
-- **Eine Liste:** Alle 16 Fahrzeuge stehen in derselben Liste, zuerst die Pkw, dann die Elektro-Pkw, der Transporter und die Lkw nach Gewicht.
+- **Eine Liste:** Alle Fahrzeuge stehen in derselben Liste, zuerst die Pkw, dann die Elektro-Pkw, der Transporter und die Lkw nach Gewicht.
 - **Diagramme je Rad:** Radlasten, Schräglaufwinkel und Schlupf zeigen vier Linien. Bei drei und vier Achsen gibt es dafür zwei Einträge: „Achse 1 und 2“ und „Achse 3 und 4“.
 - **Texte:** Meldungen und Ergebnisse nennen das Fahrzeug richtig, zum Beispiel „Der Lkw kippt nach 9,0 s“. Hebt bei der Kreisfahrt das innere Antriebsrad ab, sagt das Ergebnis, dass der Lkw kurz vor dem Kippen ist.
 - **Vergleichen:** Jedes Fahrzeug lässt sich mit jedem vergleichen, auch ein Kleinwagen mit einem Lkw. Eine Ausnahme ist der Spurwechsel zwischen Lkw und Pkw oder Transporter. Die Strecken sind verschieden, deshalb lehnt das Programm ab und nennt den Grund.
 - **Freies Fahren:** Die Pfeiltasten lenken bei Transporter und Lkw schwächer, damit sie nicht bei jedem Tastendruck kippen.
+
+Neu für Traktoren **(2.6)**:
+
+- **Eine Liste:** Die neun Traktoren stehen nach den Lkw, vom Fendt 200 bis zum 1100 MT. Zusammen sind es 25 Fahrzeuge.
+- **Texte:** Meldungen und Ergebnisse sagen „Der Traktor“ oder „Der Raupentraktor“.
+- **Diagramme je Rad:** Radtraktoren zeigen vier Linien wie ein Pkw. Der Raupentraktor hat zwei Einträge: „Achse 1 und 2“ und „Achse 3 und 4“. Gemeint sind die vier Stellen je Band.
+- **Vergleichen:** Jedes Fahrzeug lässt sich mit jedem vergleichen. Beim Spurwechsel geht das nur bei gleich langer Strecke, also Traktor mit Traktor. Sonst lehnt das Programm ab und nennt beide Längen.
+- **Freies Fahren:** Die Tasten erlauben beim Radtraktor bis 4 m/s² Querbeschleunigung, beim Raupentraktor bis 3 m/s².
 
 ## 6. Technik und Grenzen
 
@@ -617,12 +761,12 @@ Der gesamte Python-Code wird objektorientiert geschrieben. Es gelten diese Regel
 
 Koordinaten nach ISO 8855: x nach vorn, y nach links, z nach oben. Positives Gieren dreht nach links, positives Wanken hebt die linke Seite, positives Nicken senkt die Front. Qt Quick 3D nutzt andere Achsen (y nach oben). Die Umrechnung steht an genau einer Stelle im Programm.
 
-| Freiheitsgrade | 2 Achsen | 3 Achsen **(2.4)** | 4 Achsen **(2.4)** |
-|---|---|---|---|
-| Aufbau: längs, quer, heben, wanken, nicken, gieren | 6 | 6 | 6 |
-| Räder: Bewegung nach oben und unten | 4 | 6 | 8 |
-| Räder: Drehung | 4 | 6 | 8 |
-| **zusammen** | **14** | **18** | **22** |
+| Freiheitsgrade | 2 Achsen | 3 Achsen **(2.4)** | 4 Achsen **(2.4)** | Raupentraktor **(2.6)** |
+|---|---|---|---|---|
+| Aufbau: längs, quer, heben, wanken, nicken, gieren | 6 | 6 | 6 | 6 |
+| Räder: Bewegung nach oben und unten | 4 | 6 | 8 | 8 |
+| Räder: Drehung | 4 | 6 | 8 | 1, beide Bänder sind gekoppelt |
+| **zusammen** | **14** | **18** | **22** | **15** |
 
 **Reifen:** Vereinfachte Magic Formula nach Pacejka. Die Gesamtkraft folgt aus Längsschlupf `κ` und Schräglauf `tan α`, damit Bremsen und Lenken sich die Haftung teilen:
 
@@ -637,6 +781,7 @@ B = Schräglaufsteifigkeit / (C · µ · Fz)
 - Der Reifen baut Kraft verzögert auf (Einlauflänge 0,15 m längs, 0,5 m quer).
 - **Zwillingsreifen (2.4)** rechnet das Modell als ein Rad mit doppelter Reifenfeder. Die Spurweite gilt für die Mitte des Reifenpaars.
 - **Sehr langsame Fahrt (2.4):** Beim Einlaufen rechnet der Reifen mindestens mit 2 m/s, beim Transporter mit 3 und beim Lkw mit 5 m/s. Ohne diese Grenze schaukelt sich ein Fahrzeug bei Schritttempo künstlich auf. Bis Version 2.3 lag sie für alle bei 1 m/s. **(Prototyp)**
+- **Traktorreifen (2.6)** federn und dämpfen selbst. Die Radlast hängt deshalb auch davon ab, wie schnell sich der Reifen eindrückt. Bei allen anderen Fahrzeugen ist diese Dämpfung null, dort ändert sich nichts. Vorn und hinten rechnet das Modell mit verschiedenen Reifenradien. Beim Einlaufen gelten mindestens 5 m/s wie beim Lkw.
 
 **Fahrwerk:** Feder, Dämpfer und Stabilisator an jedem Rad. Der Dämpfer ist beim Ausfedern härter als beim Einfedern (Faktor 1,3 und 0,7). Seitenkräfte wirken über das Wankzentrum (den Momentanpol) auf den Aufbau. Ein Rad kann abheben, die Radlast wird nie negativ.
 
@@ -645,6 +790,31 @@ B = Schräglaufsteifigkeit / (C · µ · Fz)
 **Antrieb auf mehrere Achsen (2.4):** Die Kraft des Motors verteilt sich fest nach der Achslast, als wären alle angetriebenen Achsen starr verbunden. Ohne diese Verteilung käme der 8x6 auf Schnee schlechter weg als der 8x4. **(Prototyp)** An jeder Achse wirkt links und rechts gleich viel Kraft, denn Sperren gibt es nicht.
 
 **Begrenzer (2.4):** Beim Transporter und beim Lkw sinkt die Zugkraft auf den letzten 0,5 m/s vor der Höchstgeschwindigkeit auf null.
+
+**Fahrwerk der Traktoren (2.6, Annahme, Prototyp):**
+
+- **Vorn** rechnet das Modell mit Feder, Dämpfer und Stabilisator wie bei jedem Fahrzeug. Eine echte Pendelachse kann frei pendeln. Modelle mit der Stabilitätsregelung von Fendt sperren das Pendeln ab 20 km/h, damit der Traktor auf der Straße ruhig fährt. Das Modell rechnet immer mit gesperrter Achse. Der 942 hat laut DLG vorn eine Einzelradaufhängung. Beim 700, 800 und 1000 ist das angenommen.
+- **Hinten** ist die Achse starr. Eine sehr harte Feder (4000 N/mm) und ein starker Dämpfer (40 kNs/m) ersetzen die feste Verbindung. So bleibt der Rechenweg für alle Fahrzeuge derselbe.
+
+**Raupenlaufwerk (2.6, Annahme, Prototyp):** Jedes Band drückt an vier Stellen auf die Straße. An jeder Stelle rechnet das Modell mit derselben Reifenformel wie bei einem Rad.
+
+- **Ein Band, ein Tempo:** Alle vier Stellen einer Seite laufen gleich schnell. Antrieb und Bremse wirken auf beide Bänder gemeinsam.
+- **Lenken:** Ein Lenkgetriebe macht ein Band schneller und das andere um genauso viel langsamer. Fahren beide gleich schnell, fährt der Traktor geradeaus. Aus dem Winkel `δ`, den bei anderen Fahrzeugen die Vorderräder hätten, folgt das Verhältnis:
+
+```text
+Band links / rechts = (1 − e) / (1 + e)     e = Spurweite / (2 · Abstand Leitrad–Antriebsrad) · tan δ     positiv = Linkskurve
+```
+
+- **Reibung in der Kurve:** Die Bänder schieben dabei quer über die Straße. Das bremst den Traktor und dreht ihn zurück. Der Raupentraktor lenkt deshalb wie ein Fahrzeug mit 4,95 m Radstand, obwohl das Band nur auf 3 m aufliegt.
+
+**Stufenloses Getriebe (2.6, Annahme, Prototyp):** Traktoren mit Vario-Getriebe haben keine Gänge. Der Motor dreht so schnell, wie es Gaspedal und Tempo verlangen. Der größere Wert gilt:
+
+```text
+Drehzahl aus dem Gaspedal = Leerlauf + Gas · (Nenndrehzahl − Leerlauf)
+Drehzahl aus dem Tempo    = Drehzahl bei Höchsttempo · Tempo / Höchsttempo
+```
+
+Die Drehzahl folgt mit 0,4 s Verzögerung und steigt nie über die Nenndrehzahl. Auf die Zugkraft hat sie keinen Einfluss, genau wie bei den anderen Verbrennern (Entscheidung E23).
 
 **Verbrenner (2.3):** Zugkraft und Fahrverhalten bleiben genau wie bisher. Neu sind nur Gang und Drehzahl für die Anzeige. Die Drehzahl folgt aus der Drehzahl der Antriebsräder, dem Gang und der Achsübersetzung. Die Automatik schaltet nach diesen Regeln **(Annahme, Prototyp)**:
 
@@ -667,6 +837,8 @@ Transporter und Lkw schalten nach derselben Regel mit eigenen Zahlen **(2.4)**: 
 **Fahrer:** Beim Spurwechsel lenkt der berechnete Fahrer nach der Krümmung der Solllinie, mit 0,14 s Vorhalt. Dazu korrigiert er Abstand und Richtung. Das Lenkrad dreht sich höchstens mit 600 Grad pro Sekunde. Bei der Kreisfahrt schaut er 0,45 s voraus und hält den Radius. Das Auto wird dabei mit 0,5 · √(Fahrbahnfaktor) m/s² schneller. **(Umsetzung)**
 
 Für jede Fahrzeugart hat der Fahrer beim Spurwechsel eigene Zahlen, auch für Pkw neue, weil sie sich nach der Korrektur anders verhalten. Bei drei und vier Achsen rechnet er mit dem wirksamen Radstand. Das ist der Radstand eines gleich lenkenden Fahrzeugs mit zwei Achsen: 5,67 m beim 6x2, 4,97 m beim 6x4 und 5,99 m bei vier Achsen. **(2.4, Prototyp)**
+
+Traktoren fahren mit den Fahrerzahlen des Transporters, das genügt auf ihrer längeren Strecke. Beim Spurwechsel halten sie ihr Tempo. **(2.6, Prototyp)**
 
 **Weitere Kräfte:** Luftwiderstand (cw · A = 0,65 m²), Rollwiderstand (1,1 %) und Begrenzung durch die Motorleistung. Drehen die Antriebsräder durch, begrenzt das Programm ihre Drehzahl auf 50 km/h oder das 1,5-fache des Fahrzeugtempos. **(Umsetzung)**
 
@@ -705,7 +877,7 @@ Zwei weitere Werte mussten dazu passen **(Prototyp)**:
 ### Berechnung
 
 - Eigenes Runge-Kutta-Verfahren 4. Ordnung mit festem Schritt von 1 ms. Dasselbe Modell und derselbe Rechenweg gelten für feste Manöver und freies Fahren.
-- Im Prototyp dauerte 1 s Fahrt auf dem Mac des Auftraggebers (Apple M1) rund 0,04 s Rechenzeit. Freies Fahren in Echtzeit ist damit möglich. **(Prototyp)** Das fertige Modell braucht rund 0,09 s. **(Umsetzung)** Mit drei Achsen sind es rund 0,13 s, mit vier Achsen rund 0,17 s. **(2.4, Umsetzung)**
+- Im Prototyp dauerte 1 s Fahrt auf dem Mac des Auftraggebers (Apple M1) rund 0,04 s Rechenzeit. Freies Fahren in Echtzeit ist damit möglich. **(Prototyp)** Das fertige Modell braucht rund 0,09 s. **(Umsetzung)** Mit drei Achsen sind es rund 0,13 s, mit vier Achsen rund 0,17 s. **(2.4, Umsetzung)** Seit Version 2.6 sind es rund 0,11 s mit zwei, 0,15 s mit drei und 0,19 s mit vier Achsen. Der Raupentraktor braucht 0,21 s. **(2.6, Umsetzung)**
 - Die kleinen Formeln pro Rad laufen in reinem Python. NumPy ist erst bei langen Zahlenreihen schneller.
 - Die Animation berechnet nichts selbst. Sie zeigt nur die Werte aus dem Modell.
 
@@ -755,6 +927,11 @@ Das Repo ist öffentlich und steht seit dem 02.01.2027 unter der **GPL-3.0-only*
 - **Bremsen auf zwei Fahrbahnen (2.4):** Links trocken und rechts Schnee drehen sich auch Lkw stark, weil das Lenkrad fest bleibt und das vereinfachte ABS jedes Rad einzeln regelt. Aus 60 km/h sind es 16 bis 28 Grad, und der kurze 4x4 kippt dabei. **(Umsetzung)** Echte Lkw regeln die Vorderachse vorsichtiger.
 - **Spurwechsel mit Transporter und Lkw (2.4):** Der Transporter kommt bei 40 bis 50 km/h sauber durch, bei 30 km/h streift er eine Pylone, ab 60 km/h kippt er. Lkw kommen auf ihrer langen Strecke bei 30 bis 50 km/h sauber durch. Bei 80 km/h berühren alle mehrere Pylonen, und der 4x4 kippt. **(Umsetzung)**
 - **Momentanpole bleiben fest (2.5):** Im Modell hat jeder Momentanpol immer dieselbe Höhe. In Wirklichkeit wandert er beim Einfedern um einige Zentimeter. Einen Regler dafür gibt es nicht.
+- **Traktoren vereinfacht (2.6):** Federn, Dämpfer, Trägheiten und Schwerpunkthöhen sind geschätzt, weil Fendt sie nicht veröffentlicht. Die Zahlen gelten deshalb nicht für einen bestimmten Traktor und sagen nichts über seine Sicherheit aus. Pendelausgleich, aktive Federung und automatische Zuschaltung des Allradantriebs fehlen.
+- **Traktoren kippen leichter (2.6):** Beim Spurwechsel mit 60 km/h kippen die vier schnellsten Traktoren im Modell. Mit 30 bis 50 km/h fahren alle sauber durch. **(Umsetzung)**
+- **Raupentraktor beim Bremsen (2.6):** Bei einer Vollbremsung auf trockener Straße verlagert sich das Gewicht so stark nach vorn, dass das hintere Ende der Bänder rund 1,6 s lang keine Last trägt, für rund 0,4 s sogar die hintere Hälfte. Das folgt aus Schwerpunkthöhe und Länge der Bänder. Gemessene Werte zum Vergleich gibt es nicht. **(Umsetzung)**
+- **Bremsen auf zwei Fahrbahnen mit Traktoren (2.6):** Links trocken und rechts Schnee drehen sie sich aus 40 km/h um 25 bis 99 Grad, auch mit ABS. Der Grund ist der kurze Radstand, am stärksten ist es beim kleinsten Traktor. Ohne ABS sind es 82 bis 205 Grad. **(Umsetzung)**
+- **Raupentraktor vereinfacht (2.6):** Das Band ist im Modell nicht elastisch und läuft nie von den Rollen. Seine vier Stellen tragen Last, in Wirklichkeit liegt es auf der ganzen Länge auf. Sehr enge Kurven und das Drehen auf der Stelle bildet das Modell nicht nach. Mit ABS wird der Bremsweg auf trockener Straße 0,7 m länger, weil das vereinfachte ABS jede Stelle einzeln regelt. Auf nasser Straße hält der Fahrer den Kreis von 30 m schlecht, der Radius schwankt zwischen 23 und 36 m. Die angezeigte Querbeschleunigung ist dort deshalb mit 0,44 g höher als auf trockener Straße. **(Umsetzung)**
 - **Vier Bilder gleichzeitig** brauchen mehr Grafikleistung. Ist der Computer zu langsam, verringert das Programm zuerst Schatten und Kantenglättung.
 - **Video:** Das Speichern läuft Bild für Bild und kann länger dauern als die Fahrt. Ein Video von 6,4 s mit vier Bildern dauert auf dem Mac des Auftraggebers rund 4 s. **(Umsetzung)** Es läuft im Bildprozess und damit auch bei minimiertem Fenster weiter.
 - **Flet:** In voller Auflösung zeigt Flet nur 17 Bilder pro Sekunde, in halber Auflösung 42 bis 44. Der allererste Start braucht Internet. **(Umsetzung)**
@@ -837,6 +1014,35 @@ Zahlen zu B21 und B22, jeweils je Rad:
 | Lkw 8x6 32 t | 31,9 / 31,9 / 46,6 / 46,6 | 1,15 Grad pro g |
 | Lkw 8x8 32 t | 31,9 / 31,9 / 46,6 / 46,6 | 1,13 Grad pro g |
 
+Neu mit Version 2.6. Die Zahlen stammen aus dem Prototyp. Die Traktoren fahren mit ihren Ausgangswerten, also leer.
+
+| Nr. | Prüfung | Erwartetes Ergebnis | Gehört zu |
+|---|---|---|---|
+| B29 | Radlast im Stand und Eigenlenkgradient aller neun Traktoren | Werte in der Tabelle unten. Radlast auf 1 %, Eigenlenkgradient auf 10 % genau | M28, M29 |
+| B30 | B1, B12 und B20 mit den neun Traktoren wiederholen, dazu 30 s freies Fahren mit zufälligen Tasten | Im Stand keine Bewegung. Die Radlasten in der Kurve stimmen auf 1 % mit der Handrechnung überein. SciPy und eigener Rechenweg weichen höchstens 1 cm ab. Kein Traktor kippt beim freien Fahren | M28, M29 |
+| B31 | Kreisfahrt, Radius 30 m, bis zur Grenze, trocken und auf Schnee | Fendt 200, 300 und 1100 MT: 0,37 bis 0,42 g, dann begrenzt das Höchsttempo. Alle anderen: 0,55 bis 0,65 g, beim Fendt 500 und 600 begrenzt auch hier das Höchsttempo. Auf Schnee alle unter 0,22 g | M5, M28 |
+| B32 | Vollbremsung mit Höchsttempo auf trockener Straße, dazu mit 40 km/h auf Schnee, mit und ohne ABS | Bremsweg rund 12 m aus 40, 18 m aus 50 und 25 m aus 60 km/h, auf 1 m genau. Auf trockener Straße blockiert auch ohne ABS kein Rad und kein Band. Auf Schnee blockieren ohne ABS alle Räder, und der Weg ist länger | M8, M28 |
+| B33 | Doppelter Spurwechsel mit 30, 40, 50 und 60 km/h, soweit das Höchsttempo reicht | Bis 50 km/h berührt kein Traktor eine Pylone. Mit 60 km/h berühren 700, 800, 900 und 1000 Pylonen oder kippen | M7, M28 |
+| B34 | 60 s Vollgas aus dem Stand, danach Gas weg | Kein Traktor fährt schneller als 40, 50 oder 60 km/h. Nach 6 bis 10 s sind 90 % davon erreicht. Die Drehzahl bleibt zwischen Leerlauf und Nenndrehzahl und folgt der Formel in Abschnitt 6 auf 1 % | M22, M28 |
+| B35 | Raupentraktor: Kreisfahrt, Spurwechsel und Vollbremsung, Drehzahl aller acht Stellen vergleichen | Alle vier Stellen einer Seite laufen gleich schnell, auf 0,1 % genau. Das Verhältnis der beiden Bänder passt zum Lenkwinkel. Blockiert eine Stelle, blockiert das ganze Band | M29 |
+| B36 | Rechenzeit mit Radtraktor und Raupentraktor auf Apple M1 messen | Höchstens 0,25 s für 1 s Fahrt | M9, M29 |
+
+Zahlen zu B29, Radlast jeweils je Rad oder Auflagestelle:
+
+| Fahrzeug | Radlast im Stand in kN, von vorn nach hinten | Eigenlenkgradient | gemessen bei |
+|---|---|---|---|
+| Fendt 200 Vario (211) | 8,4 / 12,6 | 1,13 Grad pro g | 38 km/h |
+| Fendt 300 Vario (314) | 9,8 / 14,7 | 1,05 Grad pro g | 38 km/h |
+| Fendt 500 Vario (516) | 13,1 / 20,5 | 1,10 Grad pro g | 48 km/h |
+| Fendt 600 Vario (620) | 14,8 / 23,2 | 1,14 Grad pro g | 48 km/h |
+| Fendt 700 Vario (728) | 18,0 / 28,2 | 1,06 Grad pro g | 50 km/h |
+| Fendt 800 Vario (832) | 19,4 / 29,1 | 1,04 Grad pro g | 50 km/h |
+| Fendt 900 Vario (942) | 23,1 / 34,7 | 1,09 Grad pro g | 50 km/h |
+| Fendt 1000 Vario (1052) | 27,5 / 41,2 | 1,10 Grad pro g | 50 km/h |
+| Fendt 1100 Vario MT (1167) | 21,4 / 27,2 / 24,4 / 19,2 | 0,41 Grad pro g | 38 km/h |
+
+Bei den Radtraktoren liegt der Eigenlenkgradient um rund 0,25 Grad pro g über der einfachen Handformel. Das kommt vom hohen Rollwiderstand der Reifen: Rechnet man ohne ihn, stimmen Modell und Formel auf 0,03 Grad pro g überein. **(Prototyp)**
+
 ### Animation und Bedienung
 
 Diese Prüfungen laufen in der Standard-Variante. Was in den anderen Varianten zu prüfen ist, steht unter D7 und D8.
@@ -870,6 +1076,10 @@ Diese Prüfungen laufen in der Standard-Variante. Was in den anderen Varianten z
 | A25 | **(2.5)** Momentanpolachse bei allen 16 Fahrzeugen mit Abschnitt 4 vergleichen | Die Linie geht durch den Momentanpol jeder Achse, auf 1 mm genau. Sie endet genau 1,00 m vor und 1,00 m hinter dem Fahrzeug. Sie ist rot und steht in der Legende | M27, G8 |
 | A26 | **(2.5)** Momentanpolachse mit Schalter und Taste M ein- und ausblenden, mit 1 und 4 Bildern, großem Fenster und 1100 x 700, beim Abspielen und beim freien Fahren. PNG und Video speichern | Sie reagiert sofort, beide Enden sind in der Seitenansicht im Bild, und kein Pfeil verdeckt sie. Die Legende überdeckt keine Bedienelemente. Im Cockpit fehlt die Achse. PNG und Video zeigen dasselbe | M17, M18, M27 |
 | A27 | **(2.5)** Kreisfahrt mit allen 16 Fahrzeugen: Verschiebung des Aufbaus gegenüber der Momentanpolachse nachrechnen, dazu von hinten ansehen, auch 3-fach verstärkt | Unter dem Schwerpunkt bleibt der Aufbau auf Höhe der Achse auf 1 mm genau in der Mitte, an den einzelnen Achsen auf 2 cm. Der Horizont im Cockpit kippt weiter wie in A3 | M10, M27, S1 |
+| A28 | **(2.6)** Jeden der neun Traktoren mit allen acht Kameras ansehen, auch neben einem Kleinwagen und einem Lkw | Das ganze Fahrzeug ist im Bild. Radgrößen, Spurweiten und Höhe stimmen mit Abschnitt 4 überein. Die Bänder des Raupentraktors laufen um, in der Kurve außen schneller als innen | M10, M12, M28, M29 |
+| A29 | **(2.6)** Instrumente, Bordcomputer und Diagramme der Traktoren mit der CSV-Datei vergleichen, Fahrt aus der JSON-Datei wiederholen | Alles stimmt überein. Im Bordcomputer steht „stufenlos“, in der Datei ist die Spalte Gang leer. Dateien aller bisherigen Fahrzeuge haben dieselben Spalten wie in Version 2.5 | M14, M16, M22, M23 |
+| A30 | **(2.6)** In jeder Oberfläche zwischen Pkw, Lkw, Traktor und Raupentraktor wechseln, Werte ändern, zwei Fahrzeuge vergleichen | Regler und Startwerte passen zum Fahrzeug, entfallende Regler sind nicht zu sehen. Der Spurwechsel mit verschieden langen Strecken wird mit Grund abgelehnt. Texte nennen das richtige Fahrzeug | M3, M15, M21, M28 |
+| A31 | **(2.6)** A25 bis A27 mit den neun Traktoren wiederholen | Es gelten dieselben Grenzen. Auch das hintere Ende der roten Linie ist ganz zu sehen | M27, M28 |
 
 ### Objektorientierter Aufbau
 
@@ -886,6 +1096,7 @@ C1, C3 und C4 prüft ein Test, der den Quelltext liest. Dafür reicht Python ohn
 | C7 | **(2.3)** Die 29 gespeicherten Referenzfahrten nach dem Einbau von Version 2.3 wiederholen | Alle Fahrten der Verbrenner sind genau gleich geblieben | Q1, M22 |
 | C8 | **(2.4)** In zwei Schritten bauen. Zuerst den Umbau auf beliebig viele Achsen ohne Korrektur prüfen, danach die Korrektur einschalten | Nach dem ersten Schritt sind 29 Fahrten der Verbrenner und 18 der Elektro-Fahrzeuge genau gleich. Nach dem zweiten Schritt gelten B1 bis B20, und die neuen Werte werden als Referenz gespeichert. Inzwischen sind 65 Fahrten gespeichert, 18 davon mit Nutzfahrzeugen | Q1, M1, M26 |
 | C9 | **(2.5)** Die 65 gespeicherten Referenzfahrten nach dem Einbau wiederholen | Alle Fahrten sind genau gleich geblieben | Q1, M27 |
+| C10 | **(2.6)** In zwei Schritten bauen. Zuerst Radgröße je Achse, Reifendämpfung und Raupenlaufwerk einbauen und die 65 Referenzfahrten wiederholen, danach die Traktoren ergänzen | Nach beiden Schritten sind alle 65 Fahrten genau gleich geblieben. Danach kommen 18 Fahrten mit Traktoren als neue Referenz dazu | Q1, M28, M29 |
 
 ### Module, Standardmodule und Oberflächen
 
@@ -899,7 +1110,7 @@ D1 bis D4, D6 und D11 laufen automatisch.
 | D4 | Im Test eine vierte Oberfläche ohne Fenster und eine Bildquelle ohne Grafik einsetzen | Eine Fahrt läuft vollständig durch, ohne Änderung an vorhandenen Klassen | Q10, MO1, MO4 |
 | D5 | Code und Anforderungsdateien mit den Tabellen in Abschnitt 6 vergleichen | Keine fremde Bibliothek, kein nachgebautes Standardmodul ohne Begründung | Q7, Q11, SM1 bis SM3 |
 | D6 | Dieselbe Fahrt in jeder Oberfläche berechnen und speichern | Die CSV-Dateien sind Byte für Byte gleich | M21, Q2 |
-| D7 | In Flet und Dear PyGui jede Funktion M2 bis M19, M22 bis M24 und M27 **(2.5)** einmal benutzen | Alles ist vorhanden und arbeitet gleich | M21 |
+| D7 | In Flet und Dear PyGui jede Funktion M2 bis M19, M22 bis M24 und M27 **(2.5)** einmal benutzen, dazu M28 und M29 **(2.6)** | Alles ist vorhanden und arbeitet gleich | M21 |
 | D8 | Bildrate in Flet und Dear PyGui auf Apple M1 messen, 4 Bilder, 2 Autos, Fenster 1440 x 900 | Mindestens 30 Bilder pro Sekunde | M21, Q4 |
 | D9 | Regeln G1 bis G8 in jeder Variante durchgehen, Kontrast nachrechnen | Alle erfüllt, hell und dunkel | M20, SM4 |
 | D10 | Video starten und das Fenster sofort minimieren | Das Video ist vollständig und hat die richtige Länge | M18 |
@@ -908,12 +1119,13 @@ D1 bis D4, D6 und D11 laufen automatisch.
 | D13 | **(2.3)** Bildrate mit eingeschalteten Instrumenten und Bordcomputer messen, wie A5 und D8 | Die Grenzen von A5 und D8 gelten weiter. In Flet sind die Zahlen auch im bewegten Bild lesbar | M21, M22, Q4 |
 | D14 | **(2.4)** Bildrate mit zwei Lkw mit vier Achsen messen, wie A5 und D8, mit Kraftpfeilen und Instrumenten | Die Grenzen von A5 und D8 gelten weiter | M21, M26, Q4 |
 | D15 | **(2.5)** Schalter und Taste M in allen drei Oberflächen benutzen. Bildrate mit eingeschalteter Achse messen, wie D14 | Alle drei arbeiten gleich. Die Grenzen von A5 und D8 gelten weiter | M21, M27, Q4 |
+| D16 | **(2.6)** Bildrate mit Fendt 1100 Vario MT und Fendt 1000 Vario messen, wie D14 | Die Grenzen von A5 und D8 gelten weiter | M21, M29, Q4 |
 
 Das Programm ist abgenommen, wenn alle Prüfungen A bis D erfüllt sind. A18 gehört dazu, weil die SOLL-Funktionen gebaut sind.
 
 ### Stand der Abnahme
 
-Stand 02.01.2027 für Version 2.5, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. Alle 173 sind bestanden, 151 ohne Fenster und 22 mit Fenster.
+Stand 02.01.2027 für Version 2.6, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. Alle 209 sind bestanden, 184 ohne Fenster und 25 mit Fenster.
 
 | Prüfungen | Stand |
 |---|---|
@@ -924,16 +1136,20 @@ Stand 02.01.2027 für Version 2.5, auf dem Mac des Auftraggebers (Apple M1). Der
 | A10 | zum Teil: Fünf Minuten mit zufälligen Tasten sind automatisch geprüft. Ob sich die Lenkung ohne Verzögerung anfühlt, muss ein Mensch sagen |
 | A11 | zum Teil: Der Aufbau der Datei ist geprüft, Excel selbst noch nicht |
 | A13, A14 | zum Teil: Länge, Größe und Schärfe sind geprüft, PowerPoint noch nicht |
-| A16, D12 | bestanden mit Version 2.3, alle drei Varianten mit gesperrtem Netz. Version 2.4 benutzt keine weitere Bibliothek |
+| A16, D12 | bestanden mit Version 2.3, alle drei Varianten mit gesperrtem Netz. Die Versionen danach benutzen keine weitere Bibliothek |
 | A17 | offen, braucht eine Person ohne Vorwissen |
 | A19, A20 | bestanden, automatisch. Die Anzeige stimmt zu allen geprüften Zeitpunkten mit der CSV-Datei überein |
 | A21 | bestanden, automatisch und auf Bildern angesehen, auch bei 1100 x 700 Punkt |
 | A22 | bestanden, automatisch und auf Bildern aller zehn Fahrzeuge aus allen acht Kameras angesehen |
 | A23 | bestanden, automatisch |
 | A24 | bestanden, automatisch in allen drei Varianten. Regler, Listen und Diagramme sind in jeder Variante auf Bildern angesehen |
-| A25 | bestanden, automatisch mit allen 16 Fahrzeugen. Gemessen ist der Überstand an den gezeichneten 3D-Teilen, auf 1 mm genau |
+| A25 | bestanden, automatisch mit allen 25 Fahrzeugen. Gemessen ist der Überstand an den gezeichneten 3D-Teilen, auf 1 mm genau |
 | A26 | bestanden, automatisch und auf Bildern angesehen, auch in PNG und Video. In 128 Fällen mit 1 und 4 Bildern, großem Fenster und 1100 x 700 überdeckt sich nichts |
-| A27 | bestanden, automatisch mit allen 16 Fahrzeugen |
+| A27 | bestanden, automatisch mit allen 25 Fahrzeugen |
+| A28 | bestanden, automatisch und auf Bildern aller neun Traktoren aus allen acht Kameras angesehen, auch neben Kleinwagen, Lkw 4x2 und Lkw 8x8. Das Band steht unten auf der Straße still und läuft in der Kurve außen schneller |
+| A29 | bestanden, automatisch |
+| A30 | bestanden, automatisch in allen drei Varianten |
+| A31 | bestanden, automatisch mit allen neun Traktoren |
 | B14 | bestanden, automatisch, alle Manöver mit den drei Elektro-Fahrzeugen |
 | B15 | bestanden: 8,4 / 6,0 / 5,4 s |
 | B16 | bestanden: größte Abweichung 8 %. Auf Eis blockiert kein Rad |
@@ -947,19 +1163,29 @@ Stand 02.01.2027 für Version 2.5, auf dem Mac des Auftraggebers (Apple M1). Der
 | B25 | bestanden, alle 16 Fahrzeuge |
 | B26 | bestanden: 4x2 8,3 s und 4x4 6,1 s, 6x2 12,5 s und 6x4 7,3 s, 8x4 8,9 s, 8x6 7,1 s und 8x8 6,1 s |
 | B27 | bestanden: 80 km/h nach 18 bis 29 s, kein Lkw schneller als 89,5 km/h |
-| B28 | bestanden: 0,10 s mit zwei, 0,13 s mit drei und 0,17 s mit vier Achsen |
+| B28 | bestanden: 0,11 s mit zwei, 0,15 s mit drei und 0,19 s mit vier Achsen |
+| B29 | bestanden, alle neun Traktoren |
+| B30 | bestanden, automatisch mit allen neun Traktoren |
+| B31 | bestanden: Fendt 200 und 300 0,39 g, 1100 MT 0,40 g, alle anderen 0,58 bis 0,61 g. Auf Schnee 0,18 bis 0,19 g |
+| B32 | bestanden: 11,8 bis 12,2 m aus 40, 17,9 m aus 50 und 25,2 bis 25,5 m aus 60 km/h. Auf Schnee aus 40 km/h 32,0 bis 32,7 m mit und 35,8 bis 36,5 m ohne ABS |
+| B33 | bestanden: bis 50 km/h keine Berührung, mit 60 km/h kippen 700, 800, 900 und 1000 |
+| B34 | bestanden: 90 % des Höchsttempos nach 6,2 bis 9,7 s, kein Traktor schneller als 39,8, 49,7 oder 59,7 km/h |
+| B35 | bestanden, automatisch |
+| B36 | bestanden: Radtraktor 0,11 s, Raupentraktor 0,21 s. Gemessen ohne andere Last, neben fünf anderen Prüfungen waren es beim Raupentraktor einmal 0,26 s |
 | C1 bis C4 | bestanden, automatisch |
 | C5 | bestanden mit Version 2.2: 29 Fahrten vor und nach dem Umbau genau gleich |
 | C6 | bestanden: alle Klassen, Oberklassen und gezeigten Methoden mit dem Code verglichen |
 | C7 | bestanden mit Version 2.3: 29 Fahrten vorher und nachher genau gleich |
 | C8 | bestanden: 47 Fahrten nach dem Umbau genau gleich, nach der Korrektur neu gespeichert, dazu 18 Fahrten mit Nutzfahrzeugen |
 | C9 | bestanden: alle 65 Fahrten genau gleich, jede Zahl bis auf die letzte Stelle |
+| C10 | bestanden: nach beiden Schritten alle 65 Fahrten genau gleich, jede Zahl bis auf die letzte Stelle. Dazu sind 18 Fahrten mit Traktoren neu gespeichert |
 | D1 bis D6, D10, D11 | bestanden, automatisch. Die Tabellen zu D5 sind zusätzlich durchgesehen |
 | D7 | bestanden, automatisch über die Bedienelemente. Echte Tastatur noch offen (O5) |
 | D8, D13 | bestanden mit Version 2.3, mit eingeschalteten Instrumenten und Bordcomputer: Dear PyGui 54 bis 55, Flet 42 bis 44 Bilder pro Sekunde. Im bewegten Bild von Flet sind alle Zahlen lesbar |
 | D9 | bestanden mit einer kleinen Abweichung bei G7, siehe [Oberflächen](doku/OBERFLAECHEN.md#gestaltungsregeln-g1-bis-g8) |
 | D14 | bestanden, mit Lkw 8x8 und Lkw 8x4, Instrumenten und Bordcomputer: FluentWinUI3 60 Bilder pro Sekunde mit einem und mit vier Bildern, Dear PyGui 48 und Flet 42 mit vier Bildern |
 | D15 | bestanden, mit Lkw 8x8 und Lkw 8x4 wie D14, dazu die Momentanpolachse: FluentWinUI3 60 Bilder pro Sekunde mit einem und mit vier Bildern, Dear PyGui 48 und Flet 41 mit vier Bildern |
+| D16 | bestanden, mit Fendt 1100 Vario MT und Fendt 1000 Vario, Instrumenten, Bordcomputer und Momentanpolachse: FluentWinUI3 60 Bilder pro Sekunde mit einem und mit vier Bildern, Dear PyGui 44 und Flet 40 bis 42 mit vier Bildern |
 | alles auf Windows | offen (O2) |
 
 ## 8. Softwaredokumentation
@@ -967,7 +1193,7 @@ Stand 02.01.2027 für Version 2.5, auf dem Mac des Auftraggebers (Apple M1). Der
 | Dokument | Diagramme |
 |---|---|
 | [ARCHITEKTUR.md](doku/ARCHITEKTUR.md) | Kontext, Komponenten, Pakete, Verteilung |
-| [UML.md](doku/UML.md) | Anwendungsfälle (U1), Klassen (U2 bis U5, U14 bis U16, U19, U22), Objekte (U23), Sequenzen (U6 bis U9, U17, U18, U21), Aktivität (U10), Zustände (U11 bis U13, U20) |
+| [UML.md](doku/UML.md) | Anwendungsfälle (U1), Klassen (U2 bis U5, U14 bis U16, U19, U22, U24 **(2.6)**), Objekte (U23), Sequenzen (U6 bis U9, U17, U18, U21), Aktivität (U10, U25 **(2.6)**), Zustände (U11 bis U13, U20) |
 | [OBERFLAECHEN.md](doku/OBERFLAECHEN.md) | Bilder der drei Varianten, Messwerte, Vergleich |
 
 Welche Anforderung zu welchem Baustein, Diagramm und Test gehört, steht in der [Zuordnung](doku/ARCHITEKTUR.md#10-zuordnung-anforderung-baustein-diagramm-prüfung).
@@ -984,10 +1210,26 @@ Regeln für die Pflege:
 
 | Dokument | Version | Entscheidung | Datum |
 |---|---|---|---|
+| alle vier Dokumente | 2.6 | freigegeben und gebaut | 02.01.2027 |
 | alle vier Dokumente | 2.5 | freigegeben und gebaut | 02.01.2027 |
 | alle vier Dokumente | 2.4 | freigegeben am 01.01.2027, gebaut | 02.01.2027 |
 | alle vier Dokumente | 2.3 | freigegeben und gebaut | 01.01.2027 |
 | alle vier Dokumente | 2.2 | freigegeben und gebaut | 01.01.2027 |
+
+Version 2.6 brauchte **keine neue Bibliothek**. Mit der Freigabe gelten diese zehn Festlegungen:
+
+| Festlegung | Grund | Andere Möglichkeit |
+|---|---|---|
+| Hersteller und Baureihe stehen im Namen, aber ohne Logo, Hausfarbe und nachgebaute Form | So ist es bestellt. Das Repo ist öffentlich, und die Marke gehört AGCO | neutrale Namen wie „Traktor 300 kW“ |
+| Je Baureihe ein Fahrzeug, das stärkste Modell | Neun Einträge bleiben übersichtlich | ein mittleres Modell je Baureihe, oder alle Modelle einzeln |
+| Die Traktoren fahren leer und ohne Ballast | Ein Traktor trägt meist keine Ladung auf sich. Für die fünf Größen 200, 300, 900, 1000 und 1100 MT nennt Fendt das Leergewicht, für die übrigen ein Betriebsgewicht mit gängigem Zubehör | mit zulässigem Gesamtgewicht, wie die Lkw |
+| Der 1100 Vario MT bekommt ein eigenes Raupenlaufwerk mit vier Auflagestellen je Band | Ein Rad je Ecke würde falsch lenken und bremsen | vereinfacht mit vier großen Rädern |
+| Nur feste Straßen, kein Acker | Weicher Boden braucht ein ganz anderes Reifenmodell | eigene spätere Version |
+| Die Hinterachse federt nur über die Reifen, die Vorderachse rechnet mit gesperrtem Pendeln | So sind Traktoren gebaut, und so fahren sie auf der Straße | frei pendelnde Vorderachse. Damit kippt ein Traktor leichter |
+| Das Getriebe ist stufenlos, im Bordcomputer steht „stufenlos“ | Vario-Getriebe haben keine Gänge | eine gedachte Zahl für den Gang |
+| ABS ist beim Start aus | Für Traktoren bis 60 km/h ist es laut Branchenverband nicht vorgeschrieben | ABS an, wie bei allen anderen Fahrzeugen |
+| Der Spurwechsel ist doppelt so lang wie beim Pkw, und Traktoren halten dabei ihr Tempo | Auf der kurzen Strecke kommt mit 40 km/h keiner durch, und ohne Gas bliebe der Raupentraktor stehen | Spurwechsel für Traktoren sperren |
+| Die Momentanpolachse läuft hinter der Hinterachse mit gleicher Neigung weiter, rechnerisch unter die Straße | Es gilt dieselbe Regel wie bei allen Fahrzeugen | ab der Hinterachse waagerecht auf Straßenhöhe |
 
 Version 2.5 brauchte **keine neue Bibliothek**. Mit der Freigabe gelten diese fünf Festlegungen:
 

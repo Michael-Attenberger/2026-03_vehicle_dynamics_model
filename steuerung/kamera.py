@@ -47,7 +47,7 @@ class Kamera(ABC):
         return self._neben(auto, auto.fahrzeug.mitte_vor_schwerpunkt)
 
     def _weiter(self, auto):
-        """Um diesen Faktor steht die Kamera bei Transportern und Lkw weiter weg. Bei jedem Pkw ist er 1."""
+        """Um diesen Faktor steht die Kamera bei größeren Fahrzeugen weiter weg. Bei jedem Pkw ist er 1."""
         laenge, hoehe = auto.bildmass
         return max(1.0, laenge / self.LAENGE, hoehe / self.HOEHE)
 
@@ -73,10 +73,21 @@ class Cockpitkamera(Kamera):
     AUGEN = {"klein": (1.98, 0.36, 1.20), "limousine": (2.53, 0.37, 1.18), "suv": (2.40, 0.40, 1.42),
              "kastenwagen": (2.00, 0.45, 1.80), "leichtkoffer": (1.10, 0.60, 2.00),
              "koffer": (1.18, 0.65, 2.45), "kipper": (1.18, 0.65, 2.45)}
+    # Traktoren sind verschieden groß. Ihr Fahrer sitzt in der Mitte, so weit vor der letzten Achse und unter dem Dach
+    KABINEN = {"traktor": 0.25, "raupe": 0.45}
+    UNTER_DACH = 0.75
+
+    @classmethod
+    def auge(cls, fz):
+        """Ort des Auges: hinter der Front, links der Mitte und über der Straße in m."""
+        if fz.form in cls.KABINEN:
+            front = fz.mitte - fz.laenge / 2
+            return fz.radstand - cls.KABINEN[fz.form] - front, 0.0, fz.hoehe - cls.UNTER_DACH
+        return cls.AUGEN[fz.form]
 
     def stellung(self, auto):
         fz, nick, wank = auto.fahrzeug, radians(auto.nick), radians(auto.wank)
-        hinten, links, hoch = self.AUGEN[fz.form]
+        hinten, links, hoch = self.auge(fz)
         vor = fz.mitte_vor_schwerpunkt + fz.laenge / 2 - hinten
         # Das Auge neigt sich mit dem Aufbau: seitlich um die Momentanpolachse, nach vorn und hinten um den Schwerpunkt
         ueber = hoch - fz.sp_hoehe

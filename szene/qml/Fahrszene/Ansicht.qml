@@ -107,9 +107,13 @@ Item {
         }
         Schild {
             anchors.horizontalCenter: parent.horizontalCenter
+            readonly property bool raupe: szenenBruecke.A.masse.raupe ?? false
             function sammeln(lage) {
                 const namen = szenenBruecke.buehne.radnamen ?? [], raeder = szenenBruecke.A.raeder
                 const treffer = namen.filter((n, i) => raeder[i] !== undefined && raeder[i][7] === lage)
+                if (raupe && lage === 1)             // ein Band blockiert immer als Ganzes
+                    return [["L", "links"], ["R", "rechts"]].filter(seite => treffer.some(n => n.endsWith(seite[0])))
+                                                            .map(seite => seite[1]).join(" und ")
                 const alle = { 4: "alle vier", 6: "alle sechs", 8: "alle acht" }
                 return treffer.length > 0 && treffer.length === namen.length ? alle[namen.length] : treffer.join(", ")
             }
@@ -117,7 +121,8 @@ Item {
             readonly property string hoch: sammeln(2)
             visible: fest !== "" || hoch !== ""
             color: "#e6a81414"
-            text: (fest ? "Räder blockiert: " + fest : "") + (fest && hoch ? "  ·  " : "") + (hoch ? "Räder heben ab: " + hoch : "")
+            text: (fest ? (raupe ? "Band blockiert: " : "Räder blockiert: ") + fest : "") + (fest && hoch ? "  ·  " : "")
+                  + (hoch ? (raupe ? "Ohne Last: " : "Räder heben ab: ") + hoch : "")
         }
     }
 

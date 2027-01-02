@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A1 bis A4, A19, A20, A22, A23, A26, A27, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
+"""Abnahme A1 bis A4, A19, A20, A22, A23, A26 bis A29, A31, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
 import csv
 import unittest
 
@@ -174,7 +174,8 @@ class Instrumente(unittest.TestCase):
         for fahrzeug, manoever, tempo in (
                 ("Limousine", "Vollbremsung geradeaus", 130), ("SUV BEV", "Vollbremsung geradeaus", 130),
                 ("Kleinwagen BEV", "Stationäre Kreisfahrt", None), ("Kleinwagen", "Lenksprung", 90),
-                ("Lkw 8x6 32 t", "Lenksprung", 60)):
+                ("Lkw 8x6 32 t", "Lenksprung", 60), ("Fendt 700 Vario (728)", "Vollbremsung geradeaus", 55),
+                ("Fendt 1100 Vario MT (1167)", "Lenksprung", 35)):
             self.stand.rechne(manoever=manoever, fahrzeug=fahrzeug, **({"tempo": tempo} if tempo else {}))
             datei, auftrag = self.messwerte(), self.st.fahrten.a.auftrag
             for n in range(0, len(datei["Zeit [s]"]), 97):
@@ -191,7 +192,11 @@ class Instrumente(unittest.TestCase):
                              "Zurückgewonnen": 1000 * zeile["Zurückgewonnene Energie [kWh]"]}
                 else:
                     self.assertAlmostEqual(anzeige.zweiter, zeile["Motordrehzahl [1/min]"], delta=1)
-                    self.assertEqual((anzeige.zusatz, tafel["Gang"]), (f"Gang {zeile['Gang']:.0f}", f"{zeile['Gang']:.0f}"))
+                    if "Fendt" in fahrzeug:
+                        self.assertIsNone(zeile["Gang"])
+                        self.assertEqual((anzeige.zusatz, tafel["Getriebe"]), ("stufenlos", "stufenlos"))
+                    else:
+                        self.assertEqual((anzeige.zusatz, tafel["Gang"]), (f"Gang {zeile['Gang']:.0f}", f"{zeile['Gang']:.0f}"))
                     soll["Leistung"] = zeile["Leistung [kW]"]
                 for name, wert in soll.items():
                     gezeigt, stelle = self.zahl(tafel[name])
@@ -215,9 +220,10 @@ class Instrumente(unittest.TestCase):
                 self.assertLess(skala.von, 0)
             else:
                 self.assertEqual(skala.einheit, "1/min")
-                grenzen = (2200, 3000) if "Lkw" in fahrzeug else (4200, 5000) if "transporter" in fahrzeug else (5800, 7000)
-                self.assertTrue(grenzen[0] <= skala.rot_ab < skala.bis == grenzen[1], (fahrzeug, skala))
-            self.assertEqual(anzeige.tacho.bis, 120 if "Lkw" in fahrzeug else 260, fahrzeug)
+                grenzen = next((g for wort, *g in (("Fendt", 1700, 3000), ("Lkw", 2200, 3000), ("transporter", 4200, 5000))
+                                if wort in fahrzeug), (5800, 7000))
+                self.assertTrue(grenzen[0] <= round(skala.rot_ab) < skala.bis == grenzen[1], (fahrzeug, skala))
+            self.assertEqual(anzeige.tacho.bis, 80 if "Fendt" in fahrzeug else 120 if "Lkw" in fahrzeug else 260, fahrzeug)
 
     def test_a20_schalter_und_tasten(self):
         st, anzeige = self.st, self.st.anzeige
@@ -284,7 +290,8 @@ class Diagramme(unittest.TestCase):
 
     def test_jede_messgroesse(self):
         for a, b, anzahl, raeder in (("Limousine", "SUV BEV", 14, [4, 4]), ("SUV", "Lkw 6x4 26 t", 17, [4, 4]),
-                                     ("Lkw 8x8 32 t", "Lkw 13 t", 17, [4, 4])):
+                                     ("Lkw 8x8 32 t", "Lkw 13 t", 17, [4, 4]),
+                                     ("Fendt 200 Vario (211)", "Fendt 1100 Vario MT (1167)", 17, [4, 4])):
             with self.subTest((a, b)):
                 self.pruefe_alle(a, b, anzahl, raeder)
 
@@ -312,12 +319,12 @@ class Diagramme(unittest.TestCase):
 
 
 class AlleRaeder(unittest.TestCase):
-    """A23: Drei und vier Achsen in Diagramm und Datei."""
+    """A23 und A29: Drei und vier Achsen in Diagramm und Datei, auch die Auflagestellen der Raupe."""
     SPALTEN = {"Radlasten": ("Radlast {} [N]", 0.06), "Schlupf": ("Schlupf {} [%]", 6e-4),
                "Schräglaufwinkel": ("Schräglaufwinkel {} [Grad]", 6e-5)}
 
     def test_a23_diagramm_und_datei(self):
-        for fahrzeug, achsen in (("Lkw 6x2 26 t", 3), ("Lkw 8x4 32 t", 4)):
+        for fahrzeug, achsen in (("Lkw 6x2 26 t", 3), ("Lkw 8x4 32 t", 4), ("Fendt 1100 Vario MT (1167)", 4)):
             stand = Stand(self)
             lauf = stand.rechne(manoever="Bremsen in der Kurve", fahrzeug=fahrzeug)
             stand.st.export.messwerteSpeichern()

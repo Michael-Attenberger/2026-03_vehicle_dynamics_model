@@ -38,7 +38,8 @@ class Bremse:
     """Baut den Druck langsam auf und verteilt die Kraft auf die Achsen. Die Zahlen stehen in der `Fahrzeugart`."""
 
     def __init__(self, fahrzeug, schritt, regler=None):
-        self._anteile = tuple(teil / 2 for teil in fahrzeug.bremsanteile for _ in ("links", "rechts"))
+        self._anteile = fahrzeug.momentanteile(fahrzeug.bremsanteile)
+        self._raupe = fahrzeug.art.raupe
         self._groesstes = (fahrzeug.masse, fahrzeug.radradius, fahrzeug.art.bremskraft)
         self._aufbau = schritt / fahrzeug.art.bremsaufbau
         self._regler = regler
@@ -51,16 +52,21 @@ class Bremse:
     def momente(self, raeder, tempo):
         """Bremsmoment je Rad mit dem Vorzeichen der Drehung in Nm und je Rad, ob es fest steht.
 
-        Das Vorzeichen gilt für den ganzen Schritt. Dreht das Rad durch null, bleibt es stehen."""
+        Das Vorzeichen gilt für den ganzen Schritt. Dreht das Rad durch null, bleibt es stehen. Gummibänder hängen über
+        das Lenkgetriebe zusammen, sie halten oder laufen als Ganzes."""
         masse, radius, kraft = self._groesstes
         gesamt = self.pedal * kraft * masse * G * radius
         regeln = self._regler is not None and tempo > AbsRegler.ENDE
-        momente, fest = [], []
+        momente, angriffe = [], [lage.antrieb - lage.laengskraft * lage.rad.radius for lage in raeder]
         for lage, anteil in zip(raeder, self._anteile):
             m = gesamt * anteil
-            if regeln and m > 0:
-                m = self._regler.begrenze(m, lage)
-            angriff = lage.antrieb - lage.laengskraft * radius
-            fest.append(m > 0 and lage.drehzahl == 0.0 and abs(angriff) <= m)
-            momente.append(m if (lage.drehzahl if lage.drehzahl != 0.0 else angriff) > 0 else -m)
-        return momente, fest
+            momente.append(self._regler.begrenze(m, lage) if regeln and m > 0 else m)
+        if self._raupe:
+            angriff, halt = sum(angriffe), sum(momente)
+            angriffe = [angriff] * len(raeder)
+            fest = [halt > 0 and raeder[0].drehzahl == 0.0 and abs(angriff) <= halt] * len(raeder)
+        else:
+            fest = [m > 0 and lage.drehzahl == 0.0 and abs(angriff) <= m
+                    for m, lage, angriff in zip(momente, raeder, angriffe)]
+        return [m if (lage.drehzahl if lage.drehzahl != 0.0 else angriff) > 0 else -m
+                for m, lage, angriff in zip(momente, raeder, angriffe)], fest

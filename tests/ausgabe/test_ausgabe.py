@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A11 (Aufbau der CSV-Datei), A12, A23 und Dateinamen."""
+"""Abnahme A11 (Aufbau der CSV-Datei), A12, A23, A29 und Dateinamen."""
 import csv
 import tempfile
 import unittest
@@ -10,7 +10,7 @@ from pathlib import Path
 from ausgabe import CsvSchreiber, Ergebnisordner
 from modell.einheiten import G
 
-from ..hilfe import auftrag, fahre
+from ..hilfe import RAUPE, TRAKTOREN, auftrag, fahre
 
 
 class Ausgabe(unittest.TestCase):
@@ -45,7 +45,8 @@ class Ausgabe(unittest.TestCase):
 
     def test_a23_drei_und_vier_achsen(self):
         for name, raeder in (("Kleintransporter 3,5 t", "VL VR HL HR"), ("Lkw 6x2 26 t", "1L 1R 2L 2R 3L 3R"),
-                             ("Lkw 8x8 32 t", "1L 1R 2L 2R 3L 3R 4L 4R")):
+                             ("Lkw 8x8 32 t", "1L 1R 2L 2R 3L 3R 4L 4R"), (TRAKTOREN[0], "VL VR HL HR"),
+                             (RAUPE, "1L 1R 2L 2R 3L 3R 4L 4R")):
             ziel = self.ordner.mit_endung(self.ordner.freier_pfad(auftrag(name, "bremsen"), (".csv",)), ".csv")
             lauf = fahre(name, "bremsen")
             CsvSchreiber().schreiben(ziel, lauf.aufzeichnung)
@@ -58,7 +59,8 @@ class Ausgabe(unittest.TestCase):
 
     def test_was_es_nicht_gibt_bleibt_leer(self):
         nur_verbrenner, nur_elektro = {"Gang"}, {"Ladezustand [%]", "Verbrauchte Energie [kWh]", "Zurückgewonnene Energie [kWh]"}
-        for name, leer in (("Limousine", nur_elektro), ("Limousine BEV", nur_verbrenner)):
+        for name, leer in (("Limousine", nur_elektro), ("Limousine BEV", nur_verbrenner),
+                           (TRAKTOREN[0], nur_elektro | nur_verbrenner)):
             ziel = self.ordner.mit_endung(self.ordner.freier_pfad(auftrag(name, "bremsen"), (".csv",)), ".csv")
             CsvSchreiber().schreiben(ziel, fahre(name, "bremsen").aufzeichnung)
             with open(ziel, encoding="utf-8-sig", newline="") as f:

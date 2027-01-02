@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme B15 bis B19, B22, B26 und B27: Elektroantrieb, Energie und Motordrehzahl. Benutzt nur das Modul `modell`."""
+"""Abnahme B15 bis B19, B22, B26, B27 und B34: Elektroantrieb, Energie und Motordrehzahl. Benutzt nur das Modul `modell`."""
 import unittest
 from math import isnan, nan
 
 import numpy as np
 
 from modell import (Aufzeichnung, Eingaben, Elektrodaten, Fahrbahn, Fahrzeug, Fahrzeugkatalog, Simulation,
-                    Startzustand, Verbrennerdaten)
+                    Startzustand, Variodaten, Verbrennerdaten)
 from modell.einheiten import G, KMH
 
 KATALOG = Fahrzeugkatalog.standard()
 FAHRZEUGE = {name: KATALOG.hole(name) for name in KATALOG.namen()}
 VERBRENNER = [fz for fz in FAHRZEUGE.values() if isinstance(fz.antriebsdaten, Verbrennerdaten)]
 PKW, NUTZFAHRZEUGE = ([fz for fz in VERBRENNER if (fz.art.name == "Pkw") == pkw] for pkw in (True, False))
+TRAKTOREN = [fz for fz in FAHRZEUGE.values() if isinstance(fz.antriebsdaten, Variodaten)]
 ELEKTRO = [fz for fz in FAHRZEUGE.values() if isinstance(fz.antriebsdaten, Elektrodaten)]
 WIRKUNGSGRAD, NEBENVERBRAUCH = 0.9, 500.0        # aus der SPEC, hier mit Absicht noch einmal
 
@@ -191,14 +192,48 @@ class BegrenzerSchwer(Begrenzer, unittest.TestCase):
     fahrzeuge = NUTZFAHRZEUGE[5:]
 
 
+class Stufenlos:
+    """B34: stufenloses Getriebe und Höchsttempo der Traktoren."""
+    fahrzeuge = ()
+
+    def test_b34_vollgas_und_gas_weg(self):
+        for fz in self.fahrzeuge:
+            g, fahrt = fz.antriebsdaten, Testfahrt(fz).fahre(60, gas=1.0)
+            tempo, t = fahrt.spalte("u"), fahrt.spalte("t")
+            self.assertIn(round(fz.hoechsttempo / KMH), (40, 50, 60))
+            self.assertLessEqual(tempo.max(), fz.hoechsttempo + 1e-6, fz.name)
+            self.assertTrue(5.5 < t[np.argmax(tempo >= 0.9 * fz.hoechsttempo)] < 10.5, fz.name)
+            drehzahl = fahrt.fahre(10).spalte("motordrehzahl")
+            self.assertTrue(((drehzahl >= g.leerlauf - 1e-9) & (drehzahl <= g.nenndrehzahl + 1e-9)).all(), fz.name)
+            # Mit der Formel aus der SPEC nachgerechnet: der größere Wert aus Pedal und Tempo, 0,4 s verzögert
+            pedal = g.leerlauf + fahrt.spalte("gas") * (g.nenndrehzahl - g.leerlauf)
+            soll = np.maximum(pedal, g.bei_hoechsttempo * fahrt.spalte("u") / fz.hoechsttempo)
+            self.assertEqual(round(drehzahl[0] / g.leerlauf, 6), 1)
+            erwartet = [drehzahl[0]]
+            for ziel in soll[1:]:
+                erwartet.append(erwartet[-1] + (ziel - erwartet[-1]) * (1 - np.exp(-0.01 / 0.4)))
+            np.testing.assert_allclose(drehzahl, erwartet, rtol=0.01, err_msg=fz.name)
+
+
+class StufenlosLeicht(Stufenlos, unittest.TestCase):
+    fahrzeuge = TRAKTOREN[:5]
+
+
+class StufenlosSchwer(Stufenlos, unittest.TestCase):
+    fahrzeuge = TRAKTOREN[5:]
+
+
 class Messwerte(unittest.TestCase):
+    def test_neun_traktoren(self):
+        self.assertEqual(len(TRAKTOREN), 9)
+
     def test_gang_und_batterie_nur_wo_es_sie_gibt(self):
         for fz in FAHRZEUGE.values():
-            aufzeichnung = Testfahrt(fz, 20).fahre(0.1, gas=None).sim.aufzeichnung
+            aufzeichnung = Testfahrt(fz, 10).fahre(0.1, gas=None).sim.aufzeichnung
             stand = aufzeichnung.als_woerter(aufzeichnung.zeile_bei(0.055))
             elektrisch = fz in ELEKTRO
             self.assertEqual([isnan(stand[n]) for n in ("gang", "ladezustand", "verbraucht", "zurueckgewonnen")],
-                             [elektrisch, *[not elektrisch] * 3], fz.name)
+                             [elektrisch or fz in TRAKTOREN, *[not elektrisch] * 3], fz.name)
             self.assertGreater(min(stand["motordrehzahl"], stand["leistung"]), 0)
 
     def test_gang_wird_nicht_gemittelt(self):

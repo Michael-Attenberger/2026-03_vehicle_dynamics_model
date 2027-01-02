@@ -3,7 +3,7 @@
 """Rechenkern: bewegt das Auto in Schritten von 1 ms. Läuft ohne Qt und ohne Oberfläche."""
 from . import einheiten
 from .achse import Fahrzeugachse
-from .antrieb import Antrieb, Antriebsdaten, Verbrennerdaten
+from .antrieb import Antrieb, Antriebsdaten, Variodaten, Verbrennerdaten
 from .aufzeichnung import Aufzeichnung
 from .bewegung import Fahrzeugmodell, RungeKutta4
 from .elektroantrieb import Elektrodaten
@@ -14,6 +14,7 @@ from .katalog import EigenesFahrzeug, Fahrzeugkatalog
 from .lenkung import Lenkung
 from .momentanpol import Momentanpolachse
 from .rad import Rad
+from .raupe import Raupenlaufwerk
 from .reifen import Reifen
 from .simulation import Simulation
 from .startzustand import Startzustand
@@ -22,5 +23,5 @@ from .zustand import Eingaben, Fahrzustand, Stellwerte, Zustandsplan
 
 __all__ = ["FAHRZEUGARTEN", "Antrieb", "Antriebsdaten", "Aufzeichnung", "Auswahl", "EigenesFahrzeug", "Eingaben",
            "Elektrodaten", "Fahrbahn", "Fahrzeug", "Fahrzeugachse", "Fahrzeugart", "Fahrzeugkatalog", "Fahrzeugmodell",
-           "Fahrzustand", "Lenkung", "Momentanpolachse", "Rad", "Reifen", "RungeKutta4", "Simulation", "Startzustand",
-           "Stellgroesse", "Stellwerte", "Verbrennerdaten", "Zustandsplan", "einheiten"]
+           "Fahrzustand", "Lenkung", "Momentanpolachse", "Rad", "Raupenlaufwerk", "Reifen", "RungeKutta4", "Simulation",
+           "Startzustand", "Stellgroesse", "Stellwerte", "Variodaten", "Verbrennerdaten", "Zustandsplan", "einheiten"]

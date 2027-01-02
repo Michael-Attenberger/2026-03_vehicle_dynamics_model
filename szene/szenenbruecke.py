@@ -9,6 +9,7 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 from steuerung import Gestaltung, Instrumentenwerte, Zeigerskala
 
 from .fahrzeugform import Fahrzeugform
+from .raupenband import Raupenband
 
 
 class AutoBruecke(QObject):
@@ -21,6 +22,7 @@ class AutoBruecke(QObject):
         super().__init__(eltern)
         self.fahrzeug = None
         self._werte, self._raeder, self._masse = [0.0] * 9, [], self._miss(None)
+        self._baender = [0.0, 0.0]
         self._instrumente = self._anzeige(Instrumentenwerte(0.0, 0.0, "0", "", Zeigerskala("", 0.0, 1.0, 1.0), "", ()))
 
     def setzeFahrzeug(self, fahrzeug):
@@ -32,6 +34,7 @@ class AutoBruecke(QObject):
     def setzeLage(self, lage):
         if lage is not None:
             self._werte, self._raeder = list(lage.werte), [list(rad) for rad in lage.raeder]
+            self._baender = list(lage.baender) or [0.0, 0.0]
             self._instrumente = self._anzeige(lage.instrumente)
             self.geaendert.emit()
 
@@ -44,8 +47,8 @@ class AutoBruecke(QObject):
                 "strich": skala.strich, "teiler": skala.teiler, "rotAb": skala.rot_ab, "gruenBis": skala.gruen_bis,
                 "tachoBis": w.tacho.bis, "tachoStrich": w.tacho.strich}
 
-    @staticmethod
-    def _miss(fz):
+    @classmethod
+    def _miss(cls, fz):
         """Alles, was sich während der Fahrt nicht ändert, Längen in m."""
         if fz is None:
             return {"raeder": [], "leuchten": []}
@@ -54,15 +57,34 @@ class AutoBruecke(QObject):
         linie = achse.linie(fz.sp_laengs - front, fz.sp_laengs - heck)
         return {"momentanpolachse": [[fz.sp_laengs - ort, hoehe] for ort, hoehe in linie],
                 "drehpunkt": achse.hoehe(fz.sp_laengs),       # unter dem Schwerpunkt, um ihn wankt der Aufbau
-                "schwerpunkt": fz.sp_hoehe, "radradius": fz.radradius, "reifenbreite": max(0.21, 0.58 * fz.radradius),
+                "schwerpunkt": fz.sp_hoehe, "raupe": fz.art.raupe, "spur": fz.achsen[0].spurweite,
+                # Ohne Federn bleibt die Hinterachse beim Nicken auf ihrer Höhe. So weit liegt sie hinter dem Schwerpunkt.
+                "nickpunkt": fz.radstand - fz.sp_laengs if cls._starr(fz) else 0.0,
                 # So weit reichen die Pfeile von Fahrzeugachse und Fahrtrichtung vor den Schwerpunkt
                 "richtung": max(4.6, fz.mitte_vor_schwerpunkt + fz.laenge / 2 + 2.2),
                 "lenkuebersetzung": fz.lenkuebersetzung, "lenkrad": list(form.lenkrad(fz)),
-                "leuchten": [list(leuchte) for leuchte in form.leuchten(fz)],
-                "raeder": [{"lenkt": achse.lenkanteil, "zwilling": achse.zwilling} for achse in fz.achsen for _ in "LR"]}
+                "leuchten": [[float(wert) for wert in leuchte] for leuchte in form.leuchten(fz)],
+                "raeder": cls._miss_raeder(fz)}
+
+    @staticmethod
+    def _starr(fz):
+        """Federn hinten nur die Reifen?"""
+        return "feder_h" in fz.art.ohne_regler
+
+    @classmethod
+    def _miss_raeder(cls, fz):
+        """Je Rad: wie es aussieht und wie hoch seine Mitte liegt. Im Gummiband stecken verschieden große Rollen."""
+        raupe, traktor = fz.art.raupe, cls._starr(fz)
+        radien, band = Raupenband.rollen(fz) if raupe else ([achse.radius for achse in fz.achsen], 0.0)
+        return [{"nummer": 2 * i + seite, "lenkt": achse.lenkanteil, "zwilling": achse.zwilling, "radius": float(radius),
+                 "breite": 0.75 * achse.reifenbreite if raupe else achse.reifenbreite or max(0.21, 0.58 * achse.radius),
+                 "hoehe": float(radius + band), "imBand": raupe, "stollen": traktor and not raupe,
+                 "amAufbau": traktor and not raupe and not achse.vorn}
+                for i, (achse, radius) in enumerate(zip(fz.achsen, radien)) for seite in (0, 1)]
 
     werte = Property("QVariantList", lambda s: s._werte, notify=geaendert)
     raeder = Property("QVariantList", lambda s: s._raeder, notify=geaendert)
+    baender = Property("QVariantList", lambda s: s._baender, notify=geaendert)
     instrumente = Property("QVariantMap", lambda s: s._instrumente, notify=geaendert)
     masse = Property("QVariantMap", lambda s: s._masse, notify=fahrzeugGeaendert)
     da = Property(bool, lambda s: s.fahrzeug is not None, notify=fahrzeugGeaendert)

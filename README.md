@@ -1,13 +1,19 @@
 # 2026-03_vehicle_dynamics_model
-The vehicle dynamics of passenger cars, vans and trucks are simulated and animated based on a two-track model.
+The vehicle dynamics of passenger cars, vans, trucks and tractors are simulated and animated based on a two-track model.
 
-Das Programm berechnet, wie sich ein Pkw, ein Transporter oder ein Lkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Zur Wahl stehen 16 Fahrzeuge: drei Autos mit Verbrennungsmotor, drei Elektroautos, ein Kleintransporter und neun Lkw mit zwei bis vier Achsen. Tacho, Drehzahl- oder Leistungsanzeige und ein Bordcomputer sind im Bild zu sehen. Eine rote Linie zeigt auf Wunsch die Momentanpolachse, um die sich der Aufbau in der Kurve neigt. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
+Das Programm berechnet, wie sich ein Pkw, ein Transporter, ein Lkw oder ein Traktor beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Zur Wahl stehen 25 Fahrzeuge: drei Autos mit Verbrennungsmotor, drei Elektroautos, ein Kleintransporter, neun Lkw mit zwei bis vier Achsen und neun Traktoren, einer davon auf Gummibändern. Tacho, Drehzahl- oder Leistungsanzeige und ein Bordcomputer sind im Bild zu sehen. Eine rote Linie zeigt auf Wunsch die Momentanpolachse, um die sich der Aufbau in der Kurve neigt. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
 
 ![Das Programm mit vier Ansichten, Instrumenten, Zeitleiste und zwei Diagrammen](doku/bilder/oberflaeche_fluent_hell.png)
 
 Sechs der zehn Nutzfahrzeuge beim Bremsen, die Pfeile zeigen die Kräfte an jedem Rad:
 
 ![Kleintransporter, Lkw mit Koffer und Lkw mit Kippmulde mit Kraftpfeilen an den Rädern](doku/bilder/nutzfahrzeuge.png)
+
+Die neun Traktoren beim Bremsen, vom Fendt 200 Vario bis zum Raupentraktor Fendt 1100 Vario MT:
+
+![Acht Radtraktoren und ein Raupentraktor mit Kraftpfeilen an den Rädern](doku/bilder/traktoren.png)
+
+**Hinweis zur Marke:** Fendt ist eine Marke des Herstellers AGCO. Dieses Projekt ist privat, gehört nicht zu Fendt oder AGCO und wird von ihnen nicht unterstützt. Die Namen dienen nur dazu, die Traktoren zu unterscheiden. Maße, Leergewicht, Leistung und Höchsttempo stammen aus veröffentlichten technischen Daten, alles andere ist geschätzt. Mit dem Modell lässt sich deshalb nicht beurteilen, wie ein echter Traktor fährt.
 
 ## Installieren
 
@@ -63,7 +69,7 @@ fahrt <- read.csv2("ergebnisse/DATEINAME.csv", check.names = FALSE, fileEncoding
 .venv/bin/python -m tests.alle
 ```
 
-Das dauert drei bis vier Minuten. Dabei öffnen sich mehrmals kurz Fenster. Sie dürfen nicht minimiert werden. Für Oberflächen, die nicht installiert sind, werden die Prüfungen übersprungen.
+Das dauert rund fünf Minuten. Dabei öffnen sich mehrmals kurz Fenster. Sie dürfen nicht minimiert werden. Für Oberflächen, die nicht installiert sind, werden die Prüfungen übersprungen.
 
 ## License
 

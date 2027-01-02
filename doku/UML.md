@@ -1,12 +1,12 @@
 # UML-Diagramme: Fahrdynamik-Modell
 
-Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.6 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 ## Lesehilfe
 
 - **Anzeigen:** GitHub zeigt die Diagramme direkt an, VS Code in der Markdown-Vorschau. Ein Zusatzprogramm ist nicht nötig.
 - **Bearbeiten:** Die Diagramme sind Text in der Schreibweise Mermaid. Es gibt keine Bilddateien, die veralten können.
-- **Stand:** Die Diagramme zeigen das fertige Programm 2.5 und sind mit dem Code verglichen (Prüfung C6). Was sich seit Version 2.4 geändert hat, steht in der Liste [Neu in Version 2.5](#neu-in-version-25).
+- **Stand:** Die Diagramme zeigen das fertige Programm 2.6 und sind mit dem Code verglichen (Prüfung C6). Was sich seit Version 2.5 geändert hat, steht in der Liste [Neu in Version 2.6](#neu-in-version-26).
 - **Auswahl:** Jede Klasse kommt vor. Bei Werten und Methoden ist nur gezeigt, was für das Verständnis wichtig ist.
 - **«abstract»** steht für eine Oberklasse, von der es keine eigenen Objekte gibt. Methoden in Schrägschrift muss jede Unterklasse selbst ausfüllen.
 - **Schrägstrich vor einem Namen**, zum Beispiel `/tempo`: Der Wert wird berechnet und nicht gespeichert.
@@ -37,8 +37,22 @@ Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../
 | [U21](#u21-vom-motor-zum-zeiger) | Sequenz: Instrumente | Wie kommt ein Wert vom Motor auf den Tacho? |
 | [U22](#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen) | Klassen: Fahrzeug und Achsen | Wie passen Pkw und Lkw in dasselbe Modell? |
 | [U23](#u23-objekte-des-lkw-8x4) | Objekte: Lkw 8x4 | Wie sieht ein bestimmter Lkw im Programm aus? |
+| [U24](#u24-klassen-der-traktoren) **(2.6)** | Klassen: Traktoren | Was ist an Traktor und Raupentraktor anders? |
+| [U25](#u25-raupenlaufwerk-in-einem-rechenschritt) **(2.6)** | Aktivität: Raupenlaufwerk | Wie lenkt ein Fahrzeug ohne gelenkte Räder? |
 
 Kontext, Komponenten, Pakete und Verteilung stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+### Neu in Version 2.6
+
+| Diagramm | Neu oder geändert |
+|---|---|
+| U2 | `Rad` rechnet die Radlast auch aus der Dämpfung des Reifens |
+| U4 | `Autolage` mit dem Weg der beiden Bänder |
+| U5 | `Traktorform` als weitere `Fahrzeugform`, `Stollennetz` mit `Raupenband` und `Stollenreifen` |
+| U10 | Ein Band bremst und blockiert als Ganzes |
+| U19 | `Getriebe` als Oberklasse von `Stufengetriebe` und `Variogetriebe`, dazu `Variodaten` |
+| U22 | 25 Fahrzeuge und fünf Fahrzeugarten, `Fahrzeugachse` mit Reifenradius und Dämpfung |
+| U24, U25 | neu: Klassen der Traktoren und Ablauf im Raupenlaufwerk |
 
 ### Neu in Version 2.5
 
@@ -235,7 +249,7 @@ classDiagram
     class Rad {
         +x, y : float
         +gelenkt : bool
-        +radlast(hub) float
+        +radlast(hub, rate) float
         +federkraft(weg, rate) float
         +bodenkraft(zustand, last, faktor) fx, fy
     }
@@ -310,7 +324,7 @@ classDiagram
     }
 
     Fahrzeug *-- "1" Antriebsdaten
-    Fahrzeugkatalog o-- "16" Fahrzeug
+    Fahrzeugkatalog o-- "25" Fahrzeug
     Fahrzeugkatalog o-- "*" EigenesFahrzeug
     Fahrzeug ..> Stellgroesse : prüft Zahlen
     Fahrzeug ..> Auswahl : prüft Antriebsart
@@ -631,6 +645,7 @@ classDiagram
         <<unveränderlich>>
         +werte : Lage, Winkel, Tempo
         +raeder : je Rad Ort, Drehung, Kräfte
+        +baender : Weg links und rechts
     }
     class Kamerabild {
         <<unveränderlich>>
@@ -801,6 +816,19 @@ classDiagram
     class Nutzfahrzeug {
         Kastenwagen, Koffer, Kippmulde
     }
+    class Traktorform {
+        Radtraktor, Raupentraktor
+    }
+    class Stollennetz {
+        baut schräge Stollen
+    }
+    class Raupenband {
+        Band, Umlauf um die Rollen
+        +weg : float
+    }
+    class Stollenreifen {
+        +radius, breite : float
+    }
     class Boden
     class Linien
     class Spur {
@@ -840,11 +868,18 @@ classDiagram
     Netz <|-- Fahrzeugform
     Fahrzeugform <|-- Karosserie
     Fahrzeugform <|-- Nutzfahrzeug
+    Fahrzeugform <|-- Traktorform
+    Netz <|-- Stollennetz
+    Stollennetz <|-- Raupenband
+    Stollennetz <|-- Stollenreifen
     Netz <|-- Boden
     Netz <|-- Linien
     Netz <|-- Spur
     Auto ..> Karosserie
     Auto ..> Nutzfahrzeug
+    Auto ..> Traktorform
+    Auto ..> Raupenband
+    Auto ..> Stollenreifen
     Szene ..> Boden
     Szene ..> Linien
     Szene ..> Spur
@@ -855,6 +890,7 @@ classDiagram
 - Die `Momentanpolachse` liegt in einer weiteren Ebene darüber. So verdecken die Pfeile sie nicht. `Auto` dreht den Aufbau um diese Achse. **(2.5)**
 - `Auto` zeichnet so viele Räder, wie in der `Autolage` stehen. Bei Zwillingsreifen sind es zwei Reifen nebeneinander, die sich gemeinsam drehen.
 - `Karosserie` und `Nutzfahrzeug` bauen nur die Formen, die in ihrer Tabelle stehen, und bleiben sonst leer. `Auto` fragt deshalb nicht, welches Fahrzeug gerade fährt. **(2.4)**
+- `Traktorform` baut Motorhaube, Kabine und Kotflügel. `Raupenband` zeichnet ein Band, das sich um den gefahrenen Weg weiterdreht, `Stollenreifen` einen Ackerreifen. Bei allen anderen Fahrzeugen bleiben sie leer. **(2.6)**
 - Instrumente und Bordcomputer gehören zur `Bildwand`. Deshalb sind sie in allen drei Oberflächen, in PNG und Video gleich. Die `Bildwand` entscheidet auch, ob der Platz für Zeiger reicht.
 - Beim Speichern zeichnet der `Zeichner` immer 1920 x 1080 Bildpunkte, egal wie groß das Fenster ist.
 - `SzenenBruecke` und `DiagrammBruecke` sind die einzigen Stellen, an denen Werte der Steuerung in Qt-Eigenschaften übersetzt werden. FluentWinUI3 benutzt dieselben beiden Klassen.
@@ -1082,6 +1118,7 @@ flowchart LR
 ```
 
 - Fehlt ein Pfeil mit „nein“, geht es direkt mit dem nächsten Teil weiter.
+- **Raupentraktor (2.6):** Die `Bremse` hält ein Band nur als Ganzes an. Was innerhalb von „Bewegung rechnen“ dazukommt, zeigt [U25](#u25-raupenlaufwerk-in-einem-rechenschritt).
 - „Kippt das Auto?“ heißt: Alle Räder einer Seite sind länger als 200 ms in der Luft (in Version 2.3 noch 50 ms), oder der Wankwinkel ist über 15 Grad.
 
 **Eine Auswertung der Bewegungsgleichungen** übernimmt `Fahrzeugmodell`. Es fragt jedes `Rad` in dieser Reihenfolge ab: Einfederung, Radlast, Geschwindigkeit am Boden, Schlupf und Schräglauf, Reifenkraft. Danach werden alle Kräfte und Momente am Aufbau addiert. Die Formeln stehen in [SPEC.md, Abschnitt 6](../SPEC.md#6-technik-und-grenzen).
@@ -1689,11 +1726,24 @@ classDiagram
         +WIRKUNGSGRAD : 0,9
         +PEDAL_NULL : 10 %
     }
+    class Variodaten {
+        <<unveränderlich>>
+        +leerlauf, nenndrehzahl : float
+        +bei_hoechsttempo : float
+    }
     class Getriebe {
-        +gang : int
+        <<abstract>>
+        +/gang : int oder keiner
         +drehzahl : float
-        +waehlen(raddrehzahl, gas)
-        +nachfuehren(raddrehzahl, gas)
+        +waehlen(raddrehzahl, gas)*
+        +nachfuehren(raddrehzahl, gas)*
+    }
+    class Stufengetriebe {
+        schaltet, bis 2.5 Getriebe genannt
+    }
+    class Variogetriebe {
+        +TRAEGHEIT : 0,4 s
+        stufenlos, ohne Gang
     }
     class Batterie {
         +/ladezustand : float
@@ -1716,6 +1766,7 @@ classDiagram
 
     Fahrzeug *-- "1" Antriebsdaten
     Antriebsdaten <|-- Verbrennerdaten
+    Antriebsdaten <|-- Variodaten
     Antriebsdaten <|-- Elektrodaten
     Antriebsdaten ..> Antrieb : baut
     Simulation *-- "1" Antrieb
@@ -1723,6 +1774,8 @@ classDiagram
     Antrieb <|-- Elektroantrieb
     Antrieb ..> Antriebsstand : liefert
     Verbrenner *-- "1" Getriebe
+    Getriebe <|-- Stufengetriebe
+    Getriebe <|-- Variogetriebe
     Elektroantrieb *-- "1" Batterie
     Elektroantrieb ..> AbsRegler : begrenzt Schlupf beim Laden
 ```
@@ -1731,6 +1784,7 @@ classDiagram
 - `beginnen` stellt die Anzeige am Anfang der Fahrt ein, zum Beispiel den passenden Gang bei 100 km/h. Dabei vergeht keine Zeit.
 - Die Oberklasse verteilt das Moment auf die Räder und begrenzt durchdrehende Räder. Seit Version 2.4 liest sie dafür den Antriebsanteil jeder Achse. Jede Unterklasse ergänzt nur, wie stark ihr Motor zieht.
 - `Getriebe` ändert die Zugkraft nicht. Deshalb bleiben alle bisherigen Fahrten gleich (Prüfung C7).
+- **Stufenlos (2.6):** Traktoren benutzen denselben `Verbrenner` wie Pkw und Lkw, nur mit `Variogetriebe`. Es hat keinen Gang. Der Bordcomputer zeigt dann „stufenlos“.
 - **Neuer Antrieb:** Ein Hybrid wäre eine weitere Unterklasse von `Antrieb` mit eigenen `Antriebsdaten`. Vorhandene Klassen bleiben unverändert.
 
 ## U20 Zustände des Elektroantriebs
@@ -1841,6 +1895,7 @@ classDiagram
         +feder, daempfer, stabi : float
         +reifenfeder, schraeg, nennlast : float
         +masse_rad, j_rad : float
+        +radius, reifendaempfer : float
         +lenkanteil : 0 bis 1
         +antriebsanteil : 0 bis 1
         +lastanteil : in der Achsgruppe
@@ -1859,6 +1914,8 @@ classDiagram
         +grenzen : je Regler
         +startwerte : je Manöver
         +antrieb_waehlbar : bool
+        +ohne_regler : entfallende Regler
+        +haelt_tempo, raupe : bool
         +/satzanfang, fuerwort : Der Lkw, Er
     }
     class Antriebsdaten {
@@ -1883,7 +1940,7 @@ classDiagram
         +/radnamen : VL, VR oder 1L, 1R
     }
 
-    Fahrzeugkatalog o-- "16" Fahrzeug
+    Fahrzeugkatalog o-- "25" Fahrzeug
     Fahrzeug *-- "2..4" Fahrzeugachse
     Fahrzeug ..> Momentanpolachse : erzeugt
     Momentanpolachse ..> Fahrzeugachse : liest wankzentrum
@@ -1895,7 +1952,7 @@ classDiagram
     Rad --> "1" Fahrzeugachse : zwei Räder je Achse
     Aufzeichnung ..> Zustandsplan : Zahl der Räder
 
-    note for Fahrzeugart "3 Objekte: Pkw, Transporter und Lkw"
+    note for Fahrzeugart "5 Objekte: Pkw, Transporter, Lkw, Traktor und Raupentraktor"
 ```
 
 - **Name:** Die Klasse heißt `Fahrzeugachse`, weil `Achse` im Programm schon die Achse eines Diagramms ist ([U14](#u14-klassen-der-kameras-und-diagramme)).
@@ -1905,6 +1962,7 @@ classDiagram
 - **Bremskraft:** `bremsanteile` ist beim Pkw fest 70 zu 30. Bei Transporter und Lkw folgt sie aus den Achslasten beim Bremsen.
 - **Wirksamer Radstand:** Bei zwei Achsen ist er der Radstand. Bei drei und vier Achsen folgt er aus Ort und Schräglaufsteifigkeit aller Achsen.
 - **Neues Fahrzeug:** Ein 6x6 wäre ein weiterer Eintrag in `fahrzeuge.json`. Keine Klasse ändert sich.
+- **Traktoren (2.6):** Was für sie dazukommt, zeigt [U24](#u24-klassen-der-traktoren).
 
 ## U23 Objekte des Lkw 8x4
 
@@ -1981,3 +2039,96 @@ classDiagram
 - `ort` zählt ab der ersten Achse nach hinten.
 - Beim **8x6** hätte zusätzlich `achse2` einen Antriebsanteil, beim **8x8** alle vier Achsen.
 - Die Radlast gilt im Stand für ein Rad, bei Zwillingsreifen für das Reifenpaar.
+
+## U24 Klassen der Traktoren
+
+Das Diagramm zeigt nur, was für Traktoren dazukommt oder anders ist. Der Rest steht in [U19](#u19-klassen-des-antriebs) und [U22](#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen).
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Fahrzeug {
+        <<unveränderlich>>
+        +massebereich : leer bis zulässig
+        +/wirksamer_radstand : float
+    }
+    class Fahrzeugart {
+        <<unveränderlich>>
+        +raupe : bool
+        +haelt_tempo : bool
+        +mit_abs : bool
+        +ohne_regler : tuple
+        +streckenfaktor : 2
+    }
+    class Fahrzeugachse {
+        <<unveränderlich>>
+        +radius : float
+        +reifendaempfer : float
+        +reifenbreite : nur für das Bild
+        +vorn : bool
+    }
+    class Fahrzeugmodell {
+        +ableitungen(zustand, stellwerte) Bewegung
+    }
+    class Raupenlaufwerk {
+        +verhaeltnis(lenkwinkel) je Auflagestelle
+        +koppeln(ableitung, zustand, lenkwinkel, fest)
+    }
+    class Rad {
+        +radlast(hub, rate) float
+    }
+    class Bremse {
+        bremst und blockiert ein Band als Ganzes
+    }
+    class Variodaten {
+        <<unveränderlich>>
+    }
+    class Spurwechsel {
+        +hindernis(a, b)$ str
+    }
+    class Traktorform
+    class Raupenband
+    class Stollenreifen
+
+    Fahrzeug --> "1" Fahrzeugart
+    Fahrzeug *-- "2 oder 4" Fahrzeugachse
+    Fahrzeug *-- "1" Variodaten
+    Fahrzeugmodell --> "1" Fahrzeug
+    Fahrzeugmodell *-- "0..1" Raupenlaufwerk : nur mit Raupen
+    Fahrzeugmodell *-- "4 oder 8" Rad
+    Rad --> "1" Fahrzeugachse
+    Raupenlaufwerk ..> Rad : koppelt die Drehzahlen
+    Bremse ..> Fahrzeugart : fragt raupe
+    Spurwechsel ..> Fahrzeugart : Strecke und Tempo halten
+    Traktorform ..> Fahrzeug : liest Maße
+    Raupenband ..> Fahrzeugachse : liest Ort und Breite
+    Stollenreifen ..> Fahrzeugachse : Radius und Breite
+```
+
+- **Radtraktor:** zwei Achsen wie ein Pkw, aber mit verschiedenem `radius`. Kein `Raupenlaufwerk`.
+- **Raupentraktor:** vier `Fahrzeugachse`n ohne Lenkanteil. Jede steht für eine Auflagestelle auf beiden Seiten: Leitrad, vordere Laufrollen, hintere Laufrollen, Antriebsrad.
+- **Warum „0..1“:** Alle Fahrzeuge ohne Raupen haben kein `Raupenlaufwerk`. Für sie läuft genau die gleiche Rechnung wie in Version 2.5 (Prüfung C10).
+- **Entfallende Regler:** `ohne_regler` nennt zum Beispiel „Federn hinten“. Die Oberflächen fragen nur die Liste der Regler ab und brauchen keine Sonderfälle.
+
+## U25 Raupenlaufwerk in einem Rechenschritt
+
+Diese Schritte kommen beim Raupentraktor in jeder Auswertung der Bewegungsgleichungen dazu, also innerhalb von „Bewegung rechnen“ in [U10](#u10-ein-rechenschritt).
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart TB
+    Start((" ")) --> Lenk["<b>Raupenlaufwerk:</b> Der Lenkwinkel sagt,<br/>um wie viel ein Band schneller<br/>und das andere langsamer läuft"]
+    Lenk --> Last["<b>Rad:</b> Radlast an allen<br/>acht Auflagestellen"]
+    Last --> Schlupf["<b>Rad:</b> Schlupf und Schräglauf,<br/>daraus die Kraft an jeder Stelle"]
+    Schlupf --> Fest{"Stehen die Bänder,<br/>und hält die Bremse?"}
+    Fest -- ja --> Steht["<b>Raupenlaufwerk:</b> Alle acht<br/>Stellen drehen sich nicht"]
+    Fest -- nein --> Summe["<b>Raupenlaufwerk:</b> Antrieb, Bremse und<br/>Reibung aller Stellen zusammenzählen"]
+    Summe --> Gleich["<b>Raupenlaufwerk:</b> eine gemeinsame<br/>Beschleunigung, im Verhältnis<br/>der beiden Bänder verteilt"]
+    Steht --> Aufbau["<b>Fahrzeugmodell:</b> Kräfte und Momente<br/>am Aufbau addieren"]
+    Gleich --> Aufbau
+    Aufbau --> Ende(((" ")))
+```
+
+- **Kein Rad lenkt.** Der Traktor dreht sich, weil das äußere Band schneller läuft und ihn herumschiebt.
+- Beide Bänder hängen über das Lenkgetriebe zusammen. Deshalb genügt eine einzige Zahl für die Drehung aller acht Stellen.

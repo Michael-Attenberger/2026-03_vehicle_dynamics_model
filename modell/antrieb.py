@@ -7,7 +7,7 @@ from math import nan
 from typing import ClassVar, NamedTuple
 
 from .einheiten import G
-from .getriebe import Getriebe
+from .getriebe import Getriebe, Stufengetriebe, Variogetriebe
 
 
 class Antriebsstand(NamedTuple):
@@ -31,7 +31,8 @@ class Antrieb(ABC):
     def __init__(self, fahrzeug):
         self._fz = fahrzeug
         # Anteil am Moment je Rad. Die angetriebenen Achsen sind fest verbunden, links und rechts wirkt gleich viel.
-        self._teile = tuple(achse.antriebsanteil / 2 for achse in fahrzeug.achsen for _ in ("links", "rechts"))
+        self._teile = fahrzeug.momentanteile([achse.antriebsanteil for achse in fahrzeug.achsen])
+        self._radien = [achse.radius for achse in fahrzeug.achsen for _ in ("links", "rechts")]
         self._raeder = [i for i, teil in enumerate(self._teile) if teil > 0]
 
     def groesstes_moment(self, drehzahlen, tempo):
@@ -39,7 +40,7 @@ class Antrieb(ABC):
 
         Die Motorleistung zählt an den Antriebsrädern. Ihr Umfang läuft höchstens
         mit 50 km/h oder dem 1,5-fachen des Fahrzeugtempos."""
-        umfang = self._fz.radradius * max(0.0, max(drehzahlen[i] for i in self._raeder))
+        umfang = max(0.0, max(drehzahlen[i] * self._radien[i] for i in self._raeder))
         grenze = max(self.RAD_FREI, 1.5 * abs(tempo))
         return self._zugkraft(umfang) * self._fz.radradius * max(0.0, min(1.0, 10 * (1 - umfang / grenze)))
 
@@ -54,8 +55,9 @@ class Antrieb(ABC):
         return [moment * teil for teil in self._teile]
 
     def _raddrehzahl(self, raeder):
-        """Mittlere Drehzahl der angetriebenen Räder in rad/s."""
-        return max(0.0, sum(raeder[i].drehzahl for i in self._raeder) / len(self._raeder))
+        """Mittlere Drehzahl der angetriebenen Räder in rad/s, umgerechnet auf den `radradius` des Fahrzeugs."""
+        radius = self._fz.radradius
+        return max(0.0, sum(raeder[i].drehzahl * (self._radien[i] / radius) for i in self._raeder) / len(self._raeder))
 
     @abstractmethod
     def _zugkraft(self, umfang):
@@ -151,7 +153,7 @@ class Verbrennerdaten(Antriebsdaten):
     achse: float
     leerlauf: float             # in rad/s
     hoechstdrehzahl: float      # in rad/s, hier beginnt der rote Bereich
-    schaltwerte: tuple          # vier Zahlen in rad/s, siehe `Getriebe`
+    schaltwerte: tuple          # vier Zahlen in rad/s, siehe `Stufengetriebe`
 
     @classmethod
     def aus_json(cls, d):
@@ -160,5 +162,26 @@ class Verbrennerdaten(Antriebsdaten):
                    tuple(wert * Getriebe.EINE for wert in d.get("schaltwerte_1_min", cls.SCHALTEN)))
 
     def baue(self, fahrzeug, schritt):
-        return Verbrenner(fahrzeug, Getriebe(self.gaenge, self.achse, self.leerlauf, self.hoechstdrehzahl,
-                                             self.schaltwerte, schritt))
+        return Verbrenner(fahrzeug, Stufengetriebe(self.gaenge, self.achse, self.leerlauf, self.hoechstdrehzahl,
+                                                   self.schaltwerte, schritt))
+
+
+@dataclass(frozen=True)
+class Variodaten(Antriebsdaten):
+    """Drehzahlen eines Verbrennungsmotors mit stufenlosem Getriebe, in rad/s."""
+    leerlauf: float
+    nenndrehzahl: float
+    bei_hoechsttempo: float     # so schnell dreht der Motor mindestens, wenn das Fahrzeug nicht schneller darf
+
+    @classmethod
+    def aus_json(cls, d):
+        return cls(*(d[name] * Getriebe.EINE for name in ("leerlauf_1_min", "nenndrehzahl_1_min", "bei_hoechsttempo_1_min")))
+
+    @property
+    def hoechstdrehzahl(self):
+        """Hier beginnt der rote Bereich."""
+        return self.nenndrehzahl
+
+    def baue(self, fahrzeug, schritt):
+        je_umdrehung = self.bei_hoechsttempo / fahrzeug.hoechsttempo * fahrzeug.radradius
+        return Verbrenner(fahrzeug, Variogetriebe(self.leerlauf, self.nenndrehzahl, je_umdrehung, schritt))

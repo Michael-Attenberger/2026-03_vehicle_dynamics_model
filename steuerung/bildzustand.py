@@ -15,6 +15,7 @@ class Autolage:
     werte: tuple                 # x, y, z, wanken, nicken, gieren, lenken, Tempo in km/h, Schwimmwinkel. Winkel in Grad
     raeder: tuple                # je Rad: x, y, Hub, Drehung in Grad, Radlast, Längskraft, Seitenkraft, Zustand
     instrumente: Instrumentenwerte
+    baender: tuple = ()          # nur mit Raupen: gefahrener Weg des linken und des rechten Bands in m
 
 
 @dataclass(frozen=True, eq=False)
@@ -34,9 +35,12 @@ class Spurdaten:
         orte = np.stack([x[:, None] + rx * cg - ry * sg, y[:, None] + rx * sg + ry * cg], 2)
         schlupf = np.hypot(aufzeichnung.je_rad("schlupf")[::cls.JE], aufzeichnung.je_rad("schraeg")[::cls.JE])
         rutscht = np.clip((schlupf - 0.08) / 0.12, 0, 1) * (aufzeichnung.je_rad("last")[::cls.JE] > 0)
-        einfach = 0.10 * max(1.0, fahrzeug.radradius / 0.36)
-        breite = [einfach * (2.2 if achse.zwilling else 1) for achse in fahrzeug.achsen for _ in "LR"]
-        return cls(orte, gier, rutscht, np.array(breite))
+        return cls(orte, gier, rutscht, np.array([cls._breite(achse) for achse in fahrzeug.achsen for _ in "LR"]))
+
+    @staticmethod
+    def _breite(achse):
+        """Halb so breit wie der Reifen. Zwillingsreifen zeichnen eine gemeinsame Spur."""
+        return 0.5 * achse.reifenbreite or 0.10 * max(1.0, achse.radius / 0.36) * (2.2 if achse.zwilling else 1)
 
 
 @dataclass(frozen=True, eq=False)

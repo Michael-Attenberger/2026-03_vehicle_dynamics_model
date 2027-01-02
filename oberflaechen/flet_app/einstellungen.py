@@ -123,7 +123,7 @@ class Einstellungsspalte:
         self._fahrzeug.value = e.fahrzeug
         for k, feld in self._regler.items():
             feld.setze(e.regler[k], not frei)
-        antrieb = e.regler.get("antrieb")                    # fehlt bei Lkw, dort steht er im Namen
+        antrieb = e.regler.get("antrieb")                    # fehlt bei Lkw und Traktoren, dort steht er fest
         self._antriebszeile.visible = bool(antrieb)
         if antrieb:
             self._antrieb.value = Gestaltung.ANTRIEBSNAMEN[antrieb]

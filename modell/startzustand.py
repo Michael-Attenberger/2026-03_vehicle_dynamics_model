@@ -23,7 +23,7 @@ class Startzustand:
         """`faktor` ist der Faktor der Fahrbahn auf den Reibwert."""
         self._fz, self._faktor = fahrzeug, faktor
         self._modell = Fahrzeugmodell(fahrzeug)
-        self._teil = tuple(achse.antriebsanteil / 2 for achse in fahrzeug.achsen for _ in ("links", "rechts"))
+        self._teil = fahrzeug.momentanteile([achse.antriebsanteil for achse in fahrzeug.achsen])
         raeder = self._modell.plan.raeder
         self._hub, self._umfang = slice(5, 5 + raeder), slice(5 + raeder, 5 + 2 * raeder)
         self._lenk, self._moment = 5 + 2 * raeder, 6 + 2 * raeder            # Stellen in den Unbekannten

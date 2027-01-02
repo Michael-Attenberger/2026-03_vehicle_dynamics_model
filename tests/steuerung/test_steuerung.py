@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A6 bis A9, A12, A15, A18 und A24 ohne Fenster, dazu Tastatur und Meldungen."""
+"""Abnahme A6 bis A9, A12, A15, A18, A24 und A30 ohne Fenster, dazu Tastatur und Meldungen."""
 import unittest
 
 import numpy as np
@@ -155,12 +155,67 @@ class Eingabe(unittest.TestCase):
             self.e.setzeFahrzeug(name)
             st.berechne("B")
             self.assertEqual(st.beschaeftigt, erlaubt, name)
-            self.assertEqual("2,5-mal so langen Strecke" in st.meldung, not erlaubt, st.meldung)
+            self.assertEqual("verschieden lang: 152,5 m" in st.meldung, not erlaubt, st.meldung)
             self.stand.warten()
         self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [8, 6])
         # Eine neue Fahrt A mit anderer Strecke lässt Fahrt B wegfallen
         self.stand.rechne(manoever="Doppelter Spurwechsel", fahrzeug="Kleinwagen")
         self.assertIsNone(st.fahrten.b)
+
+    def test_a30_traktoren(self):
+        """Regler und Startwerte passen zum Traktor. Er hat kein ABS, wenn man ihn wählt, alle anderen Fahrzeuge schon."""
+        e, st, rad, raupe = self.e, self.st, "Fendt 700 Vario (728)", "Fendt 1100 Vario MT (1167)"
+        self.stand.manoever("Vollbremsung geradeaus")
+        self.assertTrue(e.abs_an)
+        e.setzeFahrzeug(rad)
+        self.assertFalse(e.abs_an)
+        self.assertEqual((e.parameter["tempo"], e.parameterListe["tempo"].groesster), (40, 60))
+        self.assertFalse({"feder_h", "daempf_h", "stabi_h", "antrieb"} & set(e.reglerListe))
+        self.assertIn("stabi_v", e.reglerListe)
+        self.stand.worte.clear()
+        e.setzeFahrzeug(raupe)
+        self.assertIn("manoever", self.stand.worte)                      # die Oberflächen bauen ihre Felder neu
+        self.assertEqual(e.parameterListe["tempo"].groesster, 40)
+        self.assertNotIn("stabi_v", e.reglerListe)
+        self.assertFalse(e.setzeParameter("tempo", "50"))
+        self.assertIn("30 bis 40 km/h", st.meldung)
+        # Der Schalter merkt sich seinen Stand für Traktoren und für alle anderen getrennt
+        e.setzeAbs(True)
+        e.setzeFahrzeug("Lkw 13 t")
+        self.assertTrue(e.abs_an)
+        e.setzeAbs(False)
+        e.setzeFahrzeug(rad)
+        self.assertTrue(e.abs_an)
+        e.setzeFahrzeug("SUV")
+        self.assertFalse(e.abs_an)
+
+    def test_a30_traktor_vergleichen(self):
+        st = self.st
+        lauf = self.stand.rechne(manoever="Lenksprung", fahrzeug="Fendt 1100 Vario MT (1167)")
+        self.assertIn("dreht der Raupentraktor", lauf.ergebnis)
+        self.assertFalse(lauf.auftrag.abs_an)
+        self.stand.rechne("B", fahrzeug="Fendt 200 Vario (211)")
+        self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [8, 4])
+        self.assertEqual([len(auto.baender) for auto in st.takt(0).autos], [2, 0])
+        self.stand.rechne(manoever="Doppelter Spurwechsel", fahrzeug="Fendt 200 Vario (211)")
+        self.e.setzeFahrzeug("Kleinwagen")
+        st.berechne("B")
+        self.assertFalse(st.beschaeftigt)
+        self.assertIn("verschieden lang: 122 m für „Fendt 200 Vario (211)“ und 61 m", st.meldung)
+
+    def test_a28_baender(self):
+        """In einer Linkskurve läuft das rechte Band weiter. Geradeaus laufen beide so weit, wie der Traktor fährt."""
+        self.stand.rechne(manoever="Vollbremsung geradeaus", fahrzeug="Fendt 1100 Vario MT (1167)")
+        self.st.setzeZeit(1.0)
+        links, rechts = self.st.takt(0).autos[0].baender
+        self.assertAlmostEqual(links, rechts, delta=1e-6)
+        self.assertAlmostEqual(links / self.st.fahrten.a.aufzeichnung.spalte("weg")[100], 1, delta=0.05)
+        lauf = self.stand.rechne(manoever="Stationäre Kreisfahrt", fahrzeug="Fendt 1100 Vario MT (1167)")
+        self.st.setzeZeit(lauf.dauer)
+        links, rechts = self.st.takt(0).autos[0].baender
+        weg = lauf.aufzeichnung.spalte("weg")[-1]
+        self.assertGreater(rechts, links + 0.03 * weg)
+        self.assertAlmostEqual((links + rechts) / 2 / weg, 1, delta=0.05)
 
     def test_a12_laden(self):
         erst = self.stand.rechne(manoever="Bremsen in der Kurve", fahrzeug="SUV", links="nass", tempo=70)

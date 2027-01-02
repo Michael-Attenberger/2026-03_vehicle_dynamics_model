@@ -1,10 +1,11 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Bewegungsgleichungen des Zweispurmodells mit 14, 18 oder 22 Freiheitsgraden und das Rechenverfahren."""
+"""Bewegungsgleichungen des Zweispurmodells mit 14, 18 oder 22 Freiheitsgraden, mit Raupen 15, und das Rechenverfahren."""
 from math import cos, sin, tanh
 
 from .einheiten import G
 from .rad import Rad
+from .raupe import Raupenlaufwerk
 from .zustand import Bewegung, Zustandsplan
 
 
@@ -23,6 +24,7 @@ class Fahrzeugmodell:
         lasten = fz.radlasten_stand
         hebel = sum((fz.sp_hoehe - a.wankzentrum) * last for a, last in zip(fz.achsen, lasten)) / sum(lasten)
         self._pendel = self._aufbau * G * hebel
+        self._laufwerk = Raupenlaufwerk(fz, self.raeder, self.plan) if fz.art.raupe else None
 
     def radorte(self, x, y, cos_gier, sin_gier):
         """Punkte (x, y) auf der Fahrbahn, an denen die Räder stehen."""
@@ -53,7 +55,7 @@ class Fahrzeugmodell:
                                                                (rechts, weg[1], rate[1], -stabi)):
                 i, y, radius = rad.nummer, rad.y, rad.radius
                 feder = rad.federkraft(einfederung, geschwindigkeit) + stuetze
-                last = rad.radlast(s[hub + i])
+                last = rad.radlast(s[hub + i], s[hubrate + i])
                 vx, vy = rad.geschwindigkeit(u, v, gr, cl, sl)
                 dreh = s[drehung + i]
                 d[ab_schlupf + i], d[ab_schraeg + i] = rad.schlupfrate(s, dreh, vx, vy)
@@ -76,6 +78,8 @@ class Fahrzeugmodell:
             for (rad, _, feder, last), stuetz in zip(achse, (ab, -ab)):
                 d[hub + rad.nummer] = s[hubrate + rad.nummer]
                 d[hubrate + rad.nummer] = (last - rad.last_stand - feder + stuetz) / werte.masse_rad
+        if self._laufwerk:
+            self._laufwerk.koppeln(d, s, lenk, fest)
         fx_sum -= fz.luft * u * abs(u)
         mx += self._pendel * wank
         ax, ay = fx_sum / fz.masse, fy_sum / fz.masse

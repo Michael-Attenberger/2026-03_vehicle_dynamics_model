@@ -266,6 +266,36 @@ class Flet(unittest.TestCase):
             self.assertFalse(st.fehler, st.meldung)
         self.starte(ablauf)
 
+    def test_a30_traktoren(self):
+        async def ablauf():
+            st = self.st
+            await self.waehle("Vollbremsung geradeaus")
+            for name, masse, tempo, hinten, vorn, abs_an in (
+                    ("Fendt 500 Vario (516)", (6850, 11750), 50, False, True, False),
+                    ("Lkw 13 t", (6300, 13000), 90, True, True, True),
+                    ("Fendt 1100 Vario MT (1167)", (18805, 27000), 40, False, False, False),
+                    ("SUV", (800, 3000), 200, True, True, True)):
+                await self.waehle(name)
+                regler = self.zeile("Masse", self.ft.Slider)
+                self.assertEqual((regler.min, regler.max), masse, name)
+                self.assertEqual(self.zeile("Tempo in", self.ft.Slider).max, tempo, name)
+                self.assertEqual((self.gibt_es("Federn hinten"), self.gibt_es("Stabilisator vorn")), (hinten, vorn), name)
+                self.assertEqual(self.zeile("ABS", self.ft.Switch).value, abs_an, name)
+            await self.waehle("Doppelter Spurwechsel")
+            await self.waehle("Fendt 1100 Vario MT (1167)")
+            await self.klicke("Fahrt A berechnen")
+            await self.fertig()
+            await self.waehle("Kleinwagen")
+            await self.klicke("Fahrt B berechnen")
+            self.assertTrue(st.fehler)
+            self.assertIn("verschieden lang", st.meldung)
+            await self.waehle("Fendt 200 Vario (211)")
+            await self.klicke("Fahrt B berechnen")
+            await self.fertig()
+            self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [8, 4])
+            self.assertFalse(st.fehler, st.meldung)
+        self.starte(ablauf)
+
     def test_freies_fahren(self):
         async def ablauf():
             st = self.st

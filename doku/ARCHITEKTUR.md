@@ -1,10 +1,10 @@
 # Softwarearchitektur: Fahrdynamik-Modell
 
-Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
+Version 2.6 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
 
 Dieses Dokument richtet sich an alle, die das Programm freigeben, bauen oder später ändern. Die Gliederung folgt der verbreiteten Vorlage arc42.
 
-Beschrieben ist das **fertige Programm 2.5**. Was mit Version 2.5 dazukam, ist mit **(2.5)** gekennzeichnet und steht in [Abschnitt 15](#15-änderungen-in-version-25). Was mit Version 2.4 dazukam, ist mit **(2.4)** gekennzeichnet und steht in [Abschnitt 14](#14-änderungen-in-version-24). Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und steht in [Abschnitt 13](#13-änderungen-in-version-23). Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
+Beschrieben ist das **fertige Programm 2.6**. Was mit Version 2.6 dazukam, ist mit **(2.6)** gekennzeichnet und steht in [Abschnitt 16](#16-änderungen-in-version-26). Was mit Version 2.5 dazukam, ist mit **(2.5)** gekennzeichnet und steht in [Abschnitt 15](#15-änderungen-in-version-25). Was mit Version 2.4 dazukam, ist mit **(2.4)** gekennzeichnet und steht in [Abschnitt 14](#14-änderungen-in-version-24). Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und steht in [Abschnitt 13](#13-änderungen-in-version-23). Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
 
 ## 1. Ziele
 
@@ -177,11 +177,11 @@ Diese Tabelle prüft D1 automatisch. Was nicht darin steht, ist verboten. Die St
 
 | Baustein | Oberklassen («abstract») | Weitere Klassen | Diagramm |
 |---|---|---|---|
-| Rechenkern | – | `Simulation`, `Fahrzeugmodell`, `RungeKutta4`, `Rad`, `Reifen`, `Lenkung`, `Antrieb`, `Bremse`, `AbsRegler`, `Startzustand`, `Aufzeichnung`, `Fahrbahn`, `Fahrzeug`, `Fahrzeugkatalog`, `EigenesFahrzeug`, `Stellgroesse`, `Auswahl`. Nur Daten: `Eingaben`, `Stellwerte`, `Fahrzustand`, `Bewegung`, `Radlage`. **(2.3):** `Antrieb` und `Antriebsdaten` werden Oberklassen, dazu `Verbrenner`, `Elektroantrieb`, `Getriebe`, `Batterie`, `Verbrennerdaten`, `Elektrodaten`, `Antriebsstand`. **(2.4):** `Fahrzeugachse`, `Fahrzeugart`, `Zustandsplan` | [U2](UML.md#u2-klassen-des-rechenkerns), [U19](UML.md#u19-klassen-des-antriebs), [U22](UML.md#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen) |
+| Rechenkern | – | `Simulation`, `Fahrzeugmodell`, `RungeKutta4`, `Rad`, `Reifen`, `Lenkung`, `Antrieb`, `Bremse`, `AbsRegler`, `Startzustand`, `Aufzeichnung`, `Fahrbahn`, `Fahrzeug`, `Fahrzeugkatalog`, `EigenesFahrzeug`, `Stellgroesse`, `Auswahl`. Nur Daten: `Eingaben`, `Stellwerte`, `Fahrzustand`, `Bewegung`, `Radlage`. **(2.3):** `Antrieb` und `Antriebsdaten` werden Oberklassen, dazu `Verbrenner`, `Elektroantrieb`, `Getriebe`, `Batterie`, `Verbrennerdaten`, `Elektrodaten`, `Antriebsstand`. **(2.4):** `Fahrzeugachse`, `Fahrzeugart`, `Zustandsplan`. **(2.6):** `Raupenlaufwerk`, `Variodaten`, und `Getriebe` wird Oberklasse von `Stufengetriebe` und `Variogetriebe` | [U2](UML.md#u2-klassen-des-rechenkerns), [U19](UML.md#u19-klassen-des-antriebs), [U22](UML.md#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen), [U24](UML.md#u24-klassen-der-traktoren) |
 | Manöver | `Manoever`, `Bremsmanoever`, `Fahrer` | `Auftrag`, `Lauf`, `Manoeverkatalog`, `Tasten`, `Tempomat`, `Strecke` und die Unterklassen | [U3](UML.md#u3-klassen-der-manöver), [U15](UML.md#u15-klassen-von-fahrer-und-strecke) |
 | Ausgabe | – | `Ergebnisordner`, `CsvSchreiber` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe) |
 | Steuerung | `Oberflaeche`, `Bildquelle`, `Aufnahme`, `Kamera`, `Messgroesse` | `Steuerung`, `Einstellungen`, `Fahrten`, `Wiedergabe`, `LiveFahrt`, `Export`, `Anzeige`, `Tastatur`, `AutoZustand`, `Ereignis`, `Gestaltung` und die Unterklassen von Kamera und Messgröße. Nur Daten: `Bildzustand`, `Autolage`, `Buehne`, `Spurdaten`, `Kamerabild`, `Kamerastellung`, `Diagrammdaten`, `Diagrammblatt`, `Ablesung`, `Achse`, `Fahrttext`, `Farben`, `Bild`, `Aufnahmestand`. **(2.3):** `Tafel` als Oberklasse von `Verbrennertafel` und `Elektrotafel`, dazu `Instrumentenwerte` und `Zeigerskala` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe), [U14](UML.md#u14-klassen-der-kameras-und-diagramme), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
-| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml`. **(2.4):** `Fahrzeugform` als Oberklasse von `Karosserie` und `Nutzfahrzeug`. **(2.5):** `Momentanpolachse.qml` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
+| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml`. **(2.4):** `Fahrzeugform` als Oberklasse von `Karosserie` und `Nutzfahrzeug`. **(2.5):** `Momentanpolachse.qml`. **(2.6):** `Traktorform` und `Raupenband` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 | Oberflächen | – | `Oberflaechenkatalog`, `Eintrag`, `FluentOberflaeche`, `FluentBruecke`, `FletOberflaeche`, `DearPyGuiOberflaeche`. In Flet und Dear PyGui je eine Klasse pro Teil des Fensters, dazu `Anzeigeprogramm` (Flet) und `Nebentakt` (Dear PyGui) | [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 
 ### Verwendete Muster
@@ -256,6 +256,7 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 - **Achsen:** Überall gilt ISO 8855 (x nach vorn, y nach links, z nach oben). Nur die Wurzelknoten der 3D-Szene drehen in die Achsen von Qt.
 - **Einheiten:** Innen gelten Meter, Sekunde, Kilogramm, Newton und Radiant. Umgerechnet in km/h, Grad und Prozent wird erst bei Anzeige und Ausgabe.
 - **Räder:** Die Reihenfolge ist immer vorn links, vorn rechts, hinten links, hinten rechts. Allgemein gilt: Achse für Achse von vorn nach hinten, immer links vor rechts. Das passt zu zwei, drei und vier Achsen. **(2.4)**
+- **Auflagestellen sind Räder (2.6):** Das Band des Raupentraktors drückt an vier Stellen auf die Straße. Für Rechenkern, Steuerung und Ausgabe ist jede Stelle ein Rad auf einer von vier Achsen. Nur `Raupenlaufwerk` und `Raupenband` wissen, dass ein Band darüberläuft.
 - **Nirgends eine feste Vier (2.4):** Wie viele Räder ein Fahrzeug hat, sagt nur das `Fahrzeug`. Steuerung, 3D-Szene und Ausgabe zählen nicht selbst.
 - **Zeit:** Die Fahrt kennt nur ihre eigene Zeit. Die Uhr des Computers bestimmt nur, wann ein Bild gezeigt wird.
 - **Ein Takt:** Die Oberfläche ruft bei jedem Bild `steuerung.takt(dt)` auf. Beim Rechnen und Speichern läuft der Takt auch bei minimiertem Fenster weiter ([U8](UML.md#u8-video-speichern)). Lange Berechnungen werden in Stücke geteilt. Es gibt nur einen einzigen zusätzlichen Thread, den `Nebentakt` in Dear PyGui. Eine Sperre sorgt dafür, dass er nie gleichzeitig mit dem Hauptprogramm arbeitet.
@@ -306,6 +307,12 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | E34 | **(2.5)** Die Momentanpolachse berechnet der Rechenkern, die 3D-Szene zeichnet sie nur | Die Höhen gehören zum Fahrzeug, und die Achse lässt sich ohne Fenster prüfen (A25, A27) | Punkte in QML ausrechnen | neue kleine Klasse `Momentanpolachse` in `modell/` |
 | E35 | **(2.5)** Die Achse bekommt eine eigene Ebene über den Kraftpfeilen | Beim Pkw liegt sie so tief wie die Pfeile für den Schwimmwinkel. In derselben Ebene verdecken sie ihr vorderes Ende | Pfeile verschieben, solange die Achse zu sehen ist | Ein drittes `View3D` je Bild, nur solange die Achse eingeschaltet ist. Im Prototyp kostete das 2 ms je Bild. Die Bildraten bleiben in den Grenzen (D15) |
 | E36 | **(2.5)** Der Aufbau dreht sich im Bild um die Momentanpolachse, der Rechenkern bleibt unverändert | Rote Achse und sichtbare Bewegung passen zusammen, der Lkw-Rahmen bleibt über den Rädern | weiter um den Schwerpunkt drehen | `Auto.qml` und die Cockpitkamera verschieben den Aufbau seitlich. Alle 65 Referenzfahrten bleiben gleich (C9) |
+| E37 | **(2.6)** Radtraktor und Raupentraktor sind zwei weitere Objekte der Klasse `Fahrzeugart`, wie schon Pkw, Transporter und Lkw (E28) | Sie unterscheiden sich von den anderen nur in Zahlen, Namen und entfallenden Reglern | eigene Unterklassen von `Fahrzeug` | `Fahrzeugart` bekommt drei Angaben dazu: Laufwerk, Tempo halten, entfallende Regler |
+| E38 | **(2.6)** Das Gummiband wird an vier Auflagestellen gerechnet, jede mit der vorhandenen Reifenformel | Radlasten, Pfeile, Diagramme und CSV-Datei funktionieren ohne Sonderfall | eigenes Modell für das Band, oder nur ein Rad je Ecke. Das erste hätte keine Messwerte, das zweite würde falsch lenken | In Diagrammen steht „Achse 1 und 2“, gemeint sind Stellen des Bandes |
+| E39 | **(2.6)** Eine eigene Klasse `Raupenlaufwerk` koppelt die Drehzahlen beider Bänder. Das `Fahrzeugmodell` hat sie nur beim Raupentraktor | Das Lenkgetriebe lässt sich allein prüfen (B35). Für alle anderen Fahrzeuge ändert sich keine Rechnung | ein Motor je Band mit eigener Regelung | Die Drehung aller acht Stellen ist ein einziger Freiheitsgrad |
+| E40 | **(2.6)** `Getriebe` wird Oberklasse von `Stufengetriebe` und `Variogetriebe` | `Verbrenner` muss nicht fragen, welches Getriebe er hat | Abfrage im vorhandenen `Getriebe` | Das bisherige `Getriebe` heißt dann `Stufengetriebe`, sein Verhalten bleibt gleich |
+| E41 | **(2.6)** Die starre Hinterachse ist eine sehr harte Feder | Das Rechenverfahren bleibt für alle Fahrzeuge gleich. Mit 1 ms Schritt ist es stabil und weicht höchstens 0,7 mm von SciPy ab **(Prototyp)** | eigene Gleichungen ohne Federweg hinten | Hinten bleibt ein Federweg von wenigen Millimetern |
+| E42 | **(2.6)** Der Herstellername steht nur in `fahrzeuge.json`, in Texten und in der Dokumentation. Kein Programmteil fragt ihn ab | Er lässt sich jederzeit ändern oder entfernen | Name als Schlüssel im Programm | Gespeicherte Fahrten nennen den Namen. Nach einer Umbenennung finden sie ihr Fahrzeug nicht mehr |
 
 ## 10. Zuordnung: Anforderung, Baustein, Diagramm, Prüfung
 
@@ -337,13 +344,15 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | M25 Nutzfahrzeuge **(2.4)** | `Fahrzeugart`, `Fahrzeugkatalog`, `Spurwechselstrecke`, `Fahrzeugform`, `Nutzfahrzeug`, `Auto.qml` | U5, U15, U22, U23 | B21 bis B27, A22, A24 |
 | M26 Zwei bis vier Achsen **(2.4)** | `Fahrzeugachse`, `Zustandsplan`, `Fahrzeugmodell`, `Aufzeichnung`, `Radgroesse`, `CsvSchreiber` | U2, U14, U22, U23 | B20 bis B22, B26, B28, A22, A23, C8, D14 |
 | M27 Momentanpolachse **(2.5)** | `Momentanpolachse` (Rechenkern und QML), `Fahrzeug`, `Anzeige`, `Tastatur`, `Ansicht.qml`, `Auto.qml`, `Cockpitkamera` | U1, U4, U5, U14, U22 | A25 bis A27, C9, D15 |
+| M28 Traktoren **(2.6)** | `Fahrzeugart`, `Fahrzeugachse`, `Rad`, `Variogetriebe`, `Variodaten`, `Spurwechsel`, `Traktorform`, `Instrumentenwerte` | U5, U19, U22, U24 | B29 bis B34, A28 bis A31, C10 |
+| M29 Raupenlaufwerk **(2.6)** | `Raupenlaufwerk`, `Fahrzeugmodell`, `Bremse`, `Raupenband`, `Auto.qml` | U5, U24, U25 | B29, B30, B35, B36, A28, D16 |
 | S1 Neigung verstärken | `Auto.qml`, `Ansicht.qml` | U5 | A18 |
 | S2 Eigene Fahrzeuge | `Fahrzeugkatalog` | U1, U2 | A18 |
 | S3 Freie Fahrt wiederholen | `FreieFahrt`, `Auftrag` | U3, U9 | A18 |
 | S4 Reibungskreis | `Reibungskreis`, `Diagramm.qml` | U14 | A18 |
 | Q6 Ohne Internet | alle | Verteilung | A16, D12 |
 | Q7 Wenig Abhängigkeiten | `Oberflaechenkatalog` | Verteilung, U17 | D5, D11 |
-| Q9 Objektorientiert | alle Python-Klassen | U2 bis U5, U14 bis U16, U19, U22, U23 | C1 bis C6 |
+| Q9 Objektorientiert | alle Python-Klassen | U2 bis U5, U14 bis U16, U19, U22 bis U24 | C1 bis C6 |
 | Q10 Modular | alle Module | Komponenten, Pakete, U16, U17 | D1 bis D4, D11 |
 | Q11 Standardmodule zuerst | alle Module | – | D5 |
 
@@ -374,6 +383,10 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | R21 | **(2.4)** Acht Räder je Fahrzeug bedeuten mehr Rechenzeit und mehr zu zeichnen | Freies Fahren oder Animation könnten ruckeln | Gemessen: 0,17 s je Sekunde Fahrt, erlaubt sind 0,25 s (B28). Zwei Lkw laufen in FluentWinUI3 mit 60, in Dear PyGui mit 48 und in Flet mit 42 Bildern pro Sekunde, erlaubt sind 30 (D14) |
 | R22 | **(2.4)** Prüfung B3 hat den Fehler bei der Lastverlagerung nicht gefunden | Weitere Fehler dieser Art sind denkbar | B20 rechnet das ganze Moment nach. Für neue Kräfte gehört künftig immer ein Vergleich mit der Handrechnung dazu |
 | R23 | **(2.5)** Der neue Drehpunkt verschiebt den Aufbau im Bild, in Kurven um einige Zentimeter | Neue Bilder sehen etwas anders aus als die aus früheren Vorträgen | Gilt nur für das Aussehen. C9 prüft, dass alle Zahlen gleich bleiben |
+| R24 | **(2.6)** Federn, Trägheiten und Schwerpunkthöhen der Traktoren sind geschätzt, der Name klingt aber nach echten Messwerten | Zuschauer könnten die Zahlen für Angaben des Herstellers halten | Die SPEC trennt Herstellerwerte und Schätzungen. Hinweis in README und Hilfe, keine Verwendung für Gutachten |
+| R25 | **(2.6)** Fendt ist eine Marke von AGCO, und das Repo ist öffentlich | Der Inhaber könnte die Nennung beanstanden | nur Name und technische Daten, kein Logo, keine nachgebaute Form, deutlicher Hinweis. Der Name steht an wenigen Stellen und ist schnell ersetzt (E42). Eine rechtliche Prüfung ersetzt das nicht |
+| R26 | **(2.6)** Für das Raupenlaufwerk gibt es keine Messwerte zum Vergleich | Lenkverhalten und Bremsweg könnten vom echten Traktor abweichen | Die Rechnung ist gegen Handformel und SciPy geprüft (B30, B35). Die SPEC nennt die Vereinfachungen |
+| R27 | **(2.6)** Umlaufende Bänder mit Stollen sind mehr zu zeichnen als Räder | Die Bildrate könnte sinken | Messung mit zwei Traktoren (D16): Die Grenzen sind eingehalten, weniger Stollen sind nicht nötig |
 
 ## 12. Umbau des vorhandenen Programms
 
@@ -485,3 +498,36 @@ Die Modulgrenzen und die [Tabelle der erlaubten Importe](#erlaubte-importe) sind
 | Daten | `daten/hilfe.md` | Begriff und Taste M |
 
 **Alte Dateien bleiben gültig:** Gespeicherte Fahrten und eigene Fahrzeuge lassen sich weiter laden und ergeben dieselben Werte.
+
+## 16. Änderungen in Version 2.6
+
+Die Modulgrenzen und die [Tabelle der erlaubten Importe](#erlaubte-importe) sind geblieben, wie sie waren. Neue Bibliotheken waren nicht nötig.
+
+Gebaut wurde in dieser Reihenfolge:
+
+1. **Umbau:** Radgröße je Achse, Dämpfung der Reifen, Oberklasse für Getriebe, Raupenlaufwerk. Alle 65 Referenzfahrten sind dabei genau gleich geblieben (C10).
+2. **Fahrzeuge:** neun neue Einträge mit ihren Regeln für Tempo, Regler und Strecke.
+3. **Anzeige:** zwei 3D-Formen, umlaufendes Band, Skala des Tachos, Bordcomputer, drei Oberflächen.
+
+| Modul | Datei | Änderung |
+|---|---|---|
+| Rechenkern | `modell/raupe.py` | neu: `Raupenlaufwerk` mit Lenkgetriebe und gemeinsamer Drehzahl je Band |
+| | `modell/achse.py` | `Fahrzeugachse` hat jetzt Reifenradius, Dämpfung des Reifens, Breite für das Bild und die Angabe, ob sie zu „vorn“ gehört |
+| | `modell/rad.py` | Radlast mit Dämpfung des Reifens |
+| | `modell/bewegung.py` | `Fahrzeugmodell` benutzt das `Raupenlaufwerk`, wenn das Fahrzeug eines hat |
+| | `modell/bremse.py`, `modell/antrieb.py`, `modell/startzustand.py` | Momente nach dem Radius jeder Achse. Ein Band blockiert nur als Ganzes |
+| | `modell/getriebe.py` | `Getriebe` als Oberklasse, dazu `Stufengetriebe` und `Variogetriebe` |
+| | `modell/fahrzeugart.py`, `modell/fahrzeug.py` | zwei neue Arten, vier neue Angaben je Art (`raupe`, `haelt_tempo`, `mit_abs`, `ohne_regler`), zulässiges Gesamtgewicht, wirksamer Radstand der Raupe |
+| Manöver | `manoever/spurwechsel.py`, `manoever/strecke.py` | Tempo halten. Der Hinweis auf verschieden lange Strecken nennt beide Längen |
+| Steuerung | `steuerung/instrumente.py` | Tacho bis 80 km/h, „stufenlos“ statt des Gangs |
+| | `steuerung/kamera.py` | Augenhöhe in der Kabine |
+| | `steuerung/einstellungen.py` | ABS beim Start aus, eigener Stand des Schalters für Traktoren |
+| | `steuerung/autozustand.py`, `steuerung/bildzustand.py` | Weg jedes Bandes, Breite der Reifenspur je Achse |
+| 3D-Szene | `szene/traktorform.py` | neu: `Traktorform`, eine `Fahrzeugform` für Radtraktor und Raupentraktor |
+| | `szene/raupenband.py` | neu: `Stollennetz` mit den Unterklassen `Raupenband` und `Stollenreifen` |
+| | `Auto.qml`, `Ansicht.qml`, `szene/szenenbruecke.py`, `szene/bildarbeiter.py` | verschieden große Räder, Hinterräder fest am Aufbau, umlaufende Bänder, eigene Meldungen für die Bänder |
+| Oberflächen | keine | Regler, Startwerte und der Schalter für das ABS kommen aus der Steuerung. In den drei Oberflächen war deshalb nichts zu ändern |
+| Daten | `daten/fahrzeuge.json`, `daten/hilfe.md`, `README.md` | neun neue Fahrzeuge, neue Begriffe, Hinweis zur Marke |
+| Prüfungen | `tests/alle.py` | Die Messung der Rechenzeit läuft jetzt allein am Schluss. Neben fünf anderen Prüfungen war sie zu ungenau |
+
+**Alte Dateien bleiben gültig:** Gespeicherte Fahrten und eigene Fahrzeuge aus früheren Versionen ergeben dieselben Werte. Version 2.5 kennt die Traktoren nicht und lehnt solche Dateien mit einer Meldung ab.

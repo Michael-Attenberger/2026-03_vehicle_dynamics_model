@@ -27,8 +27,10 @@ class Spurwechsel(Manoever):
     def hindernis(cls, a, b):
         if a.art.streckenfaktor == b.art.streckenfaktor:
             return ""
-        return ("Beim Spurwechsel fahren Lkw auf einer 2,5-mal so langen Strecke. Deshalb lässt sich hier ein Lkw nur "
-                "mit einem anderen Lkw vergleichen.")
+        laengen = (f"{Spurwechselstrecke.laenge(fz.art.streckenfaktor):g} m für „{fz.name}“".replace(".", ",", 1)
+                   for fz in (a, b))
+        return (f"Die Strecken beim Spurwechsel sind verschieden lang: {' und '.join(laengen)}. Deshalb lassen sich die "
+                "beiden hier nicht vergleichen.")
 
     def zuschauerplatz(self):
         faktor = self._fahrzeug.art.streckenfaktor
@@ -46,7 +48,7 @@ class Spurwechsel(Manoever):
         self._ausgerollt = sim.tempo < self.STILLSTAND or sim.t > self.LAENGSTENS
         if self._ausgerollt or vorn - fz.laenge > self.strecke.ende + 5:
             return None
-        gas = self._tempomat.gas(sim, self._parameter["tempo"] * KMH) if vorn < 0 else 0.0
+        gas = self._tempomat.gas(sim, self._parameter["tempo"] * KMH) if vorn < 0 or fz.art.haelt_tempo else 0.0
         return self._fahrer.lenkrad(sim), gas, 0.0
 
     def ergebnis(self, aufzeichnung):

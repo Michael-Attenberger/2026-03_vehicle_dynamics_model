@@ -1,6 +1,6 @@
 # Oberflächen: drei Varianten im Vergleich
 
-Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Neu ist der Schalter für die [Momentanpolachse](#momentanpolachse). Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.6 vom 02.01.2027, **freigegeben und gebaut**. Neu sind die [Traktoren](#traktoren). Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 Dieses Dokument zeigt die drei fertigen Oberflächen und hilft bei der Wahl.
 
@@ -70,6 +70,7 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 | 3D-Bilder pro Sekunde | **60** | 42 bis 44, halb so fein | **54 bis 55** |
 | dasselbe in voller Auflösung | 60 | 17 ¹ | 54 bis 55 |
 | 3D-Bilder pro Sekunde mit zwei Lkw **(2.4)** ² | **60** | 42, halb so fein | **48** |
+| 3D-Bilder pro Sekunde mit zwei Traktoren **(2.6)** ³ | **60** | 40 bis 42, halb so fein | **44** |
 | Arbeitsspeicher ¹ | rund 0,65 GB | rund 0,7 GB | rund 0,75 GB |
 | Neue Pakete | **keine** | 17 | 1 |
 | Zusätzlicher Platz | **keiner** | 151 MB Zusatzprogramm und rund 6 MB | rund 8 MB |
@@ -83,6 +84,8 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 ¹ gemessen mit Version 2.2, seitdem nicht wiederholt. Die Messwerte ohne Fußnote stammen aus Version 2.3.
 
 ² gemessen mit Version 2.4, mit dem Lkw 8x8 und dem Lkw 8x4.
+
+³ gemessen mit Version 2.6, mit dem Raupentraktor Fendt 1100 Vario MT und dem Fendt 1000 Vario, dazu mit Momentanpolachse.
 
 **Zu den Messwerten:** Instrumente und Bordcomputer waren eingeschaltet. Ohne sie ist die Bildrate gleich. Jeder Wert stammt aus 3 bis 5 s Wiedergabe mit sichtbarem Fenster. „Volle Auflösung“ sind bei Flet und Dear PyGui rund 2200 x 700 Bildpunkte für alle vier Bilder zusammen, bei FluentWinUI3 ein Fenster mit 1920 x 1080. Beim Arbeitsspeicher sind alle beteiligten Prozesse zusammengezählt. Die Werte gelten nur für diesen Mac.
 
@@ -138,6 +141,27 @@ Die rote Achse gehört zur 3D-Szene und sieht deshalb in allen drei Oberflächen
 ![Vier 3D-Bilder einer Limousine in der Linkskurve. Eine rote Linie läuft knapp über der Straße längs durch das Auto und ragt vorn und hinten heraus](bilder/momentanpolachse_limousine.png)
 
 Genaue Regeln stehen in der [SPEC, Abschnitt 5](../SPEC.md#momentanpolachse-25).
+
+## Traktoren
+
+Die neun Traktoren sehen in allen drei Oberflächen gleich aus. Neue Knöpfe oder Schalter gibt es nicht, nur mehr Einträge in der Fahrzeugliste. Hier fährt der Raupentraktor Fendt 1100 Vario MT als Fahrt A neben dem Fendt 900 Vario als Fahrt B im Kreis:
+
+![Programmfenster mit dem blauen Raupentraktor und dem durchsichtigen, orangefarbenen Radtraktor in vier Ansichten, in beiden Bordcomputern steht „stufenlos“](bilder/traktoren_fenster.png)
+
+Alle neun beim Bremsen:
+
+![Neun 3D-Bilder: acht Radtraktoren und ein Raupentraktor, an jedem Rad Kraftpfeile](bilder/traktoren.png)
+
+Je nach Traktor ändert sich:
+
+| Stelle im Fenster | Radtraktor | Raupentraktor |
+|---|---|---|
+| Fahrzeugdaten | eigene Grenzen je Fahrzeug, keine Regler für Federn, Dämpfer und Stabilisator hinten | zusätzlich kein Stabilisator vorn |
+| Antriebsart | fehlt, immer alle Räder | fehlt |
+| Manöver | eigene Startwerte, höchstens 40, 50 oder 60 km/h, ABS beim Start aus | eigene Startwerte, höchstens 40 km/h, ABS beim Start aus |
+| Liste der Diagramme | wie Pkw | zwei Einträge: Achse 1 und 2, Achse 3 und 4 |
+| Tacho | bis 80 km/h | bis 80 km/h |
+| Bordcomputer | „stufenlos“ statt des Gangs | „stufenlos“ statt des Gangs |
 
 ## Gestaltungsregeln G1 bis G8
 

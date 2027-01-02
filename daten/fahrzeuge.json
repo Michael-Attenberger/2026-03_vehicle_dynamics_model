@@ -1,5 +1,6 @@
 {
   "hinweis": "Typische Werte, nicht an einem echten Auto gemessen. Einheiten stehen im Namen.",
+  "hinweis_traktoren": "Maße, Gewichte, Leistung, Höchsttempo und Drehzahlen folgen den veröffentlichten Daten von Fendt, Quellen in SPEC.md. Alles andere ist geschätzt. Fendt ist eine Marke von AGCO. Dieses Programm ist kein Produkt von Fendt oder AGCO.",
   "fahrzeuge": [
     {
       "name": "Kleinwagen", "form": "klein",
@@ -285,6 +286,165 @@
          "masse_je_rad_kg": 560, "traegheit_rad_kgm2": 26, "reifenfeder_N_mm": 2000, "schraeglaufsteifigkeit_kN_rad": 326}],
       "getriebe": {"gaenge": [16.7, 12.9, 9.9, 7.7, 5.9, 4.57, 3.66, 2.83, 2.17, 1.68, 1.29, 1.0], "achse": 3.7, "leerlauf_1_min": 600, "hoechstdrehzahl_1_min": 2200,
                    "schaltwerte_1_min": [1150, 850, 300, 500]}
+    },
+    {
+      "name": "Fendt 200 Vario (211)", "art": "traktor", "form": "traktor",
+      "masse_kg": 4280, "leermasse_kg": 4280, "gesamtmasse_kg": 7500,
+      "laenge_m": 4.119, "breite_m": 2.186, "hoehe_m": 2.62, "ueberhang_vorn_m": 0.79,
+      "schwerpunkt_hinter_vorderachse_m": 1.422, "schwerpunkt_hoehe_m": 0.86,
+      "traegheit_wanken_kgm2": 1500, "traegheit_nicken_kgm2": 4500, "traegheit_gieren_kgm2": 4700,
+      "reifenradius_m": 0.75, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 3.9,
+      "leistung_kW": 91, "hoechsttempo_km_h": 40,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 1.71, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.4, "zwillingsreifen": false, "spurweite_m": 1.69,
+         "feder_N_mm": 65, "daempfer_kNs_m": 4.9, "stabilisator_N_mm": 100, "wankzentrum_m": 0.58, "masse_je_rad_kg": 115, "traegheit_rad_kgm2": 21,
+         "reifenradius_m": 0.57, "reifenbreite_m": 0.44, "reifenfeder_N_mm": 370, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 65},
+        {"ort_m": 2.37, "achslast_t": 2.57, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.6, "zwillingsreifen": false, "spurweite_m": 1.66,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 245, "traegheit_rad_kgm2": 78,
+         "reifenradius_m": 0.75, "reifenbreite_m": 0.54, "reifenfeder_N_mm": 430, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 111}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 2100, "bei_hoechsttempo_1_min": 1750}
+    },
+    {
+      "name": "Fendt 300 Vario (314)", "art": "traktor", "form": "traktor",
+      "masse_kg": 5010, "leermasse_kg": 5010, "gesamtmasse_kg": 9000,
+      "laenge_m": 4.336, "breite_m": 2.32, "hoehe_m": 2.86, "ueberhang_vorn_m": 0.86,
+      "schwerpunkt_hinter_vorderachse_m": 1.452, "schwerpunkt_hoehe_m": 0.91,
+      "traegheit_wanken_kgm2": 2000, "traegheit_nicken_kgm2": 5900, "traegheit_gieren_kgm2": 6100,
+      "reifenradius_m": 0.8, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 4.5,
+      "leistung_kW": 112, "hoechsttempo_km_h": 40,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 2, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.4, "zwillingsreifen": false, "spurweite_m": 1.82,
+         "feder_N_mm": 75, "daempfer_kNs_m": 5.7, "stabilisator_N_mm": 120, "wankzentrum_m": 0.6, "masse_je_rad_kg": 135, "traegheit_rad_kgm2": 27,
+         "reifenradius_m": 0.59, "reifenbreite_m": 0.48, "reifenfeder_N_mm": 380, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 77},
+        {"ort_m": 2.42, "achslast_t": 3.01, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.6, "zwillingsreifen": false, "spurweite_m": 1.8,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 280, "traegheit_rad_kgm2": 100,
+         "reifenradius_m": 0.8, "reifenbreite_m": 0.54, "reifenfeder_N_mm": 450, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 130}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 2100, "bei_hoechsttempo_1_min": 1750}
+    },
+    {
+      "name": "Fendt 500 Vario (516)", "art": "traktor", "form": "traktor",
+      "masse_kg": 6850, "leermasse_kg": 6850, "gesamtmasse_kg": 11750,
+      "laenge_m": 4.961, "breite_m": 2.505, "hoehe_m": 2.975, "ueberhang_vorn_m": 1.08,
+      "schwerpunkt_hinter_vorderachse_m": 1.562, "schwerpunkt_hoehe_m": 0.98,
+      "traegheit_wanken_kgm2": 3100, "traegheit_nicken_kgm2": 10500, "traegheit_gieren_kgm2": 11000,
+      "reifenradius_m": 0.86, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 5.1,
+      "leistung_kW": 128, "hoechsttempo_km_h": 50,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 2.67, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.39, "zwillingsreifen": false, "spurweite_m": 1.88,
+         "feder_N_mm": 100, "daempfer_kNs_m": 7.5, "stabilisator_N_mm": 150, "wankzentrum_m": 0.68, "masse_je_rad_kg": 200, "traegheit_rad_kgm2": 52,
+         "reifenradius_m": 0.67, "reifenbreite_m": 0.54, "reifenfeder_N_mm": 400, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 102},
+        {"ort_m": 2.56, "achslast_t": 4.18, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.61, "zwillingsreifen": false, "spurweite_m": 1.86,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 395, "traegheit_rad_kgm2": 167,
+         "reifenradius_m": 0.86, "reifenbreite_m": 0.65, "reifenfeder_N_mm": 490, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 180}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1900, "bei_hoechsttempo_1_min": 1500}
+    },
+    {
+      "name": "Fendt 600 Vario (620)", "art": "traktor", "form": "traktor",
+      "masse_kg": 7740, "leermasse_kg": 7740, "gesamtmasse_kg": 13500,
+      "laenge_m": 5.197, "breite_m": 2.55, "hoehe_m": 3.076, "ueberhang_vorn_m": 1.11,
+      "schwerpunkt_hinter_vorderachse_m": 1.659, "schwerpunkt_hoehe_m": 1.02,
+      "traegheit_wanken_kgm2": 3700, "traegheit_nicken_kgm2": 13100, "traegheit_gieren_kgm2": 13600,
+      "reifenradius_m": 0.91, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 5.3,
+      "leistung_kW": 165, "hoechsttempo_km_h": 50,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 3.02, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.39, "zwillingsreifen": false, "spurweite_m": 1.9,
+         "feder_N_mm": 115, "daempfer_kNs_m": 8.5, "stabilisator_N_mm": 170, "wankzentrum_m": 0.7, "masse_je_rad_kg": 215, "traegheit_rad_kgm2": 59,
+         "reifenradius_m": 0.7, "reifenbreite_m": 0.54, "reifenfeder_N_mm": 420, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 115},
+        {"ort_m": 2.72, "achslast_t": 4.72, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.61, "zwillingsreifen": false, "spurweite_m": 1.88,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 440, "traegheit_rad_kgm2": 208,
+         "reifenradius_m": 0.91, "reifenbreite_m": 0.65, "reifenfeder_N_mm": 520, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 204}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1900, "bei_hoechsttempo_1_min": 1400}
+    },
+    {
+      "name": "Fendt 700 Vario (728)", "art": "traktor", "form": "traktor",
+      "masse_kg": 9430, "leermasse_kg": 9430, "gesamtmasse_kg": 14000,
+      "laenge_m": 5.516, "breite_m": 2.65, "hoehe_m": 3.28, "ueberhang_vorn_m": 1.18,
+      "schwerpunkt_hinter_vorderachse_m": 1.769, "schwerpunkt_hoehe_m": 1.1,
+      "traegheit_wanken_kgm2": 4800, "traegheit_nicken_kgm2": 17900, "traegheit_gieren_kgm2": 18700,
+      "reifenradius_m": 0.98, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 5.9,
+      "leistung_kW": 223, "hoechsttempo_km_h": 60,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 3.68, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.39, "zwillingsreifen": false, "spurweite_m": 1.98,
+         "feder_N_mm": 140, "daempfer_kNs_m": 10.5, "stabilisator_N_mm": 210, "wankzentrum_m": 0.4, "masse_je_rad_kg": 245, "traegheit_rad_kgm2": 78,
+         "reifenradius_m": 0.74, "reifenbreite_m": 0.54, "reifenfeder_N_mm": 440, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 141},
+        {"ort_m": 2.9, "achslast_t": 5.75, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.61, "zwillingsreifen": false, "spurweite_m": 2,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 515, "traegheit_rad_kgm2": 286,
+         "reifenradius_m": 0.98, "reifenbreite_m": 0.65, "reifenfeder_N_mm": 560, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 248}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1700, "bei_hoechsttempo_1_min": 1450}
+    },
+    {
+      "name": "Fendt 800 Vario (832)", "art": "traktor", "form": "traktor",
+      "masse_kg": 9900, "leermasse_kg": 9900, "gesamtmasse_kg": 16000,
+      "laenge_m": 5.65, "breite_m": 2.751, "hoehe_m": 3.33, "ueberhang_vorn_m": 1.18,
+      "schwerpunkt_hinter_vorderachse_m": 1.812, "schwerpunkt_hoehe_m": 1.13,
+      "traegheit_wanken_kgm2": 5500, "traegheit_nicken_kgm2": 19800, "traegheit_gieren_kgm2": 20600,
+      "reifenradius_m": 1.01, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 6.2,
+      "leistung_kW": 252, "hoechsttempo_km_h": 60,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 3.96, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.4, "zwillingsreifen": false, "spurweite_m": 2,
+         "feder_N_mm": 150, "daempfer_kNs_m": 11.1, "stabilisator_N_mm": 220, "wankzentrum_m": 0.4, "masse_je_rad_kg": 300, "traegheit_rad_kgm2": 105,
+         "reifenradius_m": 0.78, "reifenbreite_m": 0.6, "reifenfeder_N_mm": 460, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 152},
+        {"ort_m": 3.02, "achslast_t": 5.94, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.6, "zwillingsreifen": false, "spurweite_m": 2.1,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 595, "traegheit_rad_kgm2": 352,
+         "reifenradius_m": 1.01, "reifenbreite_m": 0.71, "reifenfeder_N_mm": 560, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 256}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1700, "bei_hoechsttempo_1_min": 1450}
+    },
+    {
+      "name": "Fendt 900 Vario (942)", "art": "traktor", "form": "traktor",
+      "masse_kg": 11780, "leermasse_kg": 11780, "gesamtmasse_kg": 17000,
+      "laenge_m": 5.575, "breite_m": 2.75, "hoehe_m": 3.385, "ueberhang_vorn_m": 1.09,
+      "schwerpunkt_hinter_vorderachse_m": 1.89, "schwerpunkt_hoehe_m": 1.17,
+      "traegheit_wanken_kgm2": 6500, "traegheit_nicken_kgm2": 22900, "traegheit_gieren_kgm2": 23800,
+      "reifenradius_m": 1.03, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 6.3,
+      "leistung_kW": 305, "hoechsttempo_km_h": 60,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 4.71, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.4, "zwillingsreifen": false, "spurweite_m": 2.1,
+         "feder_N_mm": 175, "daempfer_kNs_m": 13.1, "stabilisator_N_mm": 270, "wankzentrum_m": 0.4, "masse_je_rad_kg": 365, "traegheit_rad_kgm2": 145,
+         "reifenradius_m": 0.82, "reifenbreite_m": 0.65, "reifenfeder_N_mm": 480, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 180},
+        {"ort_m": 3.15, "achslast_t": 7.07, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.6, "zwillingsreifen": false, "spurweite_m": 2,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 650, "traegheit_rad_kgm2": 397,
+         "reifenradius_m": 1.03, "reifenbreite_m": 0.75, "reifenfeder_N_mm": 610, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 305}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1700, "bei_hoechsttempo_1_min": 1450}
+    },
+    {
+      "name": "Fendt 1000 Vario (1052)", "art": "traktor", "form": "traktor",
+      "masse_kg": 14000, "leermasse_kg": 14000, "gesamtmasse_kg": 18000,
+      "laenge_m": 6.35, "breite_m": 2.77, "hoehe_m": 3.55, "ueberhang_vorn_m": 1.37,
+      "schwerpunkt_hinter_vorderachse_m": 1.98, "schwerpunkt_hoehe_m": 1.23,
+      "traegheit_wanken_kgm2": 7800, "traegheit_nicken_kgm2": 35300, "traegheit_gieren_kgm2": 36700,
+      "reifenradius_m": 1.08, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 6.7,
+      "leistung_kW": 405, "hoechsttempo_km_h": 60,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 5.6, "vorn": true, "lenkanteil": 1, "antriebsanteil": 0.4, "zwillingsreifen": false, "spurweite_m": 2.1,
+         "feder_N_mm": 215, "daempfer_kNs_m": 15.9, "stabilisator_N_mm": 320, "wankzentrum_m": 0.4, "masse_je_rad_kg": 395, "traegheit_rad_kgm2": 167,
+         "reifenradius_m": 0.85, "reifenbreite_m": 0.65, "reifenfeder_N_mm": 520, "reifendaempfer_kNs_m": 1.5, "schraeglaufsteifigkeit_kN_rad": 214},
+        {"ort_m": 3.3, "achslast_t": 8.4, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.6, "zwillingsreifen": false, "spurweite_m": 2,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 730, "traegheit_rad_kgm2": 497,
+         "reifenradius_m": 1.08, "reifenbreite_m": 0.75, "reifenfeder_N_mm": 660, "reifendaempfer_kNs_m": 2, "schraeglaufsteifigkeit_kN_rad": 363}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1700, "bei_hoechsttempo_1_min": 1450}
+    },
+    {
+      "name": "Fendt 1100 Vario MT (1167)", "art": "raupe", "form": "raupe",
+      "masse_kg": 18805, "leermasse_kg": 18805, "gesamtmasse_kg": 27000,
+      "laenge_m": 6.76, "breite_m": 2.979, "hoehe_m": 3.55, "ueberhang_vorn_m": 1.7,
+      "schwerpunkt_hinter_vorderachse_m": 1.45, "schwerpunkt_hoehe_m": 1.15,
+      "traegheit_wanken_kgm2": 12200, "traegheit_nicken_kgm2": 53700, "traegheit_gieren_kgm2": 55900,
+      "reifenradius_m": 0.9, "reibwert": 0.8, "lenkuebersetzung": 18, "luftwiderstand_cwA_m2": 7.2,
+      "leistung_kW": 500, "hoechsttempo_km_h": 40,
+      "achsen": [
+        {"ort_m": 0, "achslast_t": 4.14, "vorn": true, "lenkanteil": 0, "antriebsanteil": 0.25, "zwillingsreifen": false, "spurweite_m": 2.286,
+         "feder_N_mm": 200, "daempfer_kNs_m": 13, "stabilisator_N_mm": 0, "wankzentrum_m": 0.45, "masse_je_rad_kg": 330, "traegheit_rad_kgm2": 150,
+         "reifenradius_m": 0.9, "reifenbreite_m": 0.7, "reifenfeder_N_mm": 1500, "reifendaempfer_kNs_m": 5, "schraeglaufsteifigkeit_kN_rad": 162},
+        {"ort_m": 1.05, "achslast_t": 5.27, "vorn": true, "lenkanteil": 0, "antriebsanteil": 0.25, "zwillingsreifen": false, "spurweite_m": 2.286,
+         "feder_N_mm": 270, "daempfer_kNs_m": 17.4, "stabilisator_N_mm": 0, "wankzentrum_m": 0.29, "masse_je_rad_kg": 300, "traegheit_rad_kgm2": 150,
+         "reifenradius_m": 0.9, "reifenbreite_m": 0.7, "reifenfeder_N_mm": 1500, "reifendaempfer_kNs_m": 5, "schraeglaufsteifigkeit_kN_rad": 207},
+        {"ort_m": 1.95, "achslast_t": 5.27, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.25, "zwillingsreifen": false, "spurweite_m": 2.286,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0.16, "masse_je_rad_kg": 300, "traegheit_rad_kgm2": 150,
+         "reifenradius_m": 0.9, "reifenbreite_m": 0.7, "reifenfeder_N_mm": 1500, "reifendaempfer_kNs_m": 5, "schraeglaufsteifigkeit_kN_rad": 207},
+        {"ort_m": 3, "achslast_t": 4.14, "vorn": false, "lenkanteil": 0, "antriebsanteil": 0.25, "zwillingsreifen": false, "spurweite_m": 2.286,
+         "feder_N_mm": 4000, "daempfer_kNs_m": 40, "stabilisator_N_mm": 0, "wankzentrum_m": 0, "masse_je_rad_kg": 420, "traegheit_rad_kgm2": 150,
+         "reifenradius_m": 0.9, "reifenbreite_m": 0.7, "reifenfeder_N_mm": 1500, "reifendaempfer_kNs_m": 5, "schraeglaufsteifigkeit_kN_rad": 162}],
+      "variogetriebe": {"leerlauf_1_min": 650, "nenndrehzahl_1_min": 1730, "bei_hoechsttempo_1_min": 1450}
     }
   ]
 }

@@ -49,7 +49,8 @@ class AutoZustand:
              float(tempo_kmh(w["u"], w["v"])), schwimmwinkel(w["u"], w["v"])),
             tuple((*ort, hub, degrees(drehung) % 360, last, laengs, seite, lage)
                   for ort, hub, drehung, last, laengs, seite, lage in raeder),
-            self._tafel.werte(w))
+            self._tafel.werte(w),
+            tuple(weg * fz.radradius for weg in w["drehung"][:2]) if fz.art.raupe else ())
 
     @property
     def messwerte(self):
