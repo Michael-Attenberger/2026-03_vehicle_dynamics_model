@@ -1,6 +1,6 @@
 # Oberflächen: drei Varianten im Vergleich
 
-Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Neu sind [Transporter und Lkw](#transporter-und-lkw) in allen drei Oberflächen. Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Neu ist der Schalter für die [Momentanpolachse](#momentanpolachse). Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 Dieses Dokument zeigt die drei fertigen Oberflächen und hilft bei der Wahl.
 
@@ -131,6 +131,14 @@ In der Bedienung ändert sich je nach gewähltem Fahrzeug:
 | Liste der Diagramme | ein Eintrag „Radlasten“ | wie Pkw | bei drei und vier Achsen zwei Einträge: Achse 1 und 2, Achse 3 und 4 |
 | Tacho | bis 260 km/h | bis 260 km/h | bis 120 km/h |
 
+## Momentanpolachse
+
+Die rote Achse gehört zur 3D-Szene und sieht deshalb in allen drei Oberflächen gleich aus. Jede Oberfläche hat unter „Anzeigen“ den Schalter „Momentanpolachse“, direkt nach „Bordcomputer“. Die Taste M schaltet sie ebenfalls um. Beim Start ist sie aus.
+
+![Vier 3D-Bilder einer Limousine in der Linkskurve. Eine rote Linie läuft knapp über der Straße längs durch das Auto und ragt vorn und hinten heraus](bilder/momentanpolachse_limousine.png)
+
+Genaue Regeln stehen in der [SPEC, Abschnitt 5](../SPEC.md#momentanpolachse-25).
+
 ## Gestaltungsregeln G1 bis G8
 
 Die Regeln stehen in der [SPEC](../SPEC.md#gestaltung). So sind sie geprüft (D9):
@@ -142,7 +150,7 @@ Die Regeln stehen in der [SPEC](../SPEC.md#gestaltung). So sind sie geprüft (D9
 | G3, G4 Karten, ein Hauptknopf | auf Fotos verglichen |
 | G5 Symbole mit Text | jeder Knopf hat Text oder Hinweis. Dear PyGui kommt ohne Symbole aus |
 | G6 Scharf | volle Auflösung, mit der genannten Ausnahme bei Flet |
-| G7 Kleines Fenster | bei 1100 x 700 Punkt ist alles erreichbar. Kleine Abweichung: Im Bild oben links verdeckt die Legende dann ein kleines Stück vom Autodach |
+| G7 Kleines Fenster | bei 1100 x 700 Punkt ist alles erreichbar. Kleine Abweichung: Im Bild oben links verdeckt die Legende dann ein kleines Stück vom Autodach, mit eingeschalteter Momentanpolachse etwas mehr |
 | G8 Gleiche Farben | alle Farben stehen an einer Stelle in `steuerung/gestaltung.py` |
 
 ## Noch offen

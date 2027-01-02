@@ -6,7 +6,7 @@ from .kamera import (Begleitkamera, Cockpitkamera, Draufsichtkamera, FreieKamera
 
 
 class Anzeige:
-    """Ein großes oder vier kleine Bilder, dazu Kräfte, Spuren, Instrumente und Verstärkung."""
+    """Ein großes oder vier kleine Bilder, dazu Kräfte, Spuren, Instrumente, Momentanpolachse und Verstärkung."""
 
     def __init__(self, geaendert):
         self._geaendert = geaendert
@@ -18,7 +18,7 @@ class Anzeige:
         self.gross = 0                       # welches Bild bei einem großen Bild zu sehen ist
         self._auswahl = [0, 2, 3, 5]         # Nummern der vier Kameras
         self.kraefte = self.spur = self.schwimmwinkel = self.instrumente = True
-        self.bordcomputer = False
+        self.bordcomputer = self.momentanpolachse = False
         self.verstaerkung = 1
         self.stand = 0                       # steigt mit jeder Änderung
 
@@ -113,6 +113,11 @@ class Anzeige:
 
     def setzeBordcomputer(self, an):
         self.bordcomputer = bool(an)
+        self._melde()
+
+    def setzeMomentanpolachse(self, an):
+        """Rote Linie durch die Momentanpole aller Achsen von Fahrt A."""
+        self.momentanpolachse = bool(an)
         self._melde()
 
     def setzeVerstaerkung(self, faktor):

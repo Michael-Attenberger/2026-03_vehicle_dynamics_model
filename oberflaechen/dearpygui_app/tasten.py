@@ -9,7 +9,7 @@ import dearpygui.dearpygui as dpg
 class Tasten:
     """Fragt einmal je Bildschirmbild nach. So bleibt keine Taste hängen, wenn das Fenster den Fokus verliert."""
     NAMEN = {**{getattr(dpg, f"mvKey_{z}"): str(z) for z in range(1, 10)},
-             **{getattr(dpg, f"mvKey_{b}"): b for b in "ABDIRSW"},
+             **{getattr(dpg, f"mvKey_{b}"): b for b in "ABDIMRSW"},
              dpg.mvKey_Left: "Left", dpg.mvKey_Right: "Right", dpg.mvKey_Up: "Up", dpg.mvKey_Down: "Down",
              dpg.mvKey_Spacebar: "Space", dpg.mvKey_Escape: "Esc"}
     WARTEN, FOLGE = 0.4, 0.06    # Gehaltene Pfeiltasten: erst warten, dann wiederholen, in s

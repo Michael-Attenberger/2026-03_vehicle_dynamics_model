@@ -10,7 +10,7 @@
 - **Tasten 1 bis 8:** Kamera wechseln. Bei vier Bildern gilt das für das Bild oben links.
 - **Doppelklick auf ein Bild:** groß zeigen und zurück.
 - **Freie Kamera:** mit gedrückter Maustaste drehen, mit dem Mausrad zoomen.
-- **Taste I:** Instrumente zeigen oder ausblenden. **Taste B:** Bordcomputer zeigen oder ausblenden.
+- **Taste I:** Instrumente zeigen oder ausblenden. **Taste B:** Bordcomputer zeigen oder ausblenden. **Taste M:** Momentanpolachse zeigen oder ausblenden.
 - **Leertaste:** Start und Pause. **Pfeiltasten links und rechts:** Einzelbild.
 - **Klick in ein Diagramm:** zu diesem Zeitpunkt springen.
 
@@ -48,6 +48,8 @@ Zehn Fahrzeuge sind Nutzfahrzeuge, vom Kleintransporter mit 3,5 t bis zum Lkw mi
 - **Gieren:** Das Auto dreht sich um die Hochachse, also nach links oder rechts.
 - **Wanken:** Das Auto neigt sich zur Seite. In der Linkskurve neigt es sich nach rechts.
 - **Nicken:** Das Auto neigt sich nach vorn oder hinten. Beim Bremsen sinkt die Front.
+- **Momentanpol:** An jeder Achse gibt es einen Punkt, um den sich der Aufbau zur Seite neigt. Er heißt auch Wankzentrum.
+- **Momentanpolachse:** Die Linie durch die Momentanpole aller Achsen. Je höher der Schwerpunkt über ihr liegt, desto stärker neigt sich das Auto in der Kurve.
 - **Radlast:** So stark drückt ein Rad auf die Straße. In der Kurve tragen die äußeren Räder mehr, beim Bremsen die vorderen.
 - **Längskraft und Seitenkraft:** Mit der Längskraft bremst und beschleunigt ein Rad, mit der Seitenkraft hält es das Auto in der Kurve. Beide teilen sich die Haftung.
 - **Schwimmwinkel:** Winkel zwischen Fahrzeugachse und Fahrtrichtung. Bei einem großen Winkel rutscht das Heck.
@@ -61,6 +63,7 @@ Zehn Fahrzeuge sind Nutzfahrzeuge, vom Kleintransporter mit 3,5 t bis zum Lkw mi
 
 ## Im Bild
 
+- Rote Linie längs durch das Fahrzeug: die Momentanpolachse von Fahrt A. Jeder Punkt ist der Momentanpol einer Achse. Die Linie ragt vorn und hinten 1 m über das Fahrzeug hinaus. Im Cockpit fehlt sie.
 - Rote Felge: Das Rad blockiert. Orange Felge: Das Rad hebt ab.
 - Dunkle, breite Reifenspur: Das Rad rutscht.
 - Eine berührte Pylone fällt um und wird rot. Gezeigt und umgeworfen werden die Pylonen von Fahrt A. Die Gassen richten sich nach der Fahrzeugbreite.

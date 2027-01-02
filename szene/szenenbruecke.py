@@ -20,11 +20,11 @@ class AutoBruecke(QObject):
     def __init__(self, eltern=None):
         super().__init__(eltern)
         self.fahrzeug = None
-        self._werte, self._raeder = [0.0] * 9, []
+        self._werte, self._raeder, self._masse = [0.0] * 9, [], self._miss(None)
         self._instrumente = self._anzeige(Instrumentenwerte(0.0, 0.0, "0", "", Zeigerskala("", 0.0, 1.0, 1.0), "", ()))
 
     def setzeFahrzeug(self, fahrzeug):
-        self.fahrzeug = fahrzeug
+        self.fahrzeug, self._masse = fahrzeug, self._miss(fahrzeug)
         # Gleich so viele Räder wie das neue Fahrzeug, die Lage kommt erst danach
         self._raeder = [] if fahrzeug is None else [list(self.KEIN_RAD) for _ in fahrzeug.radorte]
         self.fahrzeugGeaendert.emit()
@@ -44,13 +44,17 @@ class AutoBruecke(QObject):
                 "strich": skala.strich, "teiler": skala.teiler, "rotAb": skala.rot_ab, "gruenBis": skala.gruen_bis,
                 "tachoBis": w.tacho.bis, "tachoStrich": w.tacho.strich}
 
-    def _masse(self):
+    @staticmethod
+    def _miss(fz):
         """Alles, was sich während der Fahrt nicht ändert, Längen in m."""
-        fz = self.fahrzeug
         if fz is None:
             return {"raeder": [], "leuchten": []}
-        form = Fahrzeugform.fuer(fz)
-        return {"schwerpunkt": fz.sp_hoehe, "radradius": fz.radradius, "reifenbreite": max(0.21, 0.58 * fz.radradius),
+        form, achse = Fahrzeugform.fuer(fz), fz.momentanpolachse
+        front, heck = form().enden(fz)
+        linie = achse.linie(fz.sp_laengs - front, fz.sp_laengs - heck)
+        return {"momentanpolachse": [[fz.sp_laengs - ort, hoehe] for ort, hoehe in linie],
+                "drehpunkt": achse.hoehe(fz.sp_laengs),       # unter dem Schwerpunkt, um ihn wankt der Aufbau
+                "schwerpunkt": fz.sp_hoehe, "radradius": fz.radradius, "reifenbreite": max(0.21, 0.58 * fz.radradius),
                 # So weit reichen die Pfeile von Fahrzeugachse und Fahrtrichtung vor den Schwerpunkt
                 "richtung": max(4.6, fz.mitte_vor_schwerpunkt + fz.laenge / 2 + 2.2),
                 "lenkuebersetzung": fz.lenkuebersetzung, "lenkrad": list(form.lenkrad(fz)),
@@ -60,7 +64,7 @@ class AutoBruecke(QObject):
     werte = Property("QVariantList", lambda s: s._werte, notify=geaendert)
     raeder = Property("QVariantList", lambda s: s._raeder, notify=geaendert)
     instrumente = Property("QVariantMap", lambda s: s._instrumente, notify=geaendert)
-    masse = Property("QVariantMap", _masse, notify=fahrzeugGeaendert)
+    masse = Property("QVariantMap", lambda s: s._masse, notify=fahrzeugGeaendert)
     da = Property(bool, lambda s: s.fahrzeug is not None, notify=fahrzeugGeaendert)
 
 
@@ -78,7 +82,7 @@ class SzenenBruecke(QObject):
         super().__init__(eltern)
         self._autos = (AutoBruecke(self), AutoBruecke(self))
         self._zustand = None
-        self._buehne, self._kameras, self._umgefallen, self._anzeige = {}, [], [], (True, True, True, 1, True, False)
+        self._buehne, self._kameras, self._umgefallen, self._anzeige = {}, [], [], (True, True, True, 1, True, False, False)
         self._spuren = {}
         self._guete, self._bildzeit, self._bilder = 2, 1 / 60, 0
 
@@ -112,7 +116,7 @@ class SzenenBruecke(QObject):
             self._umgefallen = list(zustand.umgefallen)
             self.pylonenGeaendert.emit()
         anzeige = (zustand.kraefte, zustand.schwimmwinkel, zustand.spur, zustand.verstaerkung, zustand.instrumente,
-                   zustand.bordcomputer)
+                   zustand.bordcomputer, zustand.momentanpolachse)
         if anzeige != self._anzeige:
             self._anzeige = anzeige
             self.anzeigeGeaendert.emit()
@@ -163,4 +167,5 @@ class SzenenBruecke(QObject):
     verstaerkung = Property(int, lambda s: s._anzeige[3], notify=anzeigeGeaendert)
     instrumente = Property(bool, lambda s: s._anzeige[4], notify=anzeigeGeaendert)
     bordcomputer = Property(bool, lambda s: s._anzeige[5], notify=anzeigeGeaendert)
+    momentanpolachse = Property(bool, lambda s: s._anzeige[6], notify=anzeigeGeaendert)
     guete = Property(int, lambda s: s._guete, notify=gueteGeaendert)

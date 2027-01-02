@@ -1,7 +1,7 @@
 # 2026-03_vehicle_dynamics_model
 The vehicle dynamics of passenger cars, vans and trucks are simulated and animated based on a two-track model.
 
-Das Programm berechnet, wie sich ein Pkw, ein Transporter oder ein Lkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Zur Wahl stehen 16 Fahrzeuge: drei Autos mit Verbrennungsmotor, drei Elektroautos, ein Kleintransporter und neun Lkw mit zwei bis vier Achsen. Tacho, Drehzahl- oder Leistungsanzeige und ein Bordcomputer sind im Bild zu sehen. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
+Das Programm berechnet, wie sich ein Pkw, ein Transporter oder ein Lkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus acht Blickwinkeln. Zur Wahl stehen 16 Fahrzeuge: drei Autos mit Verbrennungsmotor, drei Elektroautos, ein Kleintransporter und neun Lkw mit zwei bis vier Achsen. Tacho, Drehzahl- oder Leistungsanzeige und ein Bordcomputer sind im Bild zu sehen. Eine rote Linie zeigt auf Wunsch die Momentanpolachse, um die sich der Aufbau in der Kurve neigt. Was es kann und wo seine Grenzen liegen, steht in [SPEC.md](SPEC.md). Den Aufbau beschreiben die [Softwarearchitektur](doku/ARCHITEKTUR.md) und die [UML-Diagramme](doku/UML.md).
 
 ![Das Programm mit vier Ansichten, Instrumenten, Zeitleiste und zwei Diagrammen](doku/bilder/oberflaeche_fluent_hell.png)
 

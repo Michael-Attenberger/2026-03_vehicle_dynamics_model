@@ -67,6 +67,7 @@ class Einstellungsspalte:
                                 ("spur", "Reifenspuren", a.setzeSpur),
                                 ("instrumente", "Instrumente", a.setzeInstrumente),
                                 ("bordcomputer", "Bordcomputer", a.setzeBordcomputer),
+                                ("momentanpolachse", "Momentanpolachse", a.setzeMomentanpolachse),
                                 ("dreht_mit", "Draufsicht dreht mit", a.setzeDrehtMit)):
             zeile, self._schalter[name] = b.schalter(text, tun)
             zeilen.append(zeile)

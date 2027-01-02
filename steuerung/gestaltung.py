@@ -25,6 +25,7 @@ class Farben:
     seitenkraft: str = "#e0348b"
     fahrzeugachse: str = "#8a9099"
     fahrtrichtung: str = "#6a4ce2"
+    momentanpolachse: str = "#e01b1b"
     raeder: tuple = ("#257de0", "#f47230", "#00b894", "#f2a600")     # vorn links, vorn rechts, hinten links, hinten rechts
 
 

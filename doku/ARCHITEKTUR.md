@@ -1,10 +1,10 @@
 # Softwarearchitektur: Fahrdynamik-Modell
 
-Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
+Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
 
 Dieses Dokument richtet sich an alle, die das Programm freigeben, bauen oder später ändern. Die Gliederung folgt der verbreiteten Vorlage arc42.
 
-Beschrieben ist das **fertige Programm 2.4**. Was mit Version 2.4 dazukam, ist mit **(2.4)** gekennzeichnet und steht in [Abschnitt 14](#14-änderungen-in-version-24). Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und steht in [Abschnitt 13](#13-änderungen-in-version-23). Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
+Beschrieben ist das **fertige Programm 2.5**. Was mit Version 2.5 dazukam, ist mit **(2.5)** gekennzeichnet und steht in [Abschnitt 15](#15-änderungen-in-version-25). Was mit Version 2.4 dazukam, ist mit **(2.4)** gekennzeichnet und steht in [Abschnitt 14](#14-änderungen-in-version-24). Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und steht in [Abschnitt 13](#13-änderungen-in-version-23). Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
 
 ## 1. Ziele
 
@@ -181,7 +181,7 @@ Diese Tabelle prüft D1 automatisch. Was nicht darin steht, ist verboten. Die St
 | Manöver | `Manoever`, `Bremsmanoever`, `Fahrer` | `Auftrag`, `Lauf`, `Manoeverkatalog`, `Tasten`, `Tempomat`, `Strecke` und die Unterklassen | [U3](UML.md#u3-klassen-der-manöver), [U15](UML.md#u15-klassen-von-fahrer-und-strecke) |
 | Ausgabe | – | `Ergebnisordner`, `CsvSchreiber` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe) |
 | Steuerung | `Oberflaeche`, `Bildquelle`, `Aufnahme`, `Kamera`, `Messgroesse` | `Steuerung`, `Einstellungen`, `Fahrten`, `Wiedergabe`, `LiveFahrt`, `Export`, `Anzeige`, `Tastatur`, `AutoZustand`, `Ereignis`, `Gestaltung` und die Unterklassen von Kamera und Messgröße. Nur Daten: `Bildzustand`, `Autolage`, `Buehne`, `Spurdaten`, `Kamerabild`, `Kamerastellung`, `Diagrammdaten`, `Diagrammblatt`, `Ablesung`, `Achse`, `Fahrttext`, `Farben`, `Bild`, `Aufnahmestand`. **(2.3):** `Tafel` als Oberklasse von `Verbrennertafel` und `Elektrotafel`, dazu `Instrumentenwerte` und `Zeigerskala` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe), [U14](UML.md#u14-klassen-der-kameras-und-diagramme), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
-| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml`. **(2.4):** `Fahrzeugform` als Oberklasse von `Karosserie` und `Nutzfahrzeug` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
+| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml`. **(2.4):** `Fahrzeugform` als Oberklasse von `Karosserie` und `Nutzfahrzeug`. **(2.5):** `Momentanpolachse.qml` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 | Oberflächen | – | `Oberflaechenkatalog`, `Eintrag`, `FluentOberflaeche`, `FluentBruecke`, `FletOberflaeche`, `DearPyGuiOberflaeche`. In Flet und Dear PyGui je eine Klasse pro Teil des Fensters, dazu `Anzeigeprogramm` (Flet) und `Nebentakt` (Dear PyGui) | [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 
 ### Verwendete Muster
@@ -303,6 +303,9 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | E31 | **(2.4)** Lkw fahren den Spurwechsel auf einer eigenen, 2,5-mal so langen Strecke | Für schwere Lkw gibt es keine passende Norm | Pkw-Strecke für alle, oder Spurwechsel sperren | Lkw und Pkw lassen sich beim Spurwechsel nicht vergleichen |
 | E32 | **(2.4)** Maßstab der Kraftpfeile und Skala des Tachos folgen aus den Fahrzeugdaten | Pfeile eines Lkw wären sonst über 10 m lang. Es braucht keine Abfrage nach der Fahrzeugart. | fester Maßstab, oder Regler für den Nutzer | Die Legende muss den Maßstab nennen |
 | E33 | **(2.4)** Ab drei Achsen heißen die Räder 1L, 1R, 2L und so weiter, bei zwei Achsen bleiben VL, VR, HL, HR | Alte Auswertungen der CSV-Dateien funktionieren weiter | überall neue Namen | zwei Schreibweisen, beide stehen in der Hilfe |
+| E34 | **(2.5)** Die Momentanpolachse berechnet der Rechenkern, die 3D-Szene zeichnet sie nur | Die Höhen gehören zum Fahrzeug, und die Achse lässt sich ohne Fenster prüfen (A25, A27) | Punkte in QML ausrechnen | neue kleine Klasse `Momentanpolachse` in `modell/` |
+| E35 | **(2.5)** Die Achse bekommt eine eigene Ebene über den Kraftpfeilen | Beim Pkw liegt sie so tief wie die Pfeile für den Schwimmwinkel. In derselben Ebene verdecken sie ihr vorderes Ende | Pfeile verschieben, solange die Achse zu sehen ist | Ein drittes `View3D` je Bild, nur solange die Achse eingeschaltet ist. Im Prototyp kostete das 2 ms je Bild. Die Bildraten bleiben in den Grenzen (D15) |
+| E36 | **(2.5)** Der Aufbau dreht sich im Bild um die Momentanpolachse, der Rechenkern bleibt unverändert | Rote Achse und sichtbare Bewegung passen zusammen, der Lkw-Rahmen bleibt über den Rädern | weiter um den Schwerpunkt drehen | `Auto.qml` und die Cockpitkamera verschieben den Aufbau seitlich. Alle 65 Referenzfahrten bleiben gleich (C9) |
 
 ## 10. Zuordnung: Anforderung, Baustein, Diagramm, Prüfung
 
@@ -333,6 +336,7 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | M24 Elektroantrieb **(2.3)** | `Antrieb`, `Elektroantrieb`, `Elektrodaten`, `Batterie` | U2, U10, U19, U20 | B14 bis B18, A19 |
 | M25 Nutzfahrzeuge **(2.4)** | `Fahrzeugart`, `Fahrzeugkatalog`, `Spurwechselstrecke`, `Fahrzeugform`, `Nutzfahrzeug`, `Auto.qml` | U5, U15, U22, U23 | B21 bis B27, A22, A24 |
 | M26 Zwei bis vier Achsen **(2.4)** | `Fahrzeugachse`, `Zustandsplan`, `Fahrzeugmodell`, `Aufzeichnung`, `Radgroesse`, `CsvSchreiber` | U2, U14, U22, U23 | B20 bis B22, B26, B28, A22, A23, C8, D14 |
+| M27 Momentanpolachse **(2.5)** | `Momentanpolachse` (Rechenkern und QML), `Fahrzeug`, `Anzeige`, `Tastatur`, `Ansicht.qml`, `Auto.qml`, `Cockpitkamera` | U1, U4, U5, U14, U22 | A25 bis A27, C9, D15 |
 | S1 Neigung verstärken | `Auto.qml`, `Ansicht.qml` | U5 | A18 |
 | S2 Eigene Fahrzeuge | `Fahrzeugkatalog` | U1, U2 | A18 |
 | S3 Freie Fahrt wiederholen | `FreieFahrt`, `Auftrag` | U3, U9 | A18 |
@@ -369,6 +373,7 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | R20 | **(2.4)** Werte der Nutzfahrzeuge sind typische Annahmen | Zahlen gelten für keinen bestimmten Lkw | Hinweis in der Hilfe, alle Werte stehen lesbar in `fahrzeuge.json` |
 | R21 | **(2.4)** Acht Räder je Fahrzeug bedeuten mehr Rechenzeit und mehr zu zeichnen | Freies Fahren oder Animation könnten ruckeln | Gemessen: 0,17 s je Sekunde Fahrt, erlaubt sind 0,25 s (B28). Zwei Lkw laufen in FluentWinUI3 mit 60, in Dear PyGui mit 48 und in Flet mit 42 Bildern pro Sekunde, erlaubt sind 30 (D14) |
 | R22 | **(2.4)** Prüfung B3 hat den Fehler bei der Lastverlagerung nicht gefunden | Weitere Fehler dieser Art sind denkbar | B20 rechnet das ganze Moment nach. Für neue Kräfte gehört künftig immer ein Vergleich mit der Handrechnung dazu |
+| R23 | **(2.5)** Der neue Drehpunkt verschiebt den Aufbau im Bild, in Kurven um einige Zentimeter | Neue Bilder sehen etwas anders aus als die aus früheren Vorträgen | Gilt nur für das Aussehen. C9 prüft, dass alle Zahlen gleich bleiben |
 
 ## 12. Umbau des vorhandenen Programms
 
@@ -460,3 +465,23 @@ Gebaut wurde in dieser Reihenfolge:
 | Daten | `daten/fahrzeuge.json`, `daten/hilfe.md` | zehn neue Fahrzeuge, neue Begriffe in der Hilfe |
 
 **Alte Dateien bleiben lesbar:** Gespeicherte Fahrten und eigene Fahrzeuge aus Version 2.2 und 2.3 lassen sich laden. Kurvenfahrten ergeben wegen der Korrektur andere Werte als damals.
+
+## 15. Änderungen in Version 2.5
+
+Die Modulgrenzen und die [Tabelle der erlaubten Importe](#erlaubte-importe) sind geblieben, wie sie waren. Neue Bibliotheken waren nicht nötig. `fahrzeuge.json` ist gleich geblieben, die Höhen standen dort schon.
+
+| Modul | Datei | Änderung |
+|---|---|---|
+| Rechenkern | `modell/momentanpol.py` | neu: `Momentanpolachse` mit Punkten, Höhe an jeder Stelle und Linie mit 1 m Überstand |
+| | `modell/fahrzeug.py` | `Fahrzeug` liefert seine `momentanpolachse` |
+| Steuerung | `steuerung/anzeige.py`, `steuerung/tastatur.py`, `steuerung/bildzustand.py`, `steuerung/wiedergabe.py` | ein Schalter, Taste M |
+| | `steuerung/gestaltung.py` | rote Farbe für alle Oberflächen |
+| | `steuerung/kamera.py` | Die `Cockpitkamera` dreht sich mit dem Aufbau um die neue Achse |
+| 3D-Szene | `szene/qml/Fahrszene/Momentanpolachse.qml` | neu: rote Linie und ein Punkt je Achse |
+| | `Ansicht.qml`, `Auto.qml`, `Stil.qml`, `szene/szenenbruecke.py` | eigene Ebene und Zeile in der Legende, neuer Drehpunkt, Farbe, Werte für QML |
+| | `szene/fahrzeugform.py` | Die `Fahrzeugform` nennt die vorderste und hinterste sichtbare Stelle. Von dort zählt 1 m Überstand |
+| | `Ansicht.qml`, `Bildwand.qml` | Die Schilder „Neigung 3-fach verstärkt“ und „Räder blockiert“ weichen Legende und Instrumenten aus. Bis Version 2.4 verdeckte die Legende sie in kleinen Bildern zum Teil |
+| Oberflächen | je eine Datei für die Einstellungen, dazu `bruecke.py` und `Main.qml` bei FluentWinUI3 und `tasten.py` bei Dear PyGui | ein Schalter, Taste M |
+| Daten | `daten/hilfe.md` | Begriff und Taste M |
+
+**Alte Dateien bleiben gültig:** Gespeicherte Fahrten und eigene Fahrzeuge lassen sich weiter laden und ergeben dieselben Werte.

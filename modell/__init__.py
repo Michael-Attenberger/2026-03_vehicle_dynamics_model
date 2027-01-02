@@ -12,6 +12,7 @@ from .fahrzeug import Fahrzeug
 from .fahrzeugart import FAHRZEUGARTEN, Fahrzeugart
 from .katalog import EigenesFahrzeug, Fahrzeugkatalog
 from .lenkung import Lenkung
+from .momentanpol import Momentanpolachse
 from .rad import Rad
 from .reifen import Reifen
 from .simulation import Simulation
@@ -21,5 +22,5 @@ from .zustand import Eingaben, Fahrzustand, Stellwerte, Zustandsplan
 
 __all__ = ["FAHRZEUGARTEN", "Antrieb", "Antriebsdaten", "Aufzeichnung", "Auswahl", "EigenesFahrzeug", "Eingaben",
            "Elektrodaten", "Fahrbahn", "Fahrzeug", "Fahrzeugachse", "Fahrzeugart", "Fahrzeugkatalog", "Fahrzeugmodell",
-           "Fahrzustand", "Lenkung", "Rad", "Reifen", "RungeKutta4", "Simulation", "Startzustand", "Stellgroesse",
-           "Stellwerte", "Verbrennerdaten", "Zustandsplan", "einheiten"]
+           "Fahrzustand", "Lenkung", "Momentanpolachse", "Rad", "Reifen", "RungeKutta4", "Simulation", "Startzustand",
+           "Stellgroesse", "Stellwerte", "Verbrennerdaten", "Zustandsplan", "einheiten"]

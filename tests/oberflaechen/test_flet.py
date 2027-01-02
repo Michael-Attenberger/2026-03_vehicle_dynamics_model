@@ -216,7 +216,8 @@ class Flet(unittest.TestCase):
             self.assertEqual((auftrag.parameter["tempo"], auftrag.abs_an, auftrag.rechts), (60, False, "Schnee"))
             for text, wert in (("Kräfte an den Rädern", "kraefte"), ("Schwimmwinkel", "schwimmwinkel"),
                                ("Reifenspuren", "spur"), ("Draufsicht dreht mit", "dreht_mit"),
-                               ("Instrumente", "instrumente"), ("Bordcomputer", "bordcomputer")):
+                               ("Instrumente", "instrumente"), ("Bordcomputer", "bordcomputer"),
+                               ("Momentanpolachse", "momentanpolachse")):
                 vorher = getattr(a, wert)
                 await self.schalte(text, not vorher)
                 self.assertEqual(getattr(a, wert), not vorher, text)
@@ -278,7 +279,9 @@ class Flet(unittest.TestCase):
             await self.warten(lambda: abs(st.wiedergabe.a.lage.werte[6]) < 0.5)
             await self.taste("I")
             await self.taste("B")
-            self.assertEqual((st.anzeige.instrumente, st.anzeige.bordcomputer, st.live.laeuft), (False, True, True))
+            await self.taste("M")
+            self.assertEqual((st.anzeige.instrumente, st.anzeige.bordcomputer, st.anzeige.momentanpolachse, st.live.laeuft),
+                             (False, True, True, True))
             await self.taste("ESCAPE")
             self.assertFalse(st.live.laeuft)
             await self.taste("I")

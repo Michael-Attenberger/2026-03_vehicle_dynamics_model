@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme B1 bis B4, B7, B12, B13, B20, B21, B28 und ihre Wiederholung mit Elektroautos (B14) und Nutzfahrzeugen (B22).
+"""Abnahme A25, B1 bis B4, B7, B12, B13, B20, B21, B28 und ihre Wiederholung mit Elektroautos (B14) und Nutzfahrzeugen (B22).
 
 Benutzt nur das Modul `modell`."""
 import json
@@ -194,6 +194,30 @@ class Regler(unittest.TestCase):
         self.assertEqual((gerade.faktor(5, 1), gerade.faktor(5, -1)), (1.0, 0.25))
         kreis = Fahrbahn("trocken", "Schnee", 100)
         self.assertEqual((kreis.faktor(0, 1), kreis.faktor(0, -1)), (1.0, 0.25))
+
+
+class Momentanpole(unittest.TestCase):
+    """A25: die Linie durch die Momentanpole aller Achsen."""
+    DATEN = Path(__file__).resolve().parents[2] / "daten" / "fahrzeuge.json"
+
+    def test_a25_linie(self):
+        daten = json.loads(self.DATEN.read_text(encoding="utf-8"))
+        eintraege = {d["name"]: d for d in (daten["fahrzeuge"] if isinstance(daten, dict) else daten)}
+        self.assertEqual(set(eintraege), set(FAHRZEUGE))
+        for name, fz in FAHRZEUGE.items():
+            d = eintraege[name]
+            hoehen = [a["wankzentrum_m"] for a in d["achsen"]] if "achsen" in d else d["wankzentrum_m"]
+            achse, front, heck = fz.momentanpolachse, fz.mitte - fz.laenge / 2, fz.mitte + fz.laenge / 2
+            (vorn, _), *pole, (hinten, _) = linie = achse.linie(front, heck)
+            self.assertEqual([h for _, h in pole], hoehen, name)
+            self.assertEqual([ort for ort, _ in pole], [a.ort for a in fz.achsen], name)
+            self.assertAlmostEqual(front - vorn, 1)
+            self.assertAlmostEqual(hinten - heck, 1)
+            steigung = [(h1 - h0) / (x1 - x0) for (x0, h0), (x1, h1) in zip(linie, linie[1:])]
+            self.assertAlmostEqual(steigung[0], steigung[1])        # vor der ersten Achse gerade weiter
+            self.assertAlmostEqual(steigung[-1], steigung[-2])      # hinter der letzten auch
+            for ort, hoehe in linie:
+                self.assertAlmostEqual(achse.hoehe(ort), hoehe, msg=name)
 
 
 class Katalog(unittest.TestCase):

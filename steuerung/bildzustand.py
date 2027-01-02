@@ -74,6 +74,7 @@ class Bildzustand:
     verstaerkung: int = 1                # Wanken und Nicken vergrößert zeigen
     instrumente: bool = True
     bordcomputer: bool = False
+    momentanpolachse: bool = False
     # Große Teile. Sie ändern sich selten und werden nur dann neu übertragen.
     buehne: Buehne = Buehne()
     spuren: tuple = (None, None)         # Spurdaten von Fahrt A und B

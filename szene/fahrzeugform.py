@@ -37,12 +37,22 @@ class Fahrzeugform(Netz):
 
     def _bauen(self):
         fz = self._auto.fahrzeug if self._auto is not None else None
-        bauen = getattr(self, "_" + self._teil, None) if self._teil in self.TEILE else None
+        punkte, normalen, dreiecke = self._netz(fz, self._teil)
+        # Ursprung ist der Schwerpunkt
+        self.setzen(punkte - np.array([0, 0, fz.sp_hoehe]) if len(punkte) else [], normalen, dreiecke)
+
+    def _netz(self, fz, teil):
+        """Punkte, Normalen und Dreiecke eines Teils. Leer, wenn diese Form ihn nicht hat."""
+        bauen = getattr(self, "_" + teil, None) if teil in self.TEILE else None
         if fz is None or fz.form not in self.FORMEN or bauen is None:
-            self.setzen([], [], [])
-            return
-        punkte, normalen, dreiecke = bauen(fz, self.FORMEN[fz.form])
-        self.setzen(punkte - np.array([0, 0, fz.sp_hoehe]), normalen, dreiecke)      # Ursprung ist der Schwerpunkt
+            return [], [], []
+        return bauen(fz, self.FORMEN[fz.form])
+
+    def enden(self, fz):
+        """Vorderste und hinterste sichtbare Stelle des Fahrzeugs als x in m."""
+        teile = [punkte[:, 0] for punkte in (self._netz(fz, teil)[0] for teil in self.TEILE) if len(punkte)]
+        x = np.concatenate([*teile, *([x - tief / 2, x + tief / 2] for x, _, _, tief, _, _ in self.leuchten(fz))])
+        return float(x.max()), float(x.min())
 
     # --- Hilfen für die Unterklassen ---
     @classmethod

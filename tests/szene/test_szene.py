@@ -1,16 +1,21 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A13, A14 und A21 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem zweiten Prozess."""
+"""Abnahme A13, A14, A21 und A25 bis A27 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem zweiten
+Prozess, dazu die Lage der 3D-Teile."""
 import time
 import unittest
+from dataclasses import replace
 
 import numpy as np
-from PySide6.QtGui import QImage
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QUrl
+from PySide6.QtGui import QColor, QGuiApplication, QImage
+from PySide6.QtQml import QQmlComponent, QQmlEngine, QQmlExpression
 
-from szene import Bildprozess
+from steuerung import Gestaltung
+from szene import Bildprozess, SzenenBruecke
 from szene.bildspeicher import Bildspeicher
 
-from ..hilfe import videolaenge
+from ..hilfe import ELEKTRO, NUTZFAHRZEUGE, VERBRENNER, videolaenge
 from ..steuerung.stand import Stand
 
 
@@ -110,6 +115,33 @@ class MitBildprozess(unittest.TestCase):
             groessen.append(np.frombuffer(bild.constBits(), np.uint8).reshape(1080, 1920, 4).astype(float))
         self.assertGreater((np.abs(groessen[0] - groessen[1]).max(axis=2) > 24).mean(), 0.01)    # auch in der Datei
 
+    @staticmethod
+    def rot(bild):
+        """Wo die Farbe der Momentanpolachse zu sehen ist, als Feld (Höhe, Breite)."""
+        return np.abs(bild - QColor(Gestaltung.HELL.momentanpolachse).getRgb()[:3]).max(axis=2) < 4
+
+    def test_a26_momentanpolachse_im_bild(self):
+        """In jedem Bild außer im Cockpit, nur wenn sie an ist, auch in der PNG-Datei."""
+        anzeige = self.st.anzeige
+        self.st.setzeZeit(1.5)
+        anzeige.waehleKamera(3, anzeige.namen.index("Cockpit"))
+        self.assertEqual(self.rot(self.hole(1400, 900, 1.0)).sum(), 0)
+        anzeige.setzeMomentanpolachse(True)
+        rot = self.rot(self.hole(1400, 900, 1.0))
+        rot[:120, 350:700] = False                               # dort steht die Legende
+        felder = [rot[zeilen, spalten] for zeilen in (np.s_[:448], np.s_[452:]) for spalten in (np.s_[:698], np.s_[702:])]
+        for feld in felder[:3]:
+            self.assertGreater(feld.sum(), 100)
+        self.assertEqual(felder[3].sum(), 0)
+        spalten = np.flatnonzero(felder[2].any(axis=0))          # Seite: ganz im Bild und ohne Lücke
+        self.assertTrue(5 < spalten[0] and spalten[-1] < 692, (spalten[0], spalten[-1]))
+        self.assertEqual(len(spalten), spalten[-1] - spalten[0] + 1)
+        self.st.export.bildSpeichern()
+        self.warten(lambda: not self.st.export.laeuft)
+        datei = QImage(str(self.stand.dateien("*_Ansicht*.png")[-1])).convertToFormat(QImage.Format.Format_RGBA8888)
+        punkte = np.frombuffer(datei.constBits(), np.uint8).reshape(1080, 1920, 4)[:, :, :3].astype(float)
+        self.assertGreater(self.rot(punkte[542:, :958]).sum(), 200)
+
     def test_a14_png(self):
         self.st.setzeZeit(2.0)
         for was, groesse in (("Ansicht", (1920, 1080)), ("Diagramme", (2000, 1280))):
@@ -138,6 +170,127 @@ class MitBildprozess(unittest.TestCase):
         self.st.export.bildSpeichern()
         self.warten(lambda: not self.st.export.laeuft)
         self.assertFalse(self.st.fehler, self.st.meldung)
+
+
+class Lage:
+    """A25 und A27: Hier entsteht kein Bild. Gefragt wird nur, wo die 3D-Teile von Fahrt A liegen.
+    Dreimal, damit die Prüfungen gleichzeitig laufen."""
+    FAHRZEUGE = ()
+    QML = """import QtQuick
+        import QtQuick3D
+        import Fahrszene
+        Node {
+            Auto { objectName: "auto"; zustand: szenenBruecke.A; verstaerkung: szenenBruecke.verstaerkung }
+            Node { eulerRotation.x: 90; Momentanpolachse { objectName: "achse" } }      // hebt die Umrechnung auf
+        }"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QGuiApplication.instance() or QGuiApplication(["tests", "-platform", "offscreen"])
+        from szene import boden, karosserie, nutzfahrzeug, spur  # noqa: F401  (meldet die 3D-Formen bei QML an)
+        cls.engine, cls.bruecke = QQmlEngine(), SzenenBruecke()
+        cls.bruecke.einrichten(cls.engine)
+        cls.bauteil = QQmlComponent(cls.engine)
+        cls.bauteil.setData(cls.QML.encode(), QUrl())
+        cls.wurzel = cls.bauteil.create()
+        assert cls.wurzel is not None, cls.bauteil.errorString()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.wurzel.deleteLater()
+        QCoreApplication.sendPostedEvents(cls.wurzel, QEvent.Type.DeferredDelete)
+
+    def setUp(self):
+        self.stand = Stand(self)
+
+    def frage(self, teil, ausdruck):
+        """Wert eines QML-Ausdrucks an diesem Teil."""
+        frage = QQmlExpression(self.engine.rootContext(), teil, ausdruck)
+        wert = frage.evaluate()
+        self.assertFalse(frage.hasError(), frage.error().toString())
+        return wert[0] if isinstance(wert, tuple) else wert
+
+    def ort(self, teil, x=0.0, y=0.0, z=0.0):
+        """Punkt eines Teils in Fahrzeugkoordinaten in m."""
+        p = self.frage(teil, f"mapPositionToScene(Qt.vector3d({x}, {y}, {z}))")
+        return np.array([p.x(), p.y(), p.z()])
+
+    def modelle(self, name):
+        """Alle 3D-Körper unter diesem Teil."""
+        teil = self.wurzel.findChild(QObject, name)
+        return [t for t in teil.findChildren(QObject) if t.metaObject().className().startswith("QQuick3DModel")]
+
+    def zeige(self, zustand, **werte):
+        """Zeigt Fahrt A am Ursprung. `werte` ersetzt einzelne Werte der Lage."""
+        lage = zustand.autos[0]
+        neu = list(lage.werte)
+        for stelle, wert in {0: 0.0, 1: 0.0, 5: 0.0, **{int(k[1:]): w for k, w in werte.items()}}.items():
+            neu[stelle] = wert
+        self.bruecke.setzen(replace(zustand, autos=(replace(lage, werte=tuple(neu)), None)))
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)      # Teile des vorigen Fahrzeugs sind sonst noch da
+
+    def test_a25_genau_ein_meter(self):
+        """Gemessen an den gezeichneten Teilen des stehenden Fahrzeugs."""
+        for name in self.FAHRZEUGE:
+            self.stand.rechne(manoever="Lenksprung", fahrzeug=name)
+            fz = self.stand.st.fahrten.a.fahrzeug
+            self.zeige(self.stand.st.takt(0), w2=0.0, w3=0.0, w4=0.0)
+            x = []
+            for teil in self.modelle("auto"):
+                geometrie = teil.property("geometry")
+                if geometrie is not None and geometrie.vertexData().size():
+                    x += [self.ort(teil, grenze.x())[0] for grenze in (geometrie.boundsMin(), geometrie.boundsMax())]
+                elif teil.property("source").toString() == "#Cube" and abs(self.ort(teil)[0]) > 1.5:     # Leuchten
+                    x += [self.ort(teil, ecke)[0] for ecke in (-50, 50)]
+            rund = [t for t in self.modelle("achse") if t.property("source").toString() == "#Sphere"]
+            stangen = [t for t in self.modelle("achse") if t.property("source").toString() == "#Cylinder"]
+            punkte = np.array([self.ort(t) for t in rund])
+            self.assertAlmostEqual(punkte[0][0] - max(x), 1, delta=1e-3, msg=name)
+            self.assertAlmostEqual(min(x) - punkte[-1][0], 1, delta=1e-3, msg=name)
+            soll = [(fz.sp_laengs - a.ort, 0, a.wankzentrum) for a in fz.achsen]
+            np.testing.assert_allclose(punkte[1:-1], soll, atol=1e-3, err_msg=name)
+            for stange, vorn, hinten in zip(stangen, punkte[:-1], punkte[1:], strict=True):     # Qt: Zylinder von -50 bis 50
+                np.testing.assert_allclose([self.ort(stange, y=50), self.ort(stange, y=-50)], [vorn, hinten], atol=1e-3)
+            self.assertEqual({self.frage(t, "materials[0].baseColor").name() for t in rund + stangen},
+                             {Gestaltung.HELL.momentanpolachse})
+
+    def test_a27_der_aufbau_wankt_um_die_achse(self):
+        """Ein Punkt des Aufbaus auf der Achse bleibt beim Wanken in der Mitte. Das Auge im Cockpit macht mit."""
+        anzeige = self.stand.st.anzeige
+        cockpit = next(k for k in anzeige.kameras if k.name == "Cockpit")
+        for name in self.FAHRZEUGE:
+            lauf = self.stand.rechne(manoever="Stationäre Kreisfahrt", fahrzeug=name)
+            fz, auto = lauf.fahrzeug, self.stand.st.wiedergabe.a
+            self.stand.st.setzeZeit(0.9 * lauf.dauer)
+            self.assertGreater(auto.wank, 1.5, name)
+            for verstaerkung in (1, 3):
+                anzeige.setzeVerstaerkung(verstaerkung)
+                self.zeige(self.stand.st.takt(0))
+                aufbau = next(t for t in self.modelle("auto") if t.property("geometry") is not None)
+                am_schwerpunkt = self.ort(aufbau, 0, 0, fz.momentanpolachse.hoehe(fz.sp_laengs) - fz.sp_hoehe)
+                self.assertLess(abs(am_schwerpunkt[1]), 1e-3, name)
+                if verstaerkung == 1:
+                    for achse in fz.achsen:
+                        p = self.ort(aufbau, fz.sp_laengs - achse.ort, 0, achse.wankzentrum - fz.sp_hoehe)
+                        self.assertLess(abs(p[1]), 0.02, (name, achse.ort))
+                    hinten, links, hoch = cockpit.AUGEN[fz.form]
+                    auge = self.ort(aufbau, fz.mitte_vor_schwerpunkt + fz.laenge / 2 - hinten, links, hoch - fz.sp_hoehe)
+                    s, g = cockpit.stellung(auto), np.radians(auto.gier)
+                    dx, dy = s.x - auto.x, s.y - auto.y
+                    kamera = [dx * np.cos(g) + dy * np.sin(g), dy * np.cos(g) - dx * np.sin(g), s.z]
+                    np.testing.assert_allclose(kamera, auge, atol=0.02, err_msg=name)
+
+
+class LagePkw(Lage, unittest.TestCase):
+    FAHRZEUGE = VERBRENNER + ELEKTRO
+
+
+class LageZweiAchsen(Lage, unittest.TestCase):
+    FAHRZEUGE = NUTZFAHRZEUGE[:5]
+
+
+class LageMehrAchsen(Lage, unittest.TestCase):
+    FAHRZEUGE = NUTZFAHRZEUGE[5:]
 
 
 if __name__ == "__main__":

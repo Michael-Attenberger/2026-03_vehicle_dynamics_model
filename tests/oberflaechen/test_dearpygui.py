@@ -174,7 +174,8 @@ class DearPyGui(unittest.TestCase):
         self.assertEqual((auftrag.parameter["tempo"], auftrag.abs_an, auftrag.rechts), (60, False, "Schnee"))
         for text, wert in (("Kräfte an den Rädern", "kraefte"), ("Schwimmwinkel", "schwimmwinkel"),
                            ("Reifenspuren", "spur"), ("Draufsicht dreht mit", "dreht_mit"),
-                           ("Instrumente", "instrumente"), ("Bordcomputer", "bordcomputer")):
+                           ("Instrumente", "instrumente"), ("Bordcomputer", "bordcomputer"),
+                           ("Momentanpolachse", "momentanpolachse")):
             vorher = getattr(a, wert)
             self.schalte(text, not vorher)
             self.assertEqual(getattr(a, wert), not vorher, text)
@@ -228,8 +229,10 @@ class DearPyGui(unittest.TestCase):
         self.laufen(lambda: st.takt(0).autos[0].werte[6] > 1)
         st.anzeige.setzeInstrumente(True)
         st.anzeige.setzeBordcomputer(False)
-        self.taste(dpg.mvKey_I, dpg.mvKey_B)
-        self.assertEqual((st.anzeige.instrumente, st.anzeige.bordcomputer, st.live.laeuft), (False, True, True))
+        st.anzeige.setzeMomentanpolachse(False)
+        self.taste(dpg.mvKey_I, dpg.mvKey_B, dpg.mvKey_M)
+        self.assertEqual((st.anzeige.instrumente, st.anzeige.bordcomputer, st.anzeige.momentanpolachse, st.live.laeuft),
+                         (False, True, True, True))
         self.taste(dpg.mvKey_Escape)
         self.assertFalse(st.live.laeuft)
         self.taste(dpg.mvKey_I)

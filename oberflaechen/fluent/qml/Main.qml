@@ -19,7 +19,7 @@ ApplicationWindow {
 
     // Beim freien Fahren fängt die Brücke die Tasten selbst ab
     Repeater {
-        model: ["1", "2", "3", "4", "5", "6", "7", "8", "I", "B", "Space", "Left", "Right"]
+        model: ["1", "2", "3", "4", "5", "6", "7", "8", "I", "B", "M", "Space", "Left", "Right"]
         Item {
             required property string modelData
             Shortcut { sequence: modelData; autoRepeat: modelData.length > 1 && modelData !== "Space"; onActivated: steuerung.taste(modelData) }

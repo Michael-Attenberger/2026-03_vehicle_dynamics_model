@@ -1,12 +1,12 @@
 # UML-Diagramme: Fahrdynamik-Modell
 
-Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.5 vom 02.01.2027, **freigegeben und gebaut**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 ## Lesehilfe
 
 - **Anzeigen:** GitHub zeigt die Diagramme direkt an, VS Code in der Markdown-Vorschau. Ein Zusatzprogramm ist nicht nötig.
 - **Bearbeiten:** Die Diagramme sind Text in der Schreibweise Mermaid. Es gibt keine Bilddateien, die veralten können.
-- **Stand:** Die Diagramme zeigen das fertige Programm 2.4 und sind mit dem Code verglichen (Prüfung C6). Was sich seit Version 2.3 geändert hat, steht in der Liste [Neu in Version 2.4](#neu-in-version-24).
+- **Stand:** Die Diagramme zeigen das fertige Programm 2.5 und sind mit dem Code verglichen (Prüfung C6). Was sich seit Version 2.4 geändert hat, steht in der Liste [Neu in Version 2.5](#neu-in-version-25).
 - **Auswahl:** Jede Klasse kommt vor. Bei Werten und Methoden ist nur gezeigt, was für das Verständnis wichtig ist.
 - **«abstract»** steht für eine Oberklasse, von der es keine eigenen Objekte gibt. Methoden in Schrägschrift muss jede Unterklasse selbst ausfüllen.
 - **Schrägstrich vor einem Namen**, zum Beispiel `/tempo`: Der Wert wird berechnet und nicht gespeichert.
@@ -39,6 +39,15 @@ Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Gehört zu
 | [U23](#u23-objekte-des-lkw-8x4) | Objekte: Lkw 8x4 | Wie sieht ein bestimmter Lkw im Programm aus? |
 
 Kontext, Komponenten, Pakete und Verteilung stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+### Neu in Version 2.5
+
+| Diagramm | Neu oder geändert |
+|---|---|
+| U1 | Fall F12 mit Momentanpolachse und Taste M |
+| U4 | `Anzeige` und `Bildzustand` mit dem Schalter `momentanpolachse`, `Farben` mit der roten Farbe |
+| U5 | QML-Baustein `Momentanpolachse`, `Ansicht` mit dritter Ebene, `Fahrzeugform` nennt ihre Enden |
+| U22 | Klasse `Momentanpolachse`, `Fahrzeug` liefert sie |
 
 ### Neu in Version 2.4
 
@@ -87,7 +96,7 @@ flowchart LR
         F9(["F9 Eigenes Fahrzeug sichern"])
         F10(["F10 Freie Fahrt wiederholen"])
         F11(["F11 Oberfläche und<br/>Farbschema wählen"])
-        F12(["F12 Instrumente und Bordcomputer<br/>ein- und ausblenden"])
+        F12(["F12 Instrumente, Bordcomputer und<br/>Momentanpolachse ein- und ausblenden"])
     end
 
     V --- F1
@@ -123,7 +132,7 @@ flowchart LR
 | F9 | Name eingeben, „Sichern“ | Fahrzeug erscheint in der Auswahl | Meldung, wenn der Name fehlt oder vergeben ist | S2 |
 | F10 | „Als Fahrt B wiederholen“ | gleiche Lenk- und Pedaleingaben mit anderem Fahrzeug oder anderer Fahrbahn | wie F3 | S3 |
 | F11 | Startbefehl mit `--oberflaeche`, Schalter „Dunkel“ | gewählte Variante, hell oder dunkel | Fehlt eine Bibliothek, nennt die Meldung den Befehl zum Installieren | M20, M21 |
-| F12 | Schalter „Instrumente“ oder „Bordcomputer“, Taste I oder B | Anzeige im Bild erscheint oder verschwindet sofort | – | M22, M23 |
+| F12 | Schalter „Instrumente“, „Bordcomputer“ oder „Momentanpolachse“ **(2.5)**, Taste I, B oder M | Anzeige im Bild erscheint oder verschwindet sofort | – | M22, M23, M27 |
 
 ## U2 Klassen des Rechenkerns
 
@@ -475,6 +484,7 @@ classDiagram
         +vier : bool
         +kraefte, spur, schwimmwinkel : bool
         +instrumente, bordcomputer : bool
+        +momentanpolachse : bool
         +verstaerkung : 1, 2 oder 3
         +waehleKamera(bild, nummer)
         +umschalten(bild)
@@ -590,6 +600,7 @@ classDiagram
         +umgefallen : je Pylone
         +kraefte, schwimmwinkel, spur : bool
         +instrumente, bordcomputer : bool
+        +momentanpolachse : bool
         +verstaerkung : int
     }
     class Instrumentenwerte {
@@ -651,6 +662,7 @@ classDiagram
     class Farben {
         <<unveränderlich>>
         +fahrt_a, fahrt_b, akzent : str
+        +momentanpolachse : rot
         +raeder : 4 Farben, je Diagramm
     }
 
@@ -759,6 +771,10 @@ classDiagram
         <<QML, 3D>>
         Pfeile und Schwimmwinkel
     }
+    class Momentanpolachse {
+        <<QML, 3D>>
+        rote Linie, ein Punkt je Achse
+    }
     class Pfeil {
         <<QML, 3D>>
         +laenge : real
@@ -776,6 +792,7 @@ classDiagram
         +fuer(fahrzeug)$ Unterklasse
         +leuchten(fahrzeug)*
         +lenkrad(fahrzeug)*
+        +enden(fahrzeug) vorn und hinten
         +teil : Blech, Glas, Aufbau …
     }
     class Karosserie {
@@ -813,9 +830,11 @@ classDiagram
     SzenenBruecke *-- "2" AutoBruecke : A und B
     Szene ..> SzenenBruecke : liest Werte
     Auto ..> AutoBruecke : liest Lage
-    Ansicht *-- "2" KameraRig
+    Ansicht *-- "3" KameraRig : eine je Ebene
     Ansicht ..> Szene : zeigt
     Ansicht ..> Kraefte : zeigt darüber
+    Ansicht *-- "1" Momentanpolachse : ganz oben
+    Momentanpolachse ..> AutoBruecke : liest Punkte
     Szene *-- "2" Auto : A und B
     Kraefte *-- Pfeil
     Netz <|-- Fahrzeugform
@@ -833,6 +852,7 @@ classDiagram
 ```
 
 - Die Kraftpfeile liegen in einer eigenen Ebene über dem Auto. So verdeckt die Karosserie sie nicht.
+- Die `Momentanpolachse` liegt in einer weiteren Ebene darüber. So verdecken die Pfeile sie nicht. `Auto` dreht den Aufbau um diese Achse. **(2.5)**
 - `Auto` zeichnet so viele Räder, wie in der `Autolage` stehen. Bei Zwillingsreifen sind es zwei Reifen nebeneinander, die sich gemeinsam drehen.
 - `Karosserie` und `Nutzfahrzeug` bauen nur die Formen, die in ihrer Tabelle stehen, und bleiben sonst leer. `Auto` fragt deshalb nicht, welches Fahrzeug gerade fährt. **(2.4)**
 - Instrumente und Bordcomputer gehören zur `Bildwand`. Deshalb sind sie in allen drei Oberflächen, in PNG und Video gleich. Die `Bildwand` entscheidet auch, ob der Platz für Zeiger reicht.
@@ -1804,7 +1824,16 @@ classDiagram
         +/stellgroessen : Regler und Grenzen
         +/wirksamer_radstand : float
         +/eigenlenkgradient : float
+        +/momentanpolachse : Momentanpolachse
         +mit_reglern(werte) Fahrzeug
+    }
+    class Momentanpolachse {
+        <<unveränderlich>>
+        +UEBERSTAND : 1 m
+        +punkte : Ort und Höhe je Achse
+        +aus(achsen)$ Momentanpolachse
+        +hoehe(ort) float
+        +linie(front, heck) Punkte mit Enden
     }
     class Fahrzeugachse {
         <<unveränderlich>>
@@ -1856,6 +1885,8 @@ classDiagram
 
     Fahrzeugkatalog o-- "16" Fahrzeug
     Fahrzeug *-- "2..4" Fahrzeugachse
+    Fahrzeug ..> Momentanpolachse : erzeugt
+    Momentanpolachse ..> Fahrzeugachse : liest wankzentrum
     Fahrzeug --> "1" Fahrzeugart
     Fahrzeug *-- "1" Antriebsdaten
     Fahrzeugmodell --> "1" Fahrzeug
@@ -1868,6 +1899,7 @@ classDiagram
 ```
 
 - **Name:** Die Klasse heißt `Fahrzeugachse`, weil `Achse` im Programm schon die Achse eines Diagramms ist ([U14](#u14-klassen-der-kameras-und-diagramme)).
+- **Momentanpolachse (2.5):** `punkte` sind Ort und `wankzentrum` jeder Achse. `linie` verlängert sie vorn und hinten mit gleicher Neigung. Dieselbe Höhe benutzen `Auto` und `Cockpitkamera` als Drehpunkt des Aufbaus.
 - **Keine Unterklassen für Lkw:** Pkw, Transporter und Lkw rechnen gleich und unterscheiden sich nur in Zahlen. Deshalb sind sie drei Objekte einer Klasse (Entscheidung E28 in der [Architektur](ARCHITEKTUR.md#9-entscheidungen)).
 - **Regler:** „Federn vorn“ ändert alle Achsen mit `vorn`, „Federn hinten“ alle übrigen. Dabei entstehen neue Achsen und ein neues Fahrzeug, das Original bleibt erhalten.
 - **Bremskraft:** `bremsanteile` ist beim Pkw fest 70 zu 30. Bei Transporter und Lkw folgt sie aus den Achslasten beim Bremsen.

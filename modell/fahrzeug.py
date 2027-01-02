@@ -15,6 +15,7 @@ from .antrieb import Antriebsdaten, Verbrennerdaten
 from .einheiten import G, KMH
 from .elektroantrieb import Elektrodaten
 from .fahrzeugart import FAHRZEUGARTEN, Fahrzeugart
+from .momentanpol import Momentanpolachse
 from .stellgroesse import Auswahl, Stellgroesse
 
 
@@ -137,6 +138,11 @@ class Fahrzeug:
     def mitte_vor_schwerpunkt(self):
         """Abstand der Fahrzeugmitte vom Schwerpunkt in m, positiv nach vorn."""
         return self.sp_laengs - self.mitte
+
+    @property
+    def momentanpolachse(self):
+        """Linie durch die Momentanpole aller Achsen. Um sie neigt sich der Aufbau."""
+        return Momentanpolachse.aus(self.achsen)
 
     # --- Regler ---
     @property

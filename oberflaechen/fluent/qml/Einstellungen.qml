@@ -77,6 +77,10 @@ ColumnLayout {
                 Schalter { text: "Reifenspuren"; an: steuerung.spur; onGeschaltet: (an) => steuerung.schalte("Spur", an) }
                 Schalter { text: "Instrumente"; an: steuerung.instrumente; onGeschaltet: (an) => steuerung.schalte("Instrumente", an) }
                 Schalter { text: "Bordcomputer"; an: steuerung.bordcomputer; onGeschaltet: (an) => steuerung.schalte("Bordcomputer", an) }
+                Schalter {
+                    text: "Momentanpolachse"
+                    an: steuerung.momentanpolachse; onGeschaltet: (an) => steuerung.schalte("Momentanpolachse", an)
+                }
                 Schalter { text: "Draufsicht dreht mit"; an: steuerung.drehtMit; onGeschaltet: (an) => steuerung.schalte("DrehtMit", an) }
                 RowLayout {
                     Text { Layout.fillWidth: true; text: "Neigung"; font.pixelSize: Stil.normal; color: Stil.text }

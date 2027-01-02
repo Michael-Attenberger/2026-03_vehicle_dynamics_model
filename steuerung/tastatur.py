@@ -24,6 +24,8 @@ class Tastatur:
             st.anzeige.setzeInstrumente(not st.anzeige.instrumente)
         elif name == "B":
             st.anzeige.setzeBordcomputer(not st.anzeige.bordcomputer)
+        elif name == "M":
+            st.anzeige.setzeMomentanpolachse(not st.anzeige.momentanpolachse)
         elif st.live.laeuft:
             return False
         elif name == "Space":

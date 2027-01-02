@@ -25,8 +25,11 @@ Node {
         roughness: 0.6
     }
 
-    // Aufbau: federt, nickt und wankt um den Schwerpunkt
+    // Aufbau: federt, nickt um den Schwerpunkt und wankt um die Momentanpolachse.
+    // Der Schwerpunkt liegt über ihr und rückt deshalb beim Wanken zur Seite.
     Node {
+        readonly property real ueber: (auto.masse.schwerpunkt ?? 0.5) - (auto.masse.drehpunkt ?? 0.5)
+        y: -ueber * Math.sin(auto.w[3] * auto.verstaerkung * Math.PI / 180)
         z: (auto.masse.schwerpunkt ?? 0.5) + auto.w[2]
         eulerRotation.y: auto.w[4] * auto.verstaerkung
         Node {

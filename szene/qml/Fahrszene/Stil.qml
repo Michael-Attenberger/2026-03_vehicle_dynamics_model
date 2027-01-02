@@ -24,6 +24,7 @@ QtObject {
     readonly property color seitenkraft: farben.seitenkraft
     readonly property color fahrzeugachse: farben.fahrzeugachse
     readonly property color fahrtrichtung: farben.fahrtrichtung
+    readonly property color momentanpolachse: farben.momentanpolachse
     readonly property var raeder: farben.raeder            // vordere Achse links und rechts, hintere Achse links und rechts
     readonly property int klein: gestaltung.schrift[0]
     readonly property int normal: gestaltung.schrift[1]

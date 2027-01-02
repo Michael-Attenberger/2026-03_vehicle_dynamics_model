@@ -78,9 +78,9 @@ class Cockpitkamera(Kamera):
         fz, nick, wank = auto.fahrzeug, radians(auto.nick), radians(auto.wank)
         hinten, links, hoch = self.AUGEN[fz.form]
         vor = fz.mitte_vor_schwerpunkt + fz.laenge / 2 - hinten
-        # Das Auge dreht sich mit dem Aufbau um den Schwerpunkt
+        # Das Auge neigt sich mit dem Aufbau: seitlich um die Momentanpolachse, nach vorn und hinten um den Schwerpunkt
         ueber = hoch - fz.sp_hoehe
-        x, y = self._neben(auto, vor + ueber * sin(nick), links - ueber * sin(wank))
+        x, y = self._neben(auto, vor + ueber * sin(nick), links - (hoch - fz.momentanpolachse.hoehe(fz.sp_laengs)) * sin(wank))
         z = fz.sp_hoehe + auto.z + ueber - vor * sin(nick) + links * sin(wank)
         return Kamerastellung(x, y, z, auto.gier, -auto.nick - 5.0, auto.wank, 0.0, 62.0)
 

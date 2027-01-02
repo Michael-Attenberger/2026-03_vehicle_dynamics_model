@@ -1,10 +1,10 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A4, A7, A18, A20 und A24 im Fenster der Standard-Variante. Öffnet kurz ein Fenster."""
+"""Abnahme A4, A7, A18, A20, A24 und A26 im Fenster der Standard-Variante. Öffnet kurz ein Fenster."""
 import time
 import unittest
 
-from PySide6.QtCore import QCoreApplication, QEvent, Qt, QTimer, qInstallMessageHandler
+from PySide6.QtCore import QCoreApplication, QEvent, QPointF, QRectF, Qt, QTimer, qInstallMessageHandler
 from PySide6.QtGui import QKeyEvent
 
 from oberflaechen.fluent import FluentOberflaeche
@@ -66,6 +66,11 @@ class Fluent(unittest.TestCase):
         art = QEvent.Type.KeyPress if unten else QEvent.Type.KeyRelease
         QCoreApplication.sendEvent(self.fenster, QKeyEvent(art, taste, Qt.KeyboardModifier.NoModifier))
 
+    def halte(self, taste, bedingung):
+        """Hält die Taste, bis die Bedingung gilt. Schiebt sich das Fenster einer anderen Prüfung davor, lässt das Programm
+        alle Tasten los. Deshalb wird immer wieder gedrückt."""
+        self.laufen(lambda: self.taste(taste) or bedingung())
+
     def kurztaste(self, name):
         """Löst das `Shortcut` dieser Taste aus. Mit echten Tasten ginge das nur, solange kein anderes Fenster vorn ist."""
         frage = QKeyEvent(QEvent.Type.ShortcutOverride, Qt.Key[f"Key_{name}"], Qt.KeyboardModifier.NoModifier)
@@ -108,15 +113,15 @@ class Fluent(unittest.TestCase):
         st = self.st
         self.stand.manoever("Freies Fahren")
         st.hauptknopf()
-        self.taste(Qt.Key.Key_Up)
-        self.laufen(lambda: st.wiedergabe.a.lage.werte[7] > 10)
-        self.taste(Qt.Key.Key_A)
-        self.laufen(lambda: st.wiedergabe.a.lage.werte[6] > 1)
+        self.halte(Qt.Key.Key_Up, lambda: st.wiedergabe.a.lage.werte[7] > 10)
+        self.halte(Qt.Key.Key_A, lambda: st.wiedergabe.a.lage.werte[6] > 1)
         self.taste(Qt.Key.Key_A, False)
         self.laufen(lambda: abs(st.wiedergabe.a.lage.werte[6]) < 0.5)
-        for an in (not st.anzeige.bordcomputer, st.anzeige.bordcomputer):
-            self.kurztaste("B")
-            self.assertEqual((st.anzeige.bordcomputer, st.live.laeuft), (an, True))
+        for taste, schalter in (("B", "bordcomputer"), ("M", "momentanpolachse")):
+            vorher = getattr(st.anzeige, schalter)
+            for an in (not vorher, vorher):
+                self.kurztaste(taste)
+                self.assertEqual((getattr(st.anzeige, schalter), st.live.laeuft), (an, True))
         self.taste(Qt.Key.Key_Escape)
         self.assertFalse(st.live.laeuft)
         self.rechne("B")
@@ -145,6 +150,50 @@ class Fluent(unittest.TestCase):
         self.kurztaste("B")
         self.assertEqual((anzeige.instrumente, anzeige.bordcomputer), (True, False))
         self.assertEqual((len(self.elemente("Instrumente_")), len(self.elemente("Bordcomputer_"))), (1, 0))
+
+    def flaechen(self):
+        """Name und Fläche aller Teile, die über den 3D-Bildern liegen."""
+        offen, gefunden = [e for e in self.elemente("Bildwand_")], []
+        while offen:
+            e = offen.pop()
+            if e.isVisible() and e.opacity():
+                name = e.objectName() or e.metaObject().className()
+                if name == "legende" or "Schild" in name or name.startswith(("Instrumente_", "Bordcomputer_", "Auswahl_")):
+                    gefunden.append((name, QRectF(e.mapToScene(QPointF(0, 0)), e.size()).adjusted(1, 1, -1, -1)))
+                else:
+                    offen += e.childItems()
+        return gefunden
+
+    def test_a26_momentanpolachse(self):
+        """Schalter und Taste wirken sofort. Die Legende überdeckt nichts, auch nicht im kleinsten Fenster."""
+        anzeige, groesse = self.st.anzeige, self.fenster.size()
+        self.stand.manoever("Doppelter Spurwechsel")
+        self.rechne("A")
+        ebenen = len(self.elemente("QQuick3DViewport"))
+        self.assertFalse(anzeige.momentanpolachse)
+        self.schalte("Momentanpolachse")
+        self.assertTrue(anzeige.momentanpolachse)
+        self.assertEqual(len(self.elemente("QQuick3DViewport")), ebenen + 4)        # eine Ebene mehr je Bild
+        anzeige.setzeVerstaerkung(3)
+        anzeige.setzeBordcomputer(True)
+        for breite, hoehe in ((1100, 700), (1440, 820)):
+            self.fenster.resize(breite, hoehe)
+            for vier in (True, False):
+                anzeige.setzeVier(vier)
+                self.laufen()
+                self.laufen()
+                teile = self.flaechen()
+                self.assertLessEqual({"legende", "Instrumente", "Bordcomputer"}, {name.split("_")[0] for name, _ in teile})
+                for i, (name, flaeche) in enumerate(teile):
+                    for anderer, zweite in teile[i + 1:]:
+                        self.assertFalse(flaeche.intersects(zweite), (breite, vier, name, anderer))
+        self.fenster.resize(groesse)
+        anzeige.setzeVier(True)
+        anzeige.setzeVerstaerkung(1)
+        anzeige.setzeBordcomputer(False)
+        self.kurztaste("M")
+        self.assertFalse(anzeige.momentanpolachse)
+        self.assertEqual(len(self.elemente("QQuick3DViewport")), ebenen)
 
     def test_rekuperation_nur_bei_elektroautos(self):
         einstellungen = self.st.einstellungen

@@ -1,6 +1,6 @@
 # SPDX-FileCopyrightText: 2027 Michael Attenberger
 # SPDX-License-Identifier: GPL-3.0-only
-"""Abnahme A1 bis A4, A19, A20, A22, A23, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
+"""Abnahme A1 bis A4, A19, A20, A22, A23, A26, A27, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
 import csv
 import unittest
 
@@ -40,6 +40,17 @@ class Kameras(unittest.TestCase):
         cockpit = self.kameras["Cockpit"].stellung(self.auto)
         self.assertAlmostEqual(cockpit.rollen, vorher["Cockpit"].rollen + 4)
         self.assertAlmostEqual(cockpit.neigung, vorher["Cockpit"].neigung - 3)
+
+    def test_a27_cockpit_dreht_sich_um_die_momentanpolachse(self):
+        fz, auge = self.auto.fahrzeug, self.kameras["Cockpit"]
+        self.auto.wank = self.auto.nick = 0.0
+        gerade = auge.stellung(self.auto)
+        self.auto.wank = 4.0
+        geneigt = auge.stellung(self.auto)
+        g, hoch = np.radians(self.auto.gier), gerade.z - self.auto.z - fz.momentanpolachse.hoehe(fz.sp_laengs)
+        nach_links = -(geneigt.x - gerade.x) * np.sin(g) + (geneigt.y - gerade.y) * np.cos(g)
+        self.assertAlmostEqual(nach_links, -hoch * np.sin(np.radians(4)), places=6)
+        self.assertGreater(hoch, fz.sp_hoehe)
 
     def test_draufsicht_dreht_mit(self):
         self.assertEqual(self.kameras["Draufsicht"].stellung(self.auto).drehung, 90)
@@ -82,7 +93,8 @@ class Kameras(unittest.TestCase):
 
 
 class GanzImBild(unittest.TestCase):
-    """A22: Alle Ecken jedes Fahrzeugs liegen im Bild, auch wenn es neben einem viel kleineren fährt."""
+    """A22: Alle Ecken jedes Fahrzeugs liegen im Bild, auch wenn es neben einem viel kleineren fährt.
+    A26: Von der Seite sind auch beide Enden der Momentanpolachse zu sehen."""
     SEITEN = 1.5                                                         # Breite zu Höhe, schmaler ist kein Bild
 
     def ecken(self, auto):
@@ -93,6 +105,14 @@ class GanzImBild(unittest.TestCase):
                     a, b = fz.mitte_vor_schwerpunkt + vor * fz.laenge, links * fz.breite
                     yield np.array([auto.x + a * np.cos(gier) - b * np.sin(gier), auto.y + a * np.sin(gier) + b * np.cos(gier),
                                     hoch])
+
+    @staticmethod
+    def polachse(auto):
+        """Punkte der Momentanpolachse in der Szene. Die sichtbaren Enden liegen höchstens 3 cm weiter außen."""
+        fz, gier = auto.fahrzeug, np.radians(auto.gier)
+        for ort, hoehe in fz.momentanpolachse.linie(fz.mitte - fz.laenge / 2 - 0.035, fz.mitte + fz.laenge / 2 + 0.035):
+            vor = fz.sp_laengs - ort
+            yield np.array([auto.x + vor * np.cos(gier), auto.y + vor * np.sin(gier), hoehe])
 
     def im_bild(self, s, punkt):
         """Anteil der halben Bildbreite und Bildhöhe, 1 ist der Rand."""
@@ -122,6 +142,9 @@ class GanzImBild(unittest.TestCase):
                     stellung = kamera.stellung(st.wiedergabe.a)
                     weit = max(self.im_bild(stellung, ecke) for auto in autos for ecke in self.ecken(auto))
                     self.assertLess(weit, 1.0, (name, kamera.name, zeit))
+                if kamera.name == "Seite":
+                    weit = max(self.im_bild(kamera.stellung(st.wiedergabe.a), p) for p in self.polachse(st.wiedergabe.a))
+                    self.assertLess(weit, 1.0, (name, "Momentanpolachse", zeit))
 
 
 class Instrumente(unittest.TestCase):
@@ -219,6 +242,26 @@ class Instrumente(unittest.TestCase):
         self.assertEqual(sichtbar(), (False, True))
         self.assertTrue(st.live.laeuft)
         self.assertGreater(bild.autos[0].instrumente.zweiter, 50)        # kW bei Vollgas
+        st.live.beenden()
+
+
+class Momentanpolachse(unittest.TestCase):
+    def test_a26_schalter_und_taste(self):
+        stand = Stand(self)
+        st = stand.st
+        stand.rechne(manoever="Lenksprung")
+        sichtbar = lambda: st.takt(0).momentanpolachse
+        self.assertFalse(sichtbar())                                     # so startet das Programm
+        st.anzeige.setzeMomentanpolachse(True)
+        self.assertTrue(sichtbar())
+        self.assertTrue(st.tastatur.taste("M"))
+        self.assertFalse(sichtbar())
+        st.tastatur.taste("M", False)
+        self.assertFalse(sichtbar())                                     # Loslassen bewirkt nichts
+        stand.manoever("Freies Fahren")
+        st.hauptknopf()
+        st.tastatur.taste("M")
+        self.assertEqual((sichtbar(), st.live.laeuft), (True, True))
         st.live.beenden()
 
 

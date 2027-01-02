@@ -12,10 +12,12 @@ Item {
     property int bild: 0                             // welche der gezeigten Kameras
     property bool legende: false
     property bool beschriftet: true                  // Name der Kamera im Bild
+    property real schilderAb: 44                     // Höhe der Schilder in der Mitte, wenn oben kein Platz ist
     property real teiler: 1                          // Bildpunkte je Punkt, wenn ohne Fenster gezeichnet wird
     property Component bedienung                     // Bedienelemente der Oberfläche über dem Bild
     readonly property var kamera: szenenBruecke.kameras[bild] ?? { name: "", stellung: [0, 0, 1, 0, -10, 0, 9, 40], pfeile: false }
     readonly property bool pfeile: kamera.pfeile && (szenenBruecke.kraefte || szenenBruecke.schwimmwinkel)
+    readonly property bool polachse: kamera.pfeile && szenenBruecke.momentanpolachse
     readonly property bool knapp: height < 150        // sehr niedriges Bild: Schilder rücken an den Rand
     readonly property int rand: knapp ? 4 : 8
     clip: true
@@ -59,6 +61,22 @@ Item {
         KameraRig { id: rig2; stellung: ansicht.kamera.stellung }
     }
 
+    View3D {
+        // Eigene Ebene ganz oben, sonst verdecken die Pfeile am Boden das vordere Ende der Achse
+        visible: ansicht.polachse
+        anchors.fill: parent
+        explicitTextureWidth: ansicht.teiler > 1 ? Math.round(width * ansicht.teiler) : 0
+        explicitTextureHeight: ansicht.teiler > 1 ? Math.round(height * ansicht.teiler) : 0
+        camera: rig3.kamera
+        environment: SceneEnvironment {
+            backgroundMode: SceneEnvironment.Transparent
+            antialiasingMode: szenenBruecke.guete > 0 ? SceneEnvironment.MSAA : SceneEnvironment.NoAA
+            antialiasingQuality: SceneEnvironment.High
+        }
+        KameraRig { id: rig3; stellung: ansicht.kamera.stellung }
+        Momentanpolachse {}
+    }
+
     component Schild: Rectangle {
         property alias text: beschriftung.text
         property alias schrift: beschriftung
@@ -72,8 +90,14 @@ Item {
     Schild { visible: ansicht.beschriftet; x: ansicht.rand; y: ansicht.rand; text: ansicht.kamera.name }
 
     Column {
-        // In schmalen Bildern unter den Namen der Kamera rücken
-        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: ansicht.width < 760 ? 44 : 8 }
+        // Oben stehen links die Kamera und rechts die Legende. Ist dazwischen zu wenig Platz, rücken die Schilder darunter.
+        // Im kleinen Bild mit Legende würden sie dort Auto oder Instrumente verdecken. Dann zeigen sie nur die anderen Bilder.
+        readonly property real mitte: (ansicht.width - width) / 2
+        readonly property real grenze: legende.visible ? legende.x - 4 : ansicht.width
+        readonly property bool daneben: mitte > 160 && mitte + width <= grenze
+        x: Math.min(mitte, grenze - width)
+        y: daneben ? 8 : ansicht.schilderAb
+        opacity: daneben || !legende.visible || ansicht.height > 260 ? 1 : 0
         spacing: 4
         Schild {
             visible: szenenBruecke.verstaerkung > 1
@@ -97,35 +121,43 @@ Item {
         }
     }
 
-    // Legende der Pfeile, immer hell, weil auch das 3D-Bild immer hell ist
+    // Legende der Pfeile und der Momentanpolachse, immer hell, weil auch das 3D-Bild immer hell ist
     Rectangle {
-        visible: ansicht.legende && ansicht.pfeile
+        id: legende
+        objectName: "legende"
+        visible: ansicht.legende && (ansicht.pfeile || ansicht.polachse)
         anchors { right: parent.right; top: parent.top; margins: ansicht.rand }
         width: spalte.implicitWidth + (ansicht.knapp ? 10 : 16); height: spalte.implicitHeight + (ansicht.knapp ? 4 : 12)
         radius: 4; color: "#e8ffffff"
-        Grid {
+        component Zeile: Row {
+            property color farbe
+            property string name
+            spacing: 6
+            Rectangle { width: 16; height: 4; radius: 2; color: parent.farbe; anchors.verticalCenter: parent.verticalCenter }
+            Text { text: parent.name; font.pixelSize: Stil.klein; color: Stil.hell.text }
+        }
+        Column {
             id: spalte
             anchors.centerIn: parent
-            columns: ansicht.height < 500 ? 2 : 1     // in niedrigen Bildern nebeneinander
-            columnSpacing: ansicht.knapp ? 6 : 12; rowSpacing: ansicht.knapp ? 0 : 2
-            component Zeile: Row {
-                property color farbe
-                property string name
-                spacing: 6
-                Rectangle { width: 16; height: 4; radius: 2; color: parent.farbe; anchors.verticalCenter: parent.verticalCenter }
-                Text { text: parent.name; font.pixelSize: Stil.klein; color: Stil.hell.text }
+            spacing: ansicht.knapp ? 0 : 2
+            Grid {
+                visible: ansicht.pfeile
+                columns: ansicht.height < 500 ? 2 : 1     // in niedrigen Bildern nebeneinander
+                columnSpacing: ansicht.knapp ? 6 : 12; rowSpacing: spalte.spacing
+                Zeile { visible: szenenBruecke.kraefte; farbe: Stil.radlast; name: "Radlast" }
+                Zeile { visible: szenenBruecke.kraefte; farbe: Stil.laengskraft; name: "Längskraft" }
+                Zeile { visible: szenenBruecke.kraefte; farbe: Stil.seitenkraft; name: "Seitenkraft" }
+                Text {
+                    readonly property string kraft: szenenBruecke.buehne.kraftJeMeter ?? 5000
+                    visible: szenenBruecke.kraefte
+                    text: "1 m Pfeil = " + (kraft.length > 4 ? kraft.slice(0, -3) + " " + kraft.slice(-3) : kraft) + " N"
+                    font.pixelSize: Stil.klein; color: Stil.hell.text_leise
+                }
+                Zeile { visible: szenenBruecke.schwimmwinkel; farbe: Stil.fahrzeugachse; name: "Fahrzeugachse" }
+                Zeile { visible: szenenBruecke.schwimmwinkel; farbe: Stil.fahrtrichtung; name: "Fahrtrichtung" }
             }
-            Zeile { visible: szenenBruecke.kraefte; farbe: Stil.radlast; name: "Radlast" }
-            Zeile { visible: szenenBruecke.kraefte; farbe: Stil.laengskraft; name: "Längskraft" }
-            Zeile { visible: szenenBruecke.kraefte; farbe: Stil.seitenkraft; name: "Seitenkraft" }
-            Text {
-                readonly property string kraft: szenenBruecke.buehne.kraftJeMeter ?? 5000
-                visible: szenenBruecke.kraefte
-                text: "1 m Pfeil = " + (kraft.length > 4 ? kraft.slice(0, -3) + " " + kraft.slice(-3) : kraft) + " N"
-                font.pixelSize: Stil.klein; color: Stil.hell.text_leise
-            }
-            Zeile { visible: szenenBruecke.schwimmwinkel; farbe: Stil.fahrzeugachse; name: "Fahrzeugachse" }
-            Zeile { visible: szenenBruecke.schwimmwinkel; farbe: Stil.fahrtrichtung; name: "Fahrtrichtung" }
+            // Eigene Zeile: Der lange Name würde sonst die erste Spalte verbreitern
+            Zeile { visible: szenenBruecke.momentanpolachse; farbe: Stil.momentanpolachse; name: "Momentanpolachse" }
         }
     }
 

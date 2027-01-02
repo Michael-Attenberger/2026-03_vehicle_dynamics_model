@@ -27,6 +27,7 @@ Item {
             width: wand.bildbreite; height: wand.bildhoehe
             szene: wand.szene; kraefte: wand.kraefte
             legende: index === 0
+            schilderAb: !wand.vier && lage.oben ? lage.y + lage.height + 4 : 44
             beschriftet: wand.beschriftet
             bedienung: wand.bedienung
             teiler: wand.teiler
@@ -55,6 +56,7 @@ Item {
         }
         return wert
     }
+    readonly property int zeile: szenenBruecke.momentanpolachse ? 16 : 0        // Mit ihr ist die Legende eine Zeile höher
     Repeater {
         id: pulte
         model: [szenenBruecke.A, szenenBruecke.B]
@@ -66,7 +68,7 @@ Item {
             readonly property real unten: wand.bildhoehe - wand.rand
             // Am oberen Rand stehen die Kamera und das Schild oder, bei einem Bild rechts, die Legende
             readonly property real kopf: wand.vier ? 46 : !index && lage.oben ? lage.y + lage.height + 4
-                                         : index && szenenBruecke.kameras[0]?.pfeile ? 72 : 46
+                                         : index && szenenBruecke.kameras[0]?.pfeile ? 72 + wand.zeile : 46
             readonly property real frei: unten - kopf - tafel.listenhoehe          // Höhe über dem Bordcomputer
             readonly property real seitlich: wand.bildbreite / 2 - 0.24 * wand.bildhoehe - wand.rand - tafel.listenbreite
             function ort(breite) {
@@ -104,7 +106,7 @@ Item {
         visible: szenenBruecke.A.da
         x: oben || !satzbreite ? wand.rand : wand.vier ? bis - width : Math.max(von, Math.min(bis - width, (wand.width - width) / 2))
         y: !oben ? wand.bildhoehe - height - wand.rand
-           : width + wand.rand > wand.bildbreite - 240 ? 74 : 46      // rechts oben steht die Legende
+           : width + wand.rand > wand.bildbreite - 240 ? 74 + wand.zeile : 46      // rechts oben steht die Legende
         schrift.font.pixelSize: wand.knapp ? Stil.klein : Stil.normal
         text: (szenenBruecke.instrumente ? "" : Math.round(szenenBruecke.A.werte[7]) + " km/h  ·  ") + "Schwimmwinkel "
               + (Math.round(szenenBruecke.A.werte[8] * 10) / 10 + 0).toFixed(1).replace(".", ",").replace("-", "−")

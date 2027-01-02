@@ -111,7 +111,7 @@ class Wiedergabe:
                 tuple((lauf.strecke.beruehrt_um <= self.zeit).tolist()) if lauf else (),
                 None if self.live else self.zeit * self.JE_SEKUNDE,
                 anzeige.kraefte, anzeige.schwimmwinkel, anzeige.spur, anzeige.verstaerkung, anzeige.instrumente,
-                anzeige.bordcomputer, self._buehne, self._spuren)
+                anzeige.bordcomputer, anzeige.momentanpolachse, self._buehne, self._spuren)
             self._bildstand = anzeige.stand
         return self._bild
 

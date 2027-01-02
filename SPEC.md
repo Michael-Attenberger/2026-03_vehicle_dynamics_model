@@ -1,6 +1,6 @@
 # SPEC: Fahrdynamik-Modell für Pkw, Transporter und Lkw mit 3D-Animation
 
-Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
+Version 2.5 vom 02.01.2027, **freigegeben und gebaut** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
 
 | Version | Datum | Inhalt |
 |---|---|---|
@@ -10,6 +10,7 @@ Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut** (siehe [Abs
 | 2.2 | 01.01.2027 | Modularer Aufbau (Q10, Regeln MO1 bis MO7), Standardmodule bevorzugen (Q11, Regeln SM1 bis SM4), moderne Oberfläche (M20) in drei Varianten (M21), Prüfungen D1 bis D12. Neues Dokument mit Bildern. Nach dem Bau Messwerte und Diagramme an das fertige Programm angepasst, die Anforderungen sind gleich geblieben. |
 | 2.3 | 01.01.2027 | Instrumente im Bild: Tacho, Drehzahl oder Leistung (M22), Bordcomputer (M23), Elektroantrieb mit drei neuen Fahrzeugen (M24). Prüfungen B14 bis B19, A19 bis A21, C7 und D13. Neue Diagramme U19 bis U21. Nach dem Bau Bilder, Messwerte und die Regeln für wenig Platz angepasst, die Anforderungen sind gleich geblieben. |
 | 2.4 | 02.01.2027 | Zehn Nutzfahrzeuge von 3,5 bis 32 t (M25) mit zwei, drei oder vier Achsen (M26). Korrektur der Lastverlagerung in Kurven, sie betrifft auch alle Pkw ([Abschnitt 6](#korrektur-der-lastverlagerung-24)). Prüfungen B20 bis B28, A22 bis A24, C8 und D14. Neue Diagramme U22 und U23. Nach dem Bau Bild, Messwerte und eine Ausnahme bei der Drehzahl ergänzt, die Anforderungen sind gleich geblieben. |
+| 2.5 | 02.01.2027 | Momentanpolachse in der Animation, einblendbar (M27). Der Aufbau wankt im Bild um diese Achse statt um den Schwerpunkt ([Abschnitt 5](#momentanpolachse-25)). Prüfungen A25 bis A27, C9 und D15. Nach dem Bau Bilder, Messwerte und die Lage der Schilder im Bild ergänzt, die Anforderungen sind gleich geblieben. |
 
 Dazu gehören:
 
@@ -24,6 +25,7 @@ Kennzeichnung im Text:
 - **(Umsetzung)**: beim Programmieren gemessen oder festgelegt
 - **(2.3)**: neu in Version 2.3
 - **(2.4)**: neu in Version 2.4
+- **(2.5)**: neu in Version 2.5
 - Ohne Kennzeichnung: vom Auftraggeber entschieden oder direkt daraus abgeleitet
 
 ## 1. Zweck
@@ -74,6 +76,7 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 | M24 | **Elektroantrieb (2.3):** Zu jedem der drei Fahrzeuge gibt es ein Gegenstück mit Batterie und Elektromotor (BEV). Der Motor treibt an und gewinnt beim Gaswegnehmen und Bremsen Strom zurück. |
 | M25 | **Nutzfahrzeuge (2.4):** Zehn weitere Fahrzeuge stehen zur Wahl: Kleintransporter bis 3,5 t, Leicht-Lkw bis 7,5 t, Lkw bis 13 t sowie Lkw 4x2, 4x4, 6x2, 6x4, 8x4, 8x6 und 8x8. Alle Manöver, Anzeigen und Speicherfunktionen gelten auch für sie. Die Werte stehen in [Abschnitt 4](#eingang-transporter-und-lkw-24). |
 | M26 | **Zwei bis vier Achsen (2.4):** Jede Achse hat eigene Werte. Sie kann gelenkt oder angetrieben sein und Zwillingsreifen tragen. Radlasten, Kräfte, Spuren und Messwerte gibt es für jedes Rad, also für bis zu acht. |
+| M27 | **Momentanpolachse (2.5):** Jede Achse des Fahrzeugs hat einen Momentanpol in einer bestimmten Höhe. Eine rote Linie verbindet diese Punkte in Längsrichtung. Sie ragt vorn und hinten je 1 m über das Fahrzeug hinaus und lässt sich ein- und ausblenden. Einzelheiten stehen in [Abschnitt 5](#momentanpolachse-25). |
 
 ### SOLL
 
@@ -140,7 +143,7 @@ Alle Werte sind typische Startwerte. **(Annahme, Prototyp)** Sie stehen in einer
 | Federrate je Rad, vorn / hinten | 22 / 20 N/mm | 28 / 30 N/mm | 36 / 40 N/mm |
 | Dämpfung je Rad, vorn / hinten | 1700 / 1600 Ns/m | 2300 / 2400 Ns/m | 3100 / 3300 Ns/m |
 | Stabilisator, vorn / hinten ¹ | 7 / 2 N/mm | 11 / 6 N/mm | 15 / 8 N/mm |
-| Wankzentrum, Höhe vorn / hinten | 0,05 / 0,12 m | 0,06 / 0,12 m | 0,07 / 0,13 m |
+| Momentanpol (Wankzentrum), Höhe über der Straße vorn / hinten | 0,05 / 0,12 m | 0,06 / 0,12 m | 0,07 / 0,13 m |
 | Reifenradius | 0,30 m | 0,32 m | 0,36 m |
 | Trägheit je Rad | 0,8 kg m² | 1,1 kg m² | 1,7 kg m² |
 | Reifenfederrate | 200 N/mm | 220 N/mm | 260 N/mm |
@@ -243,7 +246,7 @@ Bei Zwillingsreifen gelten die Werte für beide Reifen zusammen. Hat der 6x2 zwe
 | Trägheit je Rad in kg m² | 1,6 / 1,7 | 4,0 / 8,0 | 7,0 / 14,0 | 14,0 / 26,0 |
 | Reifenfederrate je Rad in N/mm | 330 / 330 | 550 / 1100 | 720 / 1440 | 1000 / 2000 |
 | Spurweite in m | 1,71 / 1,72 | 1,95 / 1,75 | 2,05 / 1,83 | 2,06 / 1,83 |
-| Höhe des Wankzentrums in m | 0,08 / 0,25 | 0,40 / 0,54 | 0,44 / 0,60 | 0,55 / 0,75 |
+| Höhe des Momentanpols (Wankzentrum) in m | 0,08 / 0,25 | 0,40 / 0,54 | 0,44 / 0,60 | 0,55 / 0,75 |
 | Übersetzung der Gänge | 7 Gänge, 4,9 bis 0,67 | 6 Gänge, 6,7 bis 0,79 | 12 Gänge, 16,7 bis 1,0 | 12 Gänge, 16,7 bis 1,0 |
 | Übersetzung der Achse | 3,9 | 3,9 | 3,4 | je Fahrzeug 2,9 bis 3,7 |
 | Leerlauf und Höchstdrehzahl in 1/min | 800 und 4200 | 600 und 2200 | 600 und 2200 | 600 und 2200 |
@@ -380,6 +383,7 @@ Ein Fenster in deutscher Sprache. Links wird eingestellt, rechts wird gezeigt. D
 | [x] Schwimmwinkel    | Ergebnis A: keine Pylone berührt, max. 0,71 g   |
 | [x] Instrumente      |                                                 |
 | [ ] Bordcomputer     |                                                 |
+| [ ] Momentanpolachse |                                                 |
 +----------------------+-------------------------------------------------+
 ```
 
@@ -469,6 +473,40 @@ Die Instrumente gehören zur Animation. Sie erscheinen deshalb in allen drei Obe
 - **Wenig Platz:** Ist ein Bild niedriger als 150 Punkt oder zu schmal für zwei Zeiger neben dem Auto, steht dort nur eine Textzeile mit Tempo und Drehzahl oder Leistung. Bei einem Bild werden die Zeiger kleiner, damit der Bordcomputer darüber passt. Reicht auch das nicht, bleibt der Bordcomputer, und die Zahlen der Instrumente stehen in seiner Überschrift. Fahrt A und B sehen immer gleich aus. **(Umsetzung)**
 - **Ein- und ausschalten:** Schalter unter „Anzeigen“ oder die Tasten I (Instrumente) und B (Bordcomputer), auch beim freien Fahren. Beim Start sind die Instrumente an und der Bordcomputer aus. **(Annahme)**
 - **Vorhandener Text:** Schwimmwinkel und Fahrbahn stehen im ersten Bild unten neben den Instrumenten. Ist dort kein Platz, stehen sie unter dem Namen der Kamera. **(Umsetzung)** Das Tempo steht dort nur noch, wenn die Instrumente ausgeschaltet sind.
+
+### Momentanpolachse (2.5)
+
+**Was sie zeigt:** In Kurven neigt sich der Aufbau zur Seite. An jeder Achse gibt es dafür einen Punkt, um den sich der Aufbau dort dreht: den Momentanpol. Er heißt auch Wankzentrum und liegt in der Mitte zwischen den Rädern. Verbindet man die Momentanpole aller Achsen, entsteht die Momentanpolachse, auch Wankachse oder Rollachse genannt. Je höher der Schwerpunkt über ihr liegt, desto stärker neigt sich das Fahrzeug.
+
+![Vier 3D-Bilder einer Limousine in der Linkskurve. Eine rote Linie läuft knapp über der Straße längs durch das Auto und ragt vorn und hinten heraus](doku/bilder/momentanpolachse_limousine.png)
+
+*Limousine auf der Kreisbahn bei 98 km/h.*
+
+![Lkw 8x4 von der Seite. Die rote Linie verbindet vier rote Punkte und steigt zwischen der zweiten und dritten Achse an](doku/bilder/momentanpolachse_lkw.png)
+
+*Lkw 8x4. Die vier roten Punkte sind die Momentanpole.*
+
+So wird sie gezeichnet:
+
+- **Höhe:** Sie kommt aus den Fahrzeugdaten in [Abschnitt 4](#4-daten). Mit denselben Werten rechnet das Modell schon immer. Neue Daten sind nicht nötig.
+- **Form:** Ein roter Punkt je Achse, dazwischen gerade rote Linien. Bei zwei Achsen ergibt das eine durchgehende Gerade. Bei drei und vier Achsen hat die Linie leichte Knicke, weil die Punkte nicht genau auf einer Geraden liegen.
+- **Überstand:** Die Linie endet genau 1 m vor der vordersten und 1 m hinter der hintersten Stelle des gezeichneten Fahrzeugs, Stoßstangen und Leuchten zählen mit. Außerhalb der Achsen läuft sie mit gleicher Neigung weiter. Beim Kleintransporter liegt das vordere Ende dadurch rechnerisch 1 cm unter der Straße, beim Kleinwagen auf Straßenhöhe. **(Umsetzung)**
+- **Farbe:** Rot, überall gleich (Regel G8). Die Legende nennt den Namen.
+- **Immer ganz zu sehen:** Die Achse liegt über Karosserie und Pfeilen. Ohne diese Regel würden beim Pkw die Pfeile für den Schwimmwinkel das vordere Ende verdecken. **(Prototyp)** Im Cockpit fehlt sie, wie die Kraftpfeile.
+- **Lage:** Sie fährt und dreht sich mit dem Fahrzeug, neigt sich aber nicht. Der Aufbau neigt sich um sie.
+- **Ein- und ausschalten:** Schalter „Momentanpolachse“ unter „Anzeigen“ oder Taste M, auch beim freien Fahren. Beim Start ist sie aus. **(Annahme)** Sie erscheint auch in PNG und Video.
+- **Zwei Fahrten:** Gezeigt wird die Achse von Fahrt A, genau wie die Kraftpfeile. **(Annahme)**
+- **Wenig Platz:** In der Legende steht sie in einer eigenen Zeile. So bleibt die Legende schmal und überdeckt keine Bedienelemente, auch nicht bei 1100 x 700 Punkt. Der Bordcomputer kann in kleinen Bildern ein Ende der Achse verdecken. **(Umsetzung)**
+
+**Der Aufbau dreht sich um diese Achse.** Bis Version 2.4 drehte ihn das Bild um den Schwerpunkt. Die rote Achse läge dann sichtbar neben dem Drehpunkt. Beim Lkw rutschte außerdem der Rahmen seitlich von den Rädern. Jetzt passt beides zusammen:
+
+![Limousine oben und Lkw 8x4 unten von hinten, Neigung dreifach verstärkt. Links dreht sich der Aufbau um den Schwerpunkt, rechts um die rote Achse](doku/bilder/drehpunkt.png)
+
+*Links wie in Version 2.4, rechts wie in Version 2.5. Die Neigung ist hier 3-fach verstärkt, damit man den Unterschied sieht.*
+
+- Der Aufbau steht dadurch in Kurven etwas weiter außen: in den Bildern oben 3 cm bei der Limousine und 6 cm beim Lkw, jeweils ohne Verstärkung. **(Umsetzung)**
+- Die Kamera im Cockpit macht die Bewegung mit.
+- **Nur die Darstellung hat sich geändert.** Rechnung, Ergebnisse, Diagramme und CSV-Dateien sind genau gleich geblieben.
 
 ### Bedienung
 
@@ -600,7 +638,7 @@ B = Schräglaufsteifigkeit / (C · µ · Fz)
 - **Zwillingsreifen (2.4)** rechnet das Modell als ein Rad mit doppelter Reifenfeder. Die Spurweite gilt für die Mitte des Reifenpaars.
 - **Sehr langsame Fahrt (2.4):** Beim Einlaufen rechnet der Reifen mindestens mit 2 m/s, beim Transporter mit 3 und beim Lkw mit 5 m/s. Ohne diese Grenze schaukelt sich ein Fahrzeug bei Schritttempo künstlich auf. Bis Version 2.3 lag sie für alle bei 1 m/s. **(Prototyp)**
 
-**Fahrwerk:** Feder, Dämpfer und Stabilisator an jedem Rad. Der Dämpfer ist beim Ausfedern härter als beim Einfedern (Faktor 1,3 und 0,7). Seitenkräfte wirken über das Wankzentrum auf den Aufbau. Ein Rad kann abheben, die Radlast wird nie negativ.
+**Fahrwerk:** Feder, Dämpfer und Stabilisator an jedem Rad. Der Dämpfer ist beim Ausfedern härter als beim Einfedern (Faktor 1,3 und 0,7). Seitenkräfte wirken über das Wankzentrum (den Momentanpol) auf den Aufbau. Ein Rad kann abheben, die Radlast wird nie negativ.
 
 **Bremse und ABS:** Bremskraft 70 % vorn, 30 % hinten. Das ABS ist ein vereinfachter Schlupfregler für jedes Rad. Unter 4 km/h ist es aus. Bei Transporter und Lkw richtet sich die Verteilung nach den Achslasten beim Bremsen mit ABS. Die Druckluftbremse des Lkw braucht 0,4 s bis zur vollen Kraft. **(2.4)**
 
@@ -716,6 +754,7 @@ Das Repo ist öffentlich und steht seit dem 02.01.2027 unter der **GPL-3.0-only*
 - **Lkw vereinfacht (2.4):** Der Rahmen ist steif, das Fahrerhaus federt nicht für sich, und die Achsen einer Doppelachse gleichen ihre Last nicht aus. Ein echter Lkw verwindet sich und kippt deshalb meist etwas früher.
 - **Bremsen auf zwei Fahrbahnen (2.4):** Links trocken und rechts Schnee drehen sich auch Lkw stark, weil das Lenkrad fest bleibt und das vereinfachte ABS jedes Rad einzeln regelt. Aus 60 km/h sind es 16 bis 28 Grad, und der kurze 4x4 kippt dabei. **(Umsetzung)** Echte Lkw regeln die Vorderachse vorsichtiger.
 - **Spurwechsel mit Transporter und Lkw (2.4):** Der Transporter kommt bei 40 bis 50 km/h sauber durch, bei 30 km/h streift er eine Pylone, ab 60 km/h kippt er. Lkw kommen auf ihrer langen Strecke bei 30 bis 50 km/h sauber durch. Bei 80 km/h berühren alle mehrere Pylonen, und der 4x4 kippt. **(Umsetzung)**
+- **Momentanpole bleiben fest (2.5):** Im Modell hat jeder Momentanpol immer dieselbe Höhe. In Wirklichkeit wandert er beim Einfedern um einige Zentimeter. Einen Regler dafür gibt es nicht.
 - **Vier Bilder gleichzeitig** brauchen mehr Grafikleistung. Ist der Computer zu langsam, verringert das Programm zuerst Schatten und Kantenglättung.
 - **Video:** Das Speichern läuft Bild für Bild und kann länger dauern als die Fahrt. Ein Video von 6,4 s mit vier Bildern dauert auf dem Mac des Auftraggebers rund 4 s. **(Umsetzung)** Es läuft im Bildprozess und damit auch bei minimiertem Fenster weiter.
 - **Flet:** In voller Auflösung zeigt Flet nur 17 Bilder pro Sekunde, in halber Auflösung 42 bis 44. Der allererste Start braucht Internet. **(Umsetzung)**
@@ -828,6 +867,9 @@ Diese Prüfungen laufen in der Standard-Variante. Was in den anderen Varianten z
 | A22 | **(2.4)** Jedes der zehn Nutzfahrzeuge mit allen acht Kameras ansehen, auch neben einem Kleinwagen | Das ganze Fahrzeug ist im Bild. Achsen, Zwillingsreifen und gelenkte Räder stimmen mit Abschnitt 4 überein. Kein Kraftpfeil ragt aus dem Bild, die Legende nennt den Maßstab | M10, M12, M25, M26 |
 | A23 | **(2.4)** Fahrten mit drei und vier Achsen: Diagramme mit der CSV-Datei vergleichen, Datei aus der JSON-Datei wiederholen | Alle Räder sind auswählbar und stimmen überein. Dateien von Fahrzeugen mit zwei Achsen haben dieselben Spalten wie in Version 2.3 | M14, M16, M26 |
 | A24 | **(2.4)** In jeder Oberfläche zwischen Pkw, Transporter und Lkw wechseln, Werte ändern, zwei Fahrzeuge vergleichen | Regler und Startwerte passen zur Fahrzeugart. Zu hohe Tempi werden mit Bereich abgelehnt. Spurwechsel von Lkw und Pkw wird mit Grund abgelehnt. Texte nennen das richtige Fahrzeug | M3, M15, M21, M25 |
+| A25 | **(2.5)** Momentanpolachse bei allen 16 Fahrzeugen mit Abschnitt 4 vergleichen | Die Linie geht durch den Momentanpol jeder Achse, auf 1 mm genau. Sie endet genau 1,00 m vor und 1,00 m hinter dem Fahrzeug. Sie ist rot und steht in der Legende | M27, G8 |
+| A26 | **(2.5)** Momentanpolachse mit Schalter und Taste M ein- und ausblenden, mit 1 und 4 Bildern, großem Fenster und 1100 x 700, beim Abspielen und beim freien Fahren. PNG und Video speichern | Sie reagiert sofort, beide Enden sind in der Seitenansicht im Bild, und kein Pfeil verdeckt sie. Die Legende überdeckt keine Bedienelemente. Im Cockpit fehlt die Achse. PNG und Video zeigen dasselbe | M17, M18, M27 |
+| A27 | **(2.5)** Kreisfahrt mit allen 16 Fahrzeugen: Verschiebung des Aufbaus gegenüber der Momentanpolachse nachrechnen, dazu von hinten ansehen, auch 3-fach verstärkt | Unter dem Schwerpunkt bleibt der Aufbau auf Höhe der Achse auf 1 mm genau in der Mitte, an den einzelnen Achsen auf 2 cm. Der Horizont im Cockpit kippt weiter wie in A3 | M10, M27, S1 |
 
 ### Objektorientierter Aufbau
 
@@ -843,6 +885,7 @@ C1, C3 und C4 prüft ein Test, der den Quelltext liest. Dafür reicht Python ohn
 | C6 | Klassen und Beziehungen mit den UML-Diagrammen vergleichen, dabei OO6 und OO7 prüfen | Code und Diagramme stimmen überein | Q9, OO6, OO7 |
 | C7 | **(2.3)** Die 29 gespeicherten Referenzfahrten nach dem Einbau von Version 2.3 wiederholen | Alle Fahrten der Verbrenner sind genau gleich geblieben | Q1, M22 |
 | C8 | **(2.4)** In zwei Schritten bauen. Zuerst den Umbau auf beliebig viele Achsen ohne Korrektur prüfen, danach die Korrektur einschalten | Nach dem ersten Schritt sind 29 Fahrten der Verbrenner und 18 der Elektro-Fahrzeuge genau gleich. Nach dem zweiten Schritt gelten B1 bis B20, und die neuen Werte werden als Referenz gespeichert. Inzwischen sind 65 Fahrten gespeichert, 18 davon mit Nutzfahrzeugen | Q1, M1, M26 |
+| C9 | **(2.5)** Die 65 gespeicherten Referenzfahrten nach dem Einbau wiederholen | Alle Fahrten sind genau gleich geblieben | Q1, M27 |
 
 ### Module, Standardmodule und Oberflächen
 
@@ -856,7 +899,7 @@ D1 bis D4, D6 und D11 laufen automatisch.
 | D4 | Im Test eine vierte Oberfläche ohne Fenster und eine Bildquelle ohne Grafik einsetzen | Eine Fahrt läuft vollständig durch, ohne Änderung an vorhandenen Klassen | Q10, MO1, MO4 |
 | D5 | Code und Anforderungsdateien mit den Tabellen in Abschnitt 6 vergleichen | Keine fremde Bibliothek, kein nachgebautes Standardmodul ohne Begründung | Q7, Q11, SM1 bis SM3 |
 | D6 | Dieselbe Fahrt in jeder Oberfläche berechnen und speichern | Die CSV-Dateien sind Byte für Byte gleich | M21, Q2 |
-| D7 | In Flet und Dear PyGui jede Funktion M2 bis M19 und M22 bis M24 einmal benutzen | Alles ist vorhanden und arbeitet gleich | M21 |
+| D7 | In Flet und Dear PyGui jede Funktion M2 bis M19, M22 bis M24 und M27 **(2.5)** einmal benutzen | Alles ist vorhanden und arbeitet gleich | M21 |
 | D8 | Bildrate in Flet und Dear PyGui auf Apple M1 messen, 4 Bilder, 2 Autos, Fenster 1440 x 900 | Mindestens 30 Bilder pro Sekunde | M21, Q4 |
 | D9 | Regeln G1 bis G8 in jeder Variante durchgehen, Kontrast nachrechnen | Alle erfüllt, hell und dunkel | M20, SM4 |
 | D10 | Video starten und das Fenster sofort minimieren | Das Video ist vollständig und hat die richtige Länge | M18 |
@@ -864,12 +907,13 @@ D1 bis D4, D6 und D11 laufen automatisch.
 | D12 | A16 (Internet aus) in Flet und Dear PyGui wiederholen | Alles funktioniert wie vorher | Q6 |
 | D13 | **(2.3)** Bildrate mit eingeschalteten Instrumenten und Bordcomputer messen, wie A5 und D8 | Die Grenzen von A5 und D8 gelten weiter. In Flet sind die Zahlen auch im bewegten Bild lesbar | M21, M22, Q4 |
 | D14 | **(2.4)** Bildrate mit zwei Lkw mit vier Achsen messen, wie A5 und D8, mit Kraftpfeilen und Instrumenten | Die Grenzen von A5 und D8 gelten weiter | M21, M26, Q4 |
+| D15 | **(2.5)** Schalter und Taste M in allen drei Oberflächen benutzen. Bildrate mit eingeschalteter Achse messen, wie D14 | Alle drei arbeiten gleich. Die Grenzen von A5 und D8 gelten weiter | M21, M27, Q4 |
 
 Das Programm ist abgenommen, wenn alle Prüfungen A bis D erfüllt sind. A18 gehört dazu, weil die SOLL-Funktionen gebaut sind.
 
 ### Stand der Abnahme
 
-Stand 02.01.2027 für Version 2.4, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. Alle 162 sind bestanden, 141 ohne Fenster und 21 mit Fenster.
+Stand 02.01.2027 für Version 2.5, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. Alle 173 sind bestanden, 151 ohne Fenster und 22 mit Fenster.
 
 | Prüfungen | Stand |
 |---|---|
@@ -887,6 +931,9 @@ Stand 02.01.2027 für Version 2.4, auf dem Mac des Auftraggebers (Apple M1). Der
 | A22 | bestanden, automatisch und auf Bildern aller zehn Fahrzeuge aus allen acht Kameras angesehen |
 | A23 | bestanden, automatisch |
 | A24 | bestanden, automatisch in allen drei Varianten. Regler, Listen und Diagramme sind in jeder Variante auf Bildern angesehen |
+| A25 | bestanden, automatisch mit allen 16 Fahrzeugen. Gemessen ist der Überstand an den gezeichneten 3D-Teilen, auf 1 mm genau |
+| A26 | bestanden, automatisch und auf Bildern angesehen, auch in PNG und Video. In 128 Fällen mit 1 und 4 Bildern, großem Fenster und 1100 x 700 überdeckt sich nichts |
+| A27 | bestanden, automatisch mit allen 16 Fahrzeugen |
 | B14 | bestanden, automatisch, alle Manöver mit den drei Elektro-Fahrzeugen |
 | B15 | bestanden: 8,4 / 6,0 / 5,4 s |
 | B16 | bestanden: größte Abweichung 8 %. Auf Eis blockiert kein Rad |
@@ -906,11 +953,13 @@ Stand 02.01.2027 für Version 2.4, auf dem Mac des Auftraggebers (Apple M1). Der
 | C6 | bestanden: alle Klassen, Oberklassen und gezeigten Methoden mit dem Code verglichen |
 | C7 | bestanden mit Version 2.3: 29 Fahrten vorher und nachher genau gleich |
 | C8 | bestanden: 47 Fahrten nach dem Umbau genau gleich, nach der Korrektur neu gespeichert, dazu 18 Fahrten mit Nutzfahrzeugen |
+| C9 | bestanden: alle 65 Fahrten genau gleich, jede Zahl bis auf die letzte Stelle |
 | D1 bis D6, D10, D11 | bestanden, automatisch. Die Tabellen zu D5 sind zusätzlich durchgesehen |
 | D7 | bestanden, automatisch über die Bedienelemente. Echte Tastatur noch offen (O5) |
 | D8, D13 | bestanden mit Version 2.3, mit eingeschalteten Instrumenten und Bordcomputer: Dear PyGui 54 bis 55, Flet 42 bis 44 Bilder pro Sekunde. Im bewegten Bild von Flet sind alle Zahlen lesbar |
 | D9 | bestanden mit einer kleinen Abweichung bei G7, siehe [Oberflächen](doku/OBERFLAECHEN.md#gestaltungsregeln-g1-bis-g8) |
 | D14 | bestanden, mit Lkw 8x8 und Lkw 8x4, Instrumenten und Bordcomputer: FluentWinUI3 60 Bilder pro Sekunde mit einem und mit vier Bildern, Dear PyGui 48 und Flet 42 mit vier Bildern |
+| D15 | bestanden, mit Lkw 8x8 und Lkw 8x4 wie D14, dazu die Momentanpolachse: FluentWinUI3 60 Bilder pro Sekunde mit einem und mit vier Bildern, Dear PyGui 48 und Flet 41 mit vier Bildern |
 | alles auf Windows | offen (O2) |
 
 ## 8. Softwaredokumentation
@@ -935,9 +984,20 @@ Regeln für die Pflege:
 
 | Dokument | Version | Entscheidung | Datum |
 |---|---|---|---|
+| alle vier Dokumente | 2.5 | freigegeben und gebaut | 02.01.2027 |
 | alle vier Dokumente | 2.4 | freigegeben am 01.01.2027, gebaut | 02.01.2027 |
 | alle vier Dokumente | 2.3 | freigegeben und gebaut | 01.01.2027 |
 | alle vier Dokumente | 2.2 | freigegeben und gebaut | 01.01.2027 |
+
+Version 2.5 brauchte **keine neue Bibliothek**. Mit der Freigabe gelten diese fünf Festlegungen:
+
+| Festlegung | Grund | Andere Möglichkeit |
+|---|---|---|
+| Bei drei und vier Achsen verbindet die Linie jeden Momentanpol, mit leichten Knicken | So ist es verlangt, und jeder Punkt stimmt genau | eine einzige Gerade. Sie ginge bis zu 4 cm an den Punkten vorbei |
+| Der Aufbau dreht sich im Bild um die Momentanpolachse statt um den Schwerpunkt | Sonst passen rote Achse und Bewegung nicht zusammen | Drehung um den Schwerpunkt behalten |
+| Die Achse liegt über Karosserie und Pfeilen, im Cockpit fehlt sie | Nur so ist der Überstand von 1 m immer zu sehen | Karosserie und Pfeile dürfen sie verdecken |
+| Beim Start ist sie aus, Taste M schaltet sie um | wie beim Bordcomputer, das Bild bleibt übersichtlich | beim Start an |
+| Nur Fahrt A zeigt ihre Achse | wie bei den Kraftpfeilen, zwei rote Linien wären schwer zu unterscheiden | Achsen beider Fahrten |
 
 Version 2.4 brauchte **keine neue Bibliothek**. Mit der Freigabe gelten diese sechs Festlegungen, der 8x6 ist dabei ausdrücklich bestätigt:
 

@@ -70,7 +70,8 @@ class Einstellungsspalte:
             self._schalter = {name: b.schalter(text, tun) for name, text, tun in (
                 ("kraefte", "Kräfte an den Rädern", a.setzeKraefte), ("schwimmwinkel", "Schwimmwinkel", a.setzeSchwimmwinkel),
                 ("spur", "Reifenspuren", a.setzeSpur), ("instrumente", "Instrumente", a.setzeInstrumente),
-                ("bordcomputer", "Bordcomputer", a.setzeBordcomputer), ("dreht_mit", "Draufsicht dreht mit", a.setzeDrehtMit))}
+                ("bordcomputer", "Bordcomputer", a.setzeBordcomputer),
+                ("momentanpolachse", "Momentanpolachse", a.setzeMomentanpolachse), ("dreht_mit", "Draufsicht dreht mit", a.setzeDrehtMit))}
             with dpg.group(horizontal=True):
                 dpg.add_text("Neigung")
                 self._neigung = b.auswahl([name for _, name in Gestaltung.VERSTAERKUNGEN],
