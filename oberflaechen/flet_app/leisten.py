@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Leisten: Werkzeuge und Kameras oben, Zeitleiste in der Mitte, Ergebnis unten."""
 import flet as ft
 

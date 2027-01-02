@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme A11 (Aufbau der CSV-Datei), A12, A23 und Dateinamen."""
 import csv
 import tempfile

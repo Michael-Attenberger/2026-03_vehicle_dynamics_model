@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Strecken: Gassen und Pylonen, und die Prüfung, ob das Fahrzeug sie berührt."""
 from math import cos, pi, sin
 

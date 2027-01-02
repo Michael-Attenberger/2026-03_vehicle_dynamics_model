@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Startet das Fahrdynamik-Modell:  python main.py [--oberflaeche fluent|dearpygui|flet]"""
 import argparse
 import logging

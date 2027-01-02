@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme A13, A14 und A21 ohne Fenster: Bildspeicher, Bilder der 3D-Szene, PNG und Video aus dem zweiten Prozess."""
 import time
 import unittest

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme A4, A7, A18, A20 und A24 im Fenster der Standard-Variante. Öffnet kurz ein Fenster."""
 import time
 import unittest

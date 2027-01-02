@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Karosserie eines Pkw aus Querschnitten, passend zu den Maßen des Fahrzeugs."""
 import numpy as np
 from PySide6.QtQml import QmlElement

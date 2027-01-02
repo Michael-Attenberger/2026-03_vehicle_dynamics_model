@@ -694,10 +694,12 @@ Die ersten vier Module laufen ohne Oberfläche und ohne Qt. So lassen sie sich a
 
 ### Lizenz
 
-Das Repo ist öffentlich und steht unter der MIT-Lizenz. Qt Quick 3D und Qt Graphs gibt es kostenlos nur unter der **GPLv3**. Folgen:
+Das Repo ist öffentlich und steht seit dem 02.01.2027 unter der **GPL-3.0-only**. Der Grund: Qt Quick 3D und Qt Graphs gibt es kostenlos nur unter der GPLv3, ohne den Zusatz „oder neuer“. Folgen:
 
-- Der eigene Quelltext kann unter MIT bleiben.
-- Wer ein fertiges Programmpaket mit Qt weitergibt, muss dafür die Regeln der GPLv3 einhalten und den Quelltext mitliefern.
+- Alle Stände bis zum Commit `f818ff6` bleiben zusätzlich unter der MIT-Lizenz nutzbar, unter der sie veröffentlicht wurden.
+- Jede Quelldatei in Python und QML beginnt mit zwei Zeilen, die Urheber und Lizenz nennen (SPDX). Das gilt auch für neue Dateien.
+- Fremde Software und ihre Lizenzen stehen in [THIRD_PARTY.md](THIRD_PARTY.md). Kommt eine Bibliothek dazu, muss ihre Lizenz zur GPLv3 passen.
+- Wer das Programm weitergibt, auch verändert, muss die Regeln der GPLv3 einhalten und den Quelltext mitliefern.
 - Für Vorträge sowie Bilder und Videos aus dem Programm gilt das nicht.
 - Flet (Apache-2.0) und Dear PyGui (MIT) ändern daran nichts, weil auch diese Varianten die 3D-Szene von Qt brauchen.
 

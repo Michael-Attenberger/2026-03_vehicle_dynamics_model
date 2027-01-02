@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Stationäre Kreisfahrt: immer schneller im Kreis, bis die Haftung oder die Leistung endet."""
 from math import sqrt
 

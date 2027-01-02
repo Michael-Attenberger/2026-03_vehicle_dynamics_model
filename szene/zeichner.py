@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Zeichner: zeichnet QML ohne Fenster in ein Bild."""
 from PySide6.QtCore import QCoreApplication, QEvent, QSize, QUrl
 from PySide6.QtGui import (QImage, QRhiColorAttachment, QRhiReadbackDescription, QRhiReadbackResult, QRhiRenderBuffer,

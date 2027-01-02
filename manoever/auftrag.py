@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Auftrag: alles, was man braucht, um eine Fahrt genau zu wiederholen."""
 import json
 from dataclasses import dataclass, field

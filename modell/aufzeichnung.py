@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Aufzeichnung: die Messwerte einer Fahrt, alle 0,01 s eine Zeile."""
 from array import array
 

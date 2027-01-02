@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme B1 bis B4, B7, B12, B13, B20, B21, B28 und ihre Wiederholung mit Elektroautos (B14) und Nutzfahrzeugen (B22).
 
 Benutzt nur das Modul `modell`."""

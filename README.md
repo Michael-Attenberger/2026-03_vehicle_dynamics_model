@@ -65,6 +65,10 @@ fahrt <- read.csv2("ergebnisse/DATEINAME.csv", check.names = FALSE, fileEncoding
 
 Das dauert drei bis vier Minuten. Dabei öffnen sich mehrmals kurz Fenster. Sie dürfen nicht minimiert werden. Für Oberflächen, die nicht installiert sind, werden die Prüfungen übersprungen.
 
-## Lizenz
+## License
 
-Der Quelltext steht unter der [MIT-Lizenz](LICENSE). Qt Quick 3D und Qt Graphs gibt es kostenlos nur unter der GPLv3. Wer ein fertiges Programmpaket mit Qt weitergibt, muss deren Regeln einhalten. Das gilt für alle drei Oberflächen.
+This project is licensed under the GNU General Public License v3.0 (GPL-3.0-only) – see the [LICENSE](LICENSE) file for details.
+
+The 3D and 2D chart views build on Qt Quick 3D and Qt Graphs, which are available only under GPLv3 (or a commercial Qt license) in their open-source variant. The combined work is therefore distributed under GPLv3. Qt Core and other Qt modules used here are under LGPLv3; see [THIRD_PARTY.md](THIRD_PARTY.md).
+
+Commits up to `f818ff6` (version 2.4) were published under the MIT License and remain available under it.

@@ -349,7 +349,7 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 |---|---|---|---|
 | R1 | Maße des Spurwechsels sind nicht mit dem Normtext verglichen (O1 in der SPEC) | Ergebnisse gelten nicht „nach ISO 3888-2“ | Norm beschaffen, Maße in `manoever/strecke.py` prüfen |
 | R2 | Windows ist noch nicht getestet (O2 in der SPEC) | Start, 3D-Bild oder Video könnten dort anders laufen | vor dem ersten Einsatz dort alle Prüfungen ausführen |
-| R3 | Qt Quick 3D und Qt Graphs stehen unter der GPLv3. Das gilt für alle drei Varianten. | Pflichten bei Weitergabe eines fertigen Programmpakets | vor einer Weitergabe klären, siehe SPEC, Abschnitt 6 |
+| R3 | Qt Quick 3D und Qt Graphs stehen unter der GPLv3. Das gilt für alle drei Varianten. | Pflichten bei Weitergabe eines fertigen Programmpakets | Das ganze Projekt steht seit dem 02.01.2027 unter der GPL-3.0-only. Was bei einer Weitergabe nötig ist, steht in [THIRD_PARTY.md](../THIRD_PARTY.md) |
 | R4 | Beim Umbau können sich Rechenfehler einschleichen | Das Auto fährt anders als vorher | **Erledigt:** 29 Referenzfahrten ergeben vor und nach dem Umbau genau dieselben Werte und Texte (C5) |
 | R5 | In der ersten Fassung pausierte der Videoexport, wenn das Fenster minimiert war | Video dauert länger | **Erledigt** mit E15 und E19, in allen drei Varianten geprüft (D10) |
 | R6 | Fahrzeugwerte sind typische Werte und nicht gemessen | Zahlen gelten für kein bestimmtes Auto | Hinweis in der Hilfe, keine Verwendung für Gutachten |

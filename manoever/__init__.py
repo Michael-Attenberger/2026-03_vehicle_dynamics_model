@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Manöver: regelt Start, Ablauf und Ende einer Fahrt. Läuft ohne Qt."""
 from .auftrag import Auftrag
 from .bremsen import Kurvenbremsung, Vollbremsung

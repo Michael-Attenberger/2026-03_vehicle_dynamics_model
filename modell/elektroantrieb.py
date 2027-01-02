@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Elektroantrieb: Motor mit einem Gang, der beim Gaswegnehmen und Bremsen die Batterie lädt (Rekuperation)."""
 from dataclasses import dataclass, replace
 from math import inf

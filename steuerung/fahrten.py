@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Fahrten: berechnet Fahrt A und B und hebt sie auf."""
 import time
 from pathlib import Path

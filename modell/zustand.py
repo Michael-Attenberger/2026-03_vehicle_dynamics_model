@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Aufbau des Bewegungszustands und die Werte, die in einen Rechenschritt hineingehen.
 
 Koordinaten nach ISO 8855: x nach vorn, y nach links, z nach oben.

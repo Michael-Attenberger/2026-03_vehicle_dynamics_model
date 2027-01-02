@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Tasten: übersetzt die Tastennamen von Flet und gibt sie an die gemeinsame Tastatur weiter."""
 import flet as ft
 

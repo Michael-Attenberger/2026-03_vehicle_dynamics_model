@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """VideoSchreiber: schreibt einzelne Bilder als MP4-Video. Nutzt Qt Multimedia, keine weitere Bibliothek."""
 from collections import deque
 from pathlib import Path

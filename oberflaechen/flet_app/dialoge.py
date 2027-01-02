@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Dialoge: Datei öffnen, Ordner wählen und Hilfe."""
 import flet as ft
 

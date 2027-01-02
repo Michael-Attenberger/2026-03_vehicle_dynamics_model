@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Schnittstellen: was eine Oberfläche, eine Bildquelle und eine Aufnahme können müssen.
 
 Die Steuerung kennt nur diese Klassen. Welche Ausführung läuft, entscheidet `main.py`."""

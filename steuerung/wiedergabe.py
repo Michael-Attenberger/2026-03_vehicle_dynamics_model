@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Wiedergabe: welcher Zeitpunkt zu sehen ist."""
 from .autozustand import AutoZustand
 from .bildzustand import Bildzustand, Buehne, Spurdaten

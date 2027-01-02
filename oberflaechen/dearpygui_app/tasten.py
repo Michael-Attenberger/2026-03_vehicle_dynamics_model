@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Tasten: liest gedrückte Tasten und gibt sie an die gemeinsame Tastatur weiter."""
 import time
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Getriebe: Gang und Motordrehzahl eines Verbrenners. Nur für die Anzeige, die Zugkraft hängt nicht davon ab."""
 from math import pi
 

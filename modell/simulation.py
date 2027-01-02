@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Simulation: eine Fahrt in festen Schritten von 1 ms."""
 from math import cos, hypot, radians, sin
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Diagramm: eine Messgröße über der Zeit oder der Reibungskreis, gezeichnet auf der Zeichenfläche von Flet."""
 import flet as ft
 import flet.canvas as cv

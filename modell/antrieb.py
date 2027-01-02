@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Antrieb: verteilt das Motormoment auf die Räder. Hier stehen die Oberklassen und der Verbrennungsmotor."""
 from abc import ABC, abstractmethod
 from dataclasses import dataclass

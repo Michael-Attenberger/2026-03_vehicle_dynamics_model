@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bewegungsgleichungen des Zweispurmodells mit 14, 18 oder 22 Freiheitsgraden und das Rechenverfahren."""
 from math import cos, sin, tanh
 

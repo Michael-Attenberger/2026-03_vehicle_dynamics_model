@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Oberflaechenkatalog: weiß, welche Oberflächen es gibt, und lädt nur die gewählte."""
 import importlib
 import importlib.util

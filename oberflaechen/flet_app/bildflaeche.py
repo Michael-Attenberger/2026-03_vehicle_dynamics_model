@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bildflaeche: zeigt die fertigen 3D-Bilder der Bildquelle und nimmt die Maus entgegen."""
 import asyncio
 import time

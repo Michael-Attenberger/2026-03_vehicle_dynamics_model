@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Gemeinsame Oberklassen aller Manöver."""
 from abc import ABC, abstractmethod
 from dataclasses import replace

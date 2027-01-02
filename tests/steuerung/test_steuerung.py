@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme A6 bis A9, A12, A15, A18 und A24 ohne Fenster, dazu Tastatur und Meldungen."""
 import unittest
 

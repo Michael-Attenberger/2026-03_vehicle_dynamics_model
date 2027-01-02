@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bildarbeiter: das Programm im zweiten Prozess. Nimmt Aufträge an, zeichnet und speichert."""
 import logging
 import sys

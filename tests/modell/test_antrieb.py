@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme B15 bis B19, B22, B26 und B27: Elektroantrieb, Energie und Motordrehzahl. Benutzt nur das Modul `modell`."""
 import unittest
 from math import isnan, nan

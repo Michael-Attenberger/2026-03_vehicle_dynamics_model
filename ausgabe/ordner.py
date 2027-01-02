@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Ergebnisordner: vergibt Dateinamen und überschreibt nie etwas."""
 import os
 import re

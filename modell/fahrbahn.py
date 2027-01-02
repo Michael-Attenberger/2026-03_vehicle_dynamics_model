@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Fahrbahn: Reibwert links und rechts, auch verschieden (µ-Split)."""
 from dataclasses import dataclass
 from math import hypot

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Thema: überträgt die gemeinsamen Farben in ein Farbschema von Material 3."""
 import flet as ft
 

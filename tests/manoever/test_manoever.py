@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme B5, B6, B8 bis B11, B22 bis B25, C2, C8 und Wiederholbarkeit. B14 wiederholt alles mit den Elektroautos."""
 import json
 import unittest

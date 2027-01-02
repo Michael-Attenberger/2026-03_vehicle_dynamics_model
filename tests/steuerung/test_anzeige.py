@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme A1 bis A4, A19, A20, A22, A23, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
 import csv
 import unittest

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bildzustand: alles, was für ein Bild der 3D-Szene nötig ist. Nur Daten, damit sie in einen anderen Prozess passen."""
 from dataclasses import dataclass
 

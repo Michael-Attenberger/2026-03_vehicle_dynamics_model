@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bildspeicher: gemeinsamer Speicher für fertige Bilder zwischen zwei Prozessen."""
 from multiprocessing import shared_memory
 

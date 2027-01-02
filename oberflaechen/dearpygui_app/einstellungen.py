@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Einstellungsspalte: Fahrzeug, Fahrbahn, Manöver und Anzeige wählen, unten die Knöpfe zum Berechnen."""
 import dearpygui.dearpygui as dpg
 

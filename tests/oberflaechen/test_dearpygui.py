@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme D7 und A24 für Dear PyGui: benutzt jede Funktion über ihr Bedienelement. Öffnet kurz ein Fenster."""
 import importlib.util
 import time

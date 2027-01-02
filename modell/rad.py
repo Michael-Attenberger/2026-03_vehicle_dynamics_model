@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Rad mit Reifen, Feder und Dämpfer. Es rechnet, merkt sich aber keine Bewegung (Entscheidung E11)."""
 from .reifen import Reifen
 

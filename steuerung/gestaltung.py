@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Gestaltung: Farben, Texte und Tasten für alle Oberflächen an einer Stelle."""
 from dataclasses import dataclass, replace
 from pathlib import Path

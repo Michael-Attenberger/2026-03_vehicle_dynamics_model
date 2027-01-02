@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Steuerung ohne Fenster: Helfer für Tests, läuft ohne Qt, Flet und Dear PyGui."""
 import tempfile
 from pathlib import Path

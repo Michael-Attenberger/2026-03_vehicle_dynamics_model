@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """DiagrammBruecke: füllt die Diagramme in QML."""
 import numpy as np
 from PySide6.QtCore import Property, QObject, Signal, Slot

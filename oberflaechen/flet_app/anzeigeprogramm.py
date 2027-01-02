@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Anzeigeprogramm: holt einmal das Programm, mit dem Flet sein Fenster zeichnet, und prüft es vor dem Auspacken."""
 import hashlib
 import os

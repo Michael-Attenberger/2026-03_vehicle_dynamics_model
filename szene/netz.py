@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Netz: Dreiecksnetze aus NumPy-Feldern. Keine fremden 3D-Modelle.
 
 Alle Formen nutzen die Fahrzeugkoordinaten nach ISO 8855 (x vorn, y links, z oben).

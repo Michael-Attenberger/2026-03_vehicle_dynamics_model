@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Straße: Fläche, Belag und Markierungen."""
 import numpy as np
 from PySide6.QtCore import Property, QByteArray, QSize, Signal

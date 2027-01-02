@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2027 Michael Attenberger
+// SPDX-License-Identifier: GPL-3.0-only
 import QtQuick
 
 // Die ganze 3D-Ansicht für Bilder ohne Fenster

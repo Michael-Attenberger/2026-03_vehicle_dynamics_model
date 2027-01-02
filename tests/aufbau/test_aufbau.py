@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme C1, C3, C4, D1, D2 und D5: liest den Quelltext, ohne ihn auszuführen."""
 import ast
 import subprocess

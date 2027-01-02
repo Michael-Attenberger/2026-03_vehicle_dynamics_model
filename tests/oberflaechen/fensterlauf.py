@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Startet das ganze Programm mit einer Variante und bedient es ohne Nutzer:
 python -m tests.oberflaechen.fensterlauf VARIANTE ORDNER
 

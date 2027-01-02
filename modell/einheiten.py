@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Reine Umrechnungen für Anzeige und Ausgabe. Innen gelten Meter, Sekunde, Kilogramm, Newton und Radiant.
 
 Nur in dieser Datei stehen Funktionen außerhalb von Klassen (Regel OO2)."""

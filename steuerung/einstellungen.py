@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Einstellungen: Fahrzeug, Regler, Fahrbahn und Manöver, so wie sie links im Fenster stehen."""
 from math import isfinite
 

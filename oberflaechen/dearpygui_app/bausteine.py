@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bausteine: Karte, Knopf, Auswahl, Schalter und Zahlenfeld. Gleiches Verhalten an jeder Stelle."""
 from contextlib import contextmanager
 

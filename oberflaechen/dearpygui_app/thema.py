@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Thema: Farben, Schrift und Abstände. Dear PyGui bringt selbst nur ein altmodisches Aussehen mit."""
 import subprocess
 import sys

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Abnahme D3, D4, D6, D10 und D11: austauschbare Oberflächen."""
 import json
 import shutil

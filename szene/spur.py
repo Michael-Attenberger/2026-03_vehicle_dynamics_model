@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Reifenspuren auf der Straße."""
 import numpy as np
 from PySide6.QtQml import QmlElement

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Startzustand: Stillstand oder gleichmäßige Fahrt geradeaus oder im Kreis, gelöst mit SciPy."""
 from math import cos, sin
 

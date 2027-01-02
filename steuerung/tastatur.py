@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Tastatur: was die Tasten tun. Gilt für jede Oberfläche, die nur noch ihre Tastennamen übersetzt."""
 from .gestaltung import Gestaltung
 

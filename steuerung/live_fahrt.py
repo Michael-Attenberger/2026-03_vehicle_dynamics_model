@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """LiveFahrt: freies Fahren mit der Tastatur."""
 from manoever import Lauf, Tasten
 

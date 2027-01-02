@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Messgrößen für die Diagramme: Linien, Werte und runde Achsen."""
 from abc import ABC, abstractmethod
 from dataclasses import dataclass

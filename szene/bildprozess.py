@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Bildprozess: liefert Bilder der 3D-Szene und speichert sie, ohne das Hauptprogramm aufzuhalten."""
 import multiprocessing
 from dataclasses import replace

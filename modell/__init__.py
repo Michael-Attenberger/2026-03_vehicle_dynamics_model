@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Rechenkern: bewegt das Auto in Schritten von 1 ms. Läuft ohne Qt und ohne Oberfläche."""
 from . import einheiten
 from .achse import Fahrzeugachse

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Reifen: vereinfachte Magic Formula nach Pacejka mit kombiniertem Schlupf."""
 from math import atan, sin, sqrt
 

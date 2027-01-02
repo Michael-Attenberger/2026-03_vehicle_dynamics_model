@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Diagramm: eine Messgröße über der Zeit oder der Reibungskreis. Nutzt die eingebauten Diagramme von Dear PyGui."""
 import dearpygui.dearpygui as dpg
 import numpy as np

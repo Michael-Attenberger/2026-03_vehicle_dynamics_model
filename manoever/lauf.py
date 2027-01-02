@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Lauf: rechnet einen Auftrag."""
 from modell import Simulation
 from modell.einheiten import zahl_text

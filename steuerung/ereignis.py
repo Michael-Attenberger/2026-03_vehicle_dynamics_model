@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Ereignis: meldet Änderungen an alle, die sich angemeldet haben. Ersetzt Qt-Signale, damit die Steuerung ohne Qt läuft."""
 
 

@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """SzenenBruecke: die einzige Stelle, an der Werte der Steuerung in Qt-Eigenschaften übersetzt werden."""
 from dataclasses import asdict
 from pathlib import Path

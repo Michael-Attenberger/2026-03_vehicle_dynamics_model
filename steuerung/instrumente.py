@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Instrumente: was Tacho, zweites Rundinstrument und Bordcomputer zeigen. Gezeichnet wird in der 3D-Szene."""
 from abc import ABC, abstractmethod
 from dataclasses import dataclass

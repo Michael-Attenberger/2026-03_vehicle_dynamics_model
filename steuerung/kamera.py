@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Kameras: Jede beantwortet dieselbe Frage. Wo steht sie, wenn das Auto hier ist?"""
 from abc import ABC, abstractmethod
 from math import atan, atan2, cos, degrees, hypot, radians, sin

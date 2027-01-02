@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2027 Michael Attenberger
+# SPDX-License-Identifier: GPL-3.0-only
 """Berechnete Fahrer: halten Solllinie, Kreis oder Tempo."""
 from abc import ABC, abstractmethod
 from math import atan, atan2, cos, hypot, sin
