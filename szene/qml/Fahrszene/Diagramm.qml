@@ -11,13 +11,15 @@ Rectangle {
     property var info: ({})                          // Einheit, Achsen und Art, siehe DiagrammBruecke.fuelle
     property var jetzt: ({ texte: [[], []], punkte: [[], []] })
     readonly property bool kreis: info.kreis ?? false
-    readonly property bool raeder: info.raeder ?? false
+    readonly property var radnamen: info.raeder ?? []
+    readonly property bool raeder: radnamen.length > 0       // eine Linie je Rad
     readonly property bool mitB: info.mitB ?? false
     signal springen(real zeit)
     color: Stil.flaeche
 
     function auffrischen() {
         info = quelle.fuelle(groesse, [a0, a1, a2, a3], [b0, b1, b2, b3])
+        groesse = info.groesse                       // Achse 3 und 4 gibt es nicht bei jedem Fahrzeug
         ablesen()
     }
     function ablesen() { jetzt = quelle.ablesen(groesse) }
@@ -57,12 +59,12 @@ Rectangle {
             Loader { visible: active; active: diagramm.auswahl !== null; sourceComponent: diagramm.auswahl }
             Text {
                 visible: diagramm.auswahl === null
-                text: diagramm.groesse; font { pixelSize: Stil.gross; bold: true } color: Stil.text
+                text: diagramm.info.titel ?? ""; font { pixelSize: Stil.gross; bold: true } color: Stil.text
             }
             Text {
                 Layout.fillWidth: true; elide: Text.ElideRight
                 text: "in " + (diagramm.info.einheit ?? "")
-                      + (diagramm.raeder && diagramm.mitB ? "   ·   durchgezogen: Fahrt A, gestrichelt: Fahrt B" : "")
+                      + (diagramm.raeder && diagramm.mitB ? "   ·   gestrichelt: Fahrt B" : "")
                 font.pixelSize: Stil.klein; color: Stil.textLeise
             }
         }
@@ -70,7 +72,7 @@ Rectangle {
         Flow {
             Layout.fillWidth: true
             Repeater {
-                model: diagramm.raeder ? 4 : diagramm.mitB ? 2 : 1
+                model: diagramm.raeder ? diagramm.radnamen.length : diagramm.mitB ? 2 : 1
                 Row {
                     id: eintrag
                     required property int index
@@ -88,7 +90,7 @@ Rectangle {
                     Text {
                         font.pixelSize: Stil.klein; color: Stil.text
                         text: diagramm.raeder
-                              ? Stil.radnamen[eintrag.index] + " " + diagramm.zahl(0, eintrag.index)
+                              ? (diagramm.radnamen[eintrag.index] ?? "") + " " + diagramm.zahl(0, eintrag.index)
                                 + (diagramm.mitB ? " | " + diagramm.zahl(1, eintrag.index) : "")
                               : "Fahrt " + (eintrag.index ? "B " : "A ") + (diagramm.jetzt.texte[eintrag.index][0] ?? "")
                     }

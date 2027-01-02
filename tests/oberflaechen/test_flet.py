@@ -1,4 +1,4 @@
-"""Abnahme D7 für Flet: benutzt jede Funktion über ihr Bedienelement. Öffnet kurz ein Fenster."""
+"""Abnahme D7 und A24 für Flet: benutzt jede Funktion über ihr Bedienelement. Öffnet kurz ein Fenster."""
 import asyncio
 import hashlib
 import importlib.util
@@ -122,10 +122,10 @@ class Flet(unittest.TestCase):
         await self.bediene(regler, "on_change")
         await self.bediene(regler, "on_change_end")
 
-    def zeige_regler(self, name):
-        """Ist der Regler mit diesem Namen zu sehen?"""
-        regler = self.zeile(name, self.ft.Slider)
-        return all(e.visible for e in self.elemente() if regler in (getattr(e, "controls", None) or ()))
+    def gibt_es(self, name):
+        """Steht dieser Text im Fenster und ist er nicht ausgeblendet?"""
+        text = [e for e in self.elemente() if isinstance(e, self.ft.Text) and str(e.value).startswith(name)]
+        return bool(text) and all(e.visible for e in self.elemente() if text[0] in (getattr(e, "controls", None) or ()))
 
     async def taste(self, name, unten=True):
         tasten = self.fenster.tasten.element
@@ -194,13 +194,13 @@ class Flet(unittest.TestCase):
             await self.schiebe("Masse", 1500)
             await self.klicke("Ausgangswerte")
             self.assertEqual(e.regler["masse"], 1150)
-            self.assertFalse(self.zeige_regler("Rekuperation"))          # gibt es nur bei Elektroautos
+            self.assertFalse(self.gibt_es("Rekuperation"))               # nur bei Elektroautos
             await self.waehle("Kleinwagen BEV")
-            self.assertTrue(self.zeige_regler("Rekuperation"))
+            self.assertTrue(self.gibt_es("Rekuperation"))
             await self.schiebe("Rekuperation", 1.5)
             self.assertEqual(e.regler["rekuperation"], 1.5)
             await self.waehle("Kleinwagen")
-            self.assertFalse(self.zeige_regler("Rekuperation"))
+            self.assertFalse(self.gibt_es("Rekuperation"))
             await self.klicke("Fahrzeugdaten schließen")
             await self.waehle("nass", 0)
             await self.waehle("Schnee", 1)
@@ -231,6 +231,36 @@ class Flet(unittest.TestCase):
             await self.fertig()
             self.assertIsNot(st.fahrten.a, gespeichert)
             self.assertEqual(st.fahrten.a.ergebnis, gespeichert.ergebnis)
+        self.starte(ablauf)
+
+    def test_a24_fahrzeugarten(self):
+        async def ablauf():
+            st = self.st
+            await self.waehle("Vollbremsung geradeaus")
+            for name, masse, tempo, waehlbar in (
+                    ("Lkw 8x8 32 t", (16000, 32000), 90, False), ("Kleintransporter 3,5 t", (2200, 3500), 160, True),
+                    ("SUV", (800, 3000), 200, True), ("Lkw 6x2 26 t", (10500, 26000), 90, False)):
+                await self.waehle(name)
+                regler = self.zeile("Masse", self.ft.Slider)
+                self.assertEqual((regler.min, regler.max), masse, name)
+                self.assertEqual(self.zeile("Tempo in", self.ft.Slider).max, tempo, name)
+                self.assertEqual(self.gibt_es("Antriebsart"), waehlbar, name)
+            await self.schiebe("Masse", 12000)
+            self.assertEqual(st.einstellungen.regler["masse"], 12000)
+            await self.klicke("Fahrt A berechnen")
+            await self.fertig()
+            await self.waehle("Kleinwagen")
+            await self.klicke("Fahrt B berechnen")
+            await self.fertig()
+            self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [6, 4])
+            await self.waehle("Radlasten Achse 3 und 4")
+            self.assertIn("Radlasten Achse 3 und 4", [d.groesse for d in self.fenster.diagramme])
+            await self.waehle("SUV")
+            await self.klicke("Fahrt A berechnen")                       # diese Räder gibt es jetzt nicht mehr
+            await self.fertig()
+            await self.warten()
+            self.assertNotIn("Radlasten Achse 3 und 4", [d.groesse for d in self.fenster.diagramme])
+            self.assertFalse(st.fehler, st.meldung)
         self.starte(ablauf)
 
     def test_freies_fahren(self):

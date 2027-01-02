@@ -73,9 +73,11 @@ ApplicationWindow {
                     onSpringen: (t) => steuerung.setzeZeit(t)
                     auswahl: Component {
                         Auswahl {
-                            implicitWidth: 196; implicitHeight: 28
-                            model: steuerung.messgroessen; currentIndex: steuerung.messgroessen.indexOf(bild.groesse)
-                            onActivated: bild.groesse = currentText
+                            readonly property int nummer: steuerung.messgroessen.findIndex((m) => m.name === bild.groesse)
+                            implicitWidth: 240; implicitHeight: 28
+                            model: steuerung.messgroessen; textRole: "text"; valueRole: "name"; currentIndex: nummer
+                            onActivated: bild.groesse = currentValue
+                            onModelChanged: currentIndex = Qt.binding(() => nummer)      // eine neue Liste springt sonst auf 0
                             Accessible.name: "Messgröße"
                         }
                     }

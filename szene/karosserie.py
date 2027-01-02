@@ -1,44 +1,48 @@
-"""Karosserie aus Querschnitten, passend zu den Maßen des Fahrzeugs."""
+"""Karosserie eines Pkw aus Querschnitten, passend zu den Maßen des Fahrzeugs."""
 import numpy as np
-from PySide6.QtCore import Property, Signal
 from PySide6.QtQml import QmlElement
 
-from .netz import Netz
+from .fahrzeugform import Fahrzeugform
 
 QML_IMPORT_NAME = "Fahrformen"
 QML_IMPORT_MAJOR_VERSION = 1
 
 
 @QmlElement
-class Karosserie(Netz):
-    """In QML: Karosserie { auto: ...; teil: "blech" }. Teile: blech, glas, dach, innen."""
-    geaendert = Signal()
+class Karosserie(Fahrzeugform):
+    """Kleinwagen, Limousine und SUV. Teile: blech, glas, dach, innen, rahmen."""
     # Seitenlinien: Lage von vorn (0) bis hinten (1) und Höhe über der Straße in m
     FORMEN = {
         "klein": dict(boden=0.19, haube=[(0, .52), (.03, .68), (.10, .80), (.24, .95), (.60, .98), (.96, .97), (1, .80)],
-                      dach=(.20, .40, .84, .985), gurt=.95),
+                      dach=(.20, .40, .84, .985), gurt=.95, leuchten=0.66, lenkrad=0.98),
         "limousine": dict(boden=0.17, haube=[(0, .50), (.03, .66), (.10, .76), (.27, .92), (.70, .95), (.94, .96), (1, .74)],
-                          dach=(.25, .43, .69, .88), gurt=.92),
+                          dach=(.25, .43, .69, .88), gurt=.92, leuchten=0.66, lenkrad=0.98),
         "suv": dict(boden=0.25, haube=[(0, .66), (.03, .88), (.10, 1.00), (.24, 1.10), (.60, 1.13), (.97, 1.13), (1, .92)],
-                    dach=(.20, .38, .86, .985), gurt=1.10),
+                    dach=(.20, .38, .86, .985), gurt=1.10, leuchten=0.86, lenkrad=1.18),
     }
 
-    def __init__(self, eltern=None):
-        super().__init__(eltern)
-        self._auto, self._teil = None, "blech"
-
-    def _bauen(self):
-        fz = self._auto.fahrzeug if self._auto is not None else None
-        if fz is not None:
-            punkte, normalen, dreiecke = {"blech": self._blech, "glas": self._glas, "dach": self._dach,
-                                          "innen": self._innen}[self._teil](fz, self.FORMEN[fz.form])
-            self.setzen(punkte - np.array([0, 0, fz.sp_hoehe]), normalen, dreiecke)      # Ursprung ist der Schwerpunkt
-
-    # --- Die vier Teile ---
     @staticmethod
     def _x(fz, q):
         """Lage q von vorn (0) bis hinten (1) als x in m."""
         return fz.sp_laengs + 0.46 * (fz.laenge - fz.radstand) - np.asarray(q, float) * fz.laenge
+
+    @classmethod
+    def leuchten(cls, fz):
+        vorn, hinten, hoch = float(cls._x(fz, 0)), float(cls._x(fz, 1)), cls.FORMEN[fz.form]["leuchten"]
+        return [(x, seite * anteil * fz.breite, z, tief, 0.30, 0.11)
+                for x, anteil, z, tief in ((vorn - 0.17, 0.32, hoch, 0.22), (hinten + 0.03, 0.36, hoch + 0.08, 0.10))
+                for seite in (1, -1)]
+
+    @classmethod
+    def lenkrad(cls, fz):
+        return fz.mitte_vor_schwerpunkt + 0.42, 0.37, cls.FORMEN[fz.form]["lenkrad"], 1.0
+
+    # --- Die Teile ---
+    @classmethod
+    def _rahmen(cls, fz, form):
+        """Dunkler Unterboden zwischen den Rädern."""
+        x, halb = fz.mitte_vor_schwerpunkt, 0.43 * fz.laenge
+        return cls._zusammen(cls._balken((x - halb, 0.0, 0.42), (x + halb, 0.0, 0.42), 0.62 * fz.breite, 0.42))
 
     def _blech(self, fz, form):
         haube, halb = np.array(form["haube"]), fz.breite / 2
@@ -46,10 +50,7 @@ class Karosserie(Netz):
         x = self._x(fz, q)
         unten = (np.full_like(q, form["boden"]) + 0.10 * np.clip((0.05 - q) / 0.05, 0, 1)
                  + 0.12 * np.clip((q - .95) / .05, 0, 1))
-        bogen = fz.radradius + 0.07
-        for xr in (fz.sp_laengs, fz.sp_laengs - fz.radstand):
-            im = np.abs(x - xr) < bogen
-            unten[im] = np.maximum(unten[im], fz.radradius + np.sqrt(bogen ** 2 - (x[im] - xr) ** 2))
+        unten = self._radhaus(fz, x, unten)
         linie = np.interp(q, haube[:, 0], haube[:, 1])
         oben = np.maximum(np.convolve(np.pad(linie, 2, mode="edge"), np.ones(5) / 5, "valid"), unten + 0.05)
         w = halb * (1 - 0.16 * np.clip((0.10 - q) / 0.10, 0, 1) ** 2 - 0.10 * np.clip((q - 0.90) / 0.10, 0, 1) ** 2)
@@ -97,12 +98,6 @@ class Karosserie(Netz):
         """Halbe Breite des Aufbaus an der Gürtellinie und am Dach."""
         return 0.93 * fz.breite / 2, 0.70 * fz.breite / 2
 
-    @staticmethod
-    def _gitter(x, seite):
-        """Aus den Punkten einer Seite (y, z) den ganzen Ring bauen: rechts hoch, links herunter."""
-        ring = [(-y, z) for y, z in seite] + list(seite[-2::-1])
-        return np.stack([np.stack([x, y, z], 1) for y, z in ring], 1)
-
     def _haus(self, fz, form, q):
         """Höhe, halbe Breite und Hub (0 am Fuß der Scheiben, 1 auf dem Dach) des Aufbaus."""
         x1, x2, x3, x4 = form["dach"]
@@ -111,23 +106,3 @@ class Karosserie(Netz):
         hub = np.minimum(1 - (1 - vorn) ** 1.35, weich * 0.35 + 0.65 * (1 - (1 - hinten) ** 1.35))
         unten, oben = self._breiten(fz)
         return form["gurt"] - 0.03 + hub * (fz.hoehe - form["gurt"] + 0.03), unten + (oben - unten) * hub, hub
-
-    # --- Eigenschaften für QML ---
-    def _hole_teil(self):
-        return self._teil
-
-    def _setze_teil(self, teil):
-        self._teil = teil
-        self._bauen()
-
-    def _hole_auto(self):
-        return self._auto
-
-    def _setze_auto(self, auto):
-        self._auto = auto
-        if auto is not None:
-            auto.fahrzeugGeaendert.connect(self._bauen)
-        self._bauen()
-
-    teil = Property(str, _hole_teil, _setze_teil, notify=geaendert)
-    auto = Property("QObject*", _hole_auto, _setze_auto, notify=geaendert)

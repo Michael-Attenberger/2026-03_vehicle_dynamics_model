@@ -7,6 +7,8 @@ import numpy as np
 
 from modell.einheiten import G, schlupf_prozent, schwimmwinkel, tempo_kmh, umdrehungen, zahl_text
 
+from .gestaltung import Gestaltung
+
 
 @dataclass(frozen=True)
 class Achse:
@@ -41,17 +43,20 @@ class Achse:
 @dataclass(frozen=True, eq=False)
 class Diagrammdaten:
     """Ein Diagramm, fertig zum Zeichnen. Nur Daten."""
-    name: str
+    name: str                    # Name der Messgröße
+    titel: str                   # Text in der Liste und Überschrift im gespeicherten Bild
     einheit: str
     kurven: tuple                # für Fahrt A und B je eine Liste mit Linien (x, y)
     x: Achse
     y: Achse
     kreis: bool = False          # Reibungskreis: längs über quer statt über der Zeit
+    radnamen: tuple = ()         # eine Linie je Rad: wie die Räder heißen
+    mit_b: bool = False          # Gibt es eine Fahrt B?
 
     @property
     def je_rad(self):
-        """Vier Linien, eine je Rad?"""
-        return any(len(k) == 4 for k in self.kurven)
+        """Eine Linie je Rad statt einer je Fahrt?"""
+        return bool(self.radnamen)
 
 
 @dataclass(frozen=True)
@@ -73,13 +78,22 @@ class Messgroesse(ABC):
     """Liefert Linien und Werte aus einer `Aufzeichnung`."""
     PUNKTE = 700                 # so viele Punkte je Linie reichen für jeden Bildschirm
     kreis = False
+    ab_achsen = 2                # so viele Achsen muss ein Fahrzeug mindestens haben
 
     def __init__(self, name, einheit, stellen):
         self.name, self.einheit, self._stellen = name, einheit, stellen
 
+    def titel(self, achsen):
+        """Text in der Liste, wenn die gezeigten Fahrzeuge so viele Achsen haben."""
+        return self.name
+
+    def radnamen(self, aufzeichnung):
+        """Namen der Räder, wenn es eine Linie je Rad gibt."""
+        return ()
+
     @abstractmethod
     def linien(self, aufzeichnung):
-        """Liste von (x, y), eine oder vier Linien."""
+        """Liste von (x, y), eine Linie oder eine je Rad."""
 
     def wert_text(self, aufzeichnung):
         """Werte der letzten Zeile als Text, einer je Linie."""
@@ -99,8 +113,12 @@ class Messgroesse(ABC):
         """`Diagrammdaten` für die Fahrten A und B. None steht für eine fehlende Fahrt."""
         alle = [[] if a is None else self.linien(a) for a in aufzeichnungen]
         x, y = self._achsen([kurve for linien in alle for kurve in linien] or [(np.zeros(2), np.zeros(2))])
-        return Diagrammdaten(self.name, self.einheit, tuple([self._verdichten(*k) for k in linien] for linien in alle),
-                             x, y, self.kreis)
+        # Es gelten die Namen des Fahrzeugs mit den meisten Rädern
+        groesste = max((a for a in aufzeichnungen if a is not None), key=lambda a: len(a.radnamen), default=None)
+        return Diagrammdaten(
+            self.name, self.titel(2 if groesste is None else len(groesste.radnamen) // 2), self.einheit,
+            tuple([self._verdichten(*k) for k in linien] for linien in alle), x, y, self.kreis,
+            () if groesste is None else self.radnamen(groesste), aufzeichnungen[1] is not None)
 
     def _achsen(self, kurven):
         x0, x1 = min(float(x.min()) for x, _ in kurven), max(float(x.max()) for x, _ in kurven)
@@ -134,21 +152,37 @@ class Einzelgroesse(Messgroesse):
 
 
 class Radgroesse(Messgroesse):
-    """Vier Linien, zum Beispiel die Radlasten."""
+    """Eine Linie je Rad an zwei Achsen, zum Beispiel die Radlasten."""
 
-    def __init__(self, name, einheit, stellen, spalte, umrechnung=np.asarray):
-        super().__init__(name, einheit, stellen)
+    def __init__(self, name, einheit, stellen, spalte, umrechnung=np.asarray, erste_achse=1):
+        """`erste_achse` ist 1 für Achse 1 und 2 oder 3 für Achse 3 und 4."""
+        self._lang = f"{name} Achse {erste_achse} und {erste_achse + 1}"
+        super().__init__(name if erste_achse == 1 else self._lang, einheit, stellen)
+        self.ersatz = name       # diese Messgröße gibt es bei jedem Fahrzeug
+        self.ab_achsen = max(2, erste_achse)
         self._spalte, self._umrechnung = spalte, umrechnung
+        self._raeder = slice(2 * erste_achse - 2, 2 * erste_achse + 2)
+
+    def titel(self, achsen):
+        return self.name if achsen == 2 else self._lang
+
+    def radnamen(self, aufzeichnung):
+        return tuple(Gestaltung.RADNAMEN.get(rad, rad) for rad in aufzeichnung.radnamen[self._raeder])
 
     def linien(self, aufzeichnung):
-        return [(aufzeichnung.spalte("t"), y) for y in self._umrechnung(aufzeichnung.je_rad(self._spalte)).T]
+        werte = self._umrechnung(aufzeichnung.je_rad(self._spalte)[:, self._raeder])
+        return [(aufzeichnung.spalte("t"), y) for y in werte.T]
+
+    def wert_text(self, aufzeichnung):
+        texte = super().wert_text(aufzeichnung)
+        return texte + ("–",) * (4 - len(texte))     # Räder, die es nur beim anderen Fahrzeug gibt
 
 
 class Schraeglauf(Radgroesse):
     """Schräglaufwinkel aus dem gespeicherten Tangens."""
 
-    def __init__(self):
-        super().__init__("Schräglaufwinkel", "Grad", 1, "schraeg")
+    def __init__(self, erste_achse=1):
+        super().__init__("Schräglaufwinkel", "Grad", 1, "schraeg", erste_achse=erste_achse)
 
     def linien(self, aufzeichnung):
         return [(t, np.degrees(np.arctan(y))) for t, y in super().linien(aufzeichnung)]
@@ -194,7 +228,10 @@ MESSGROESSEN = {g.name: g for g in (
     Einzelgroesse("Motordrehzahl", "1/min", 0, ("motordrehzahl",), umdrehungen),
     Einzelgroesse("Leistung", "kW", 1, ("leistung",), lambda watt: watt / 1e3),
     Radgroesse("Radlasten", "N", 0, "last"),
+    Radgroesse("Radlasten", "N", 0, "last", erste_achse=3),
     Schraeglauf(),
+    Schraeglauf(erste_achse=3),
     Radgroesse("Schlupf", "%", 1, "schlupf", schlupf_prozent),
+    Radgroesse("Schlupf", "%", 1, "schlupf", schlupf_prozent, erste_achse=3),
     Reibungskreis(),
 )}

@@ -1,4 +1,4 @@
-"""Abnahme D7 für Dear PyGui: benutzt jede Funktion über ihr Bedienelement. Öffnet kurz ein Fenster."""
+"""Abnahme D7 und A24 für Dear PyGui: benutzt jede Funktion über ihr Bedienelement. Öffnet kurz ein Fenster."""
 import importlib.util
 import time
 import unittest
@@ -47,6 +47,7 @@ class DearPyGui(unittest.TestCase):
         while bedingung and not bedingung():
             self.assertLess(time.time(), ende, "Zeit abgelaufen. " + self.st.meldung)
             self.fenster.ein_bild()
+        self.fenster.ein_bild()                                  # zeigt, was sich zuletzt geändert hat
 
     def fertig(self):
         return not self.st.beschaeftigt
@@ -74,15 +75,16 @@ class DearPyGui(unittest.TestCase):
         self.laufen()
 
     def regler(self, name):
-        """Regler unter dieser Beschriftung."""
+        """Regler unter dieser Beschriftung. None, wenn es ihn bei diesem Fahrzeug nicht gibt."""
         alle = self.dpg.get_all_items()
-        text = next(e for e in alle if self.dpg.get_item_info(e)["type"].endswith("mvText")
-                    and str(self.dpg.get_value(e)).startswith(name))
-        return next(e for e in alle[alle.index(text):] if "Slider" in self.dpg.get_item_info(e)["type"])
+        text = next((e for e in alle if self.dpg.get_item_info(e)["type"].endswith("mvText")
+                     and str(self.dpg.get_value(e)).startswith(name)), None)
+        return text and next(e for e in alle[alle.index(text):] if "Slider" in self.dpg.get_item_info(e)["type"])
 
-    def zeige_regler(self, name):
-        """Ist der Regler mit diesem Namen zu sehen? Ausgeblendet ist die Gruppe darüber."""
-        return self.dpg.is_item_shown(self.dpg.get_item_parent(self.regler(name)))
+    def bereich(self, name):
+        """Kleinster und größter Wert dieses Reglers."""
+        regler = self.dpg.get_item_configuration(self.regler(name))
+        return regler["min_value"], regler["max_value"]
 
     def schiebe(self, name, wert):
         regler = self.regler(name)
@@ -152,13 +154,12 @@ class DearPyGui(unittest.TestCase):
         self.schiebe("Masse", 1500)
         self.klicke("Ausgangswerte")
         self.assertEqual(e.regler["masse"], 1150)
-        self.assertFalse(self.zeige_regler("Rekuperation"))              # gibt es nur bei Elektroautos
+        self.assertIsNone(self.regler("Rekuperation"))                   # gibt es nur bei Elektroautos
         self.waehle("Kleinwagen BEV")
-        self.assertTrue(self.zeige_regler("Rekuperation"))
         self.schiebe("Rekuperation", 1.5)
         self.assertEqual(e.regler["rekuperation"], 1.5)
         self.waehle("Kleinwagen")
-        self.assertFalse(self.zeige_regler("Rekuperation"))
+        self.assertIsNone(self.regler("Rekuperation"))
         self.klicke("Fahrzeugdaten schließen")
         self.waehle("nass", 0)
         self.waehle("Schnee", 1)
@@ -190,6 +191,30 @@ class DearPyGui(unittest.TestCase):
         self.laufen(self.fertig)
         self.assertIsNot(st.fahrten.a, gespeichert)
         self.assertEqual(st.fahrten.a.ergebnis, gespeichert.ergebnis)
+
+    def test_a24_fahrzeugarten(self):
+        st, dpg = self.st, self.dpg
+        self.waehle("Vollbremsung geradeaus")
+        antriebsart = next(e for e in dpg.get_all_items() if dpg.get_value(e) == "Antriebsart")
+        for name, masse, tempo, waehlbar in (
+                ("Lkw 8x8 32 t", (16000, 32000), 90, False), ("Kleintransporter 3,5 t", (2200, 3500), 160, True),
+                ("SUV", (800, 3000), 200, True), ("Lkw 6x2 26 t", (10500, 26000), 90, False)):
+            self.waehle(name)
+            self.assertEqual((self.bereich("Masse"), self.bereich("Tempo")[1]), (masse, tempo), name)
+            self.assertEqual(dpg.is_item_shown(dpg.get_item_parent(antriebsart)), waehlbar, name)
+        self.schiebe("Masse", 12000)
+        self.assertEqual(st.einstellungen.regler["masse"], 12000)
+        self.rechne("Fahrt A berechnen")
+        self.waehle("Kleinwagen")
+        self.rechne("Fahrt B berechnen")
+        self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [6, 4])
+        self.waehle("Radlasten Achse 3 und 4")
+        self.assertIn("Radlasten Achse 3 und 4", [d.groesse for d in self.fenster.diagramme])
+        self.waehle("SUV")
+        self.rechne("Fahrt A berechnen")                                 # diese Räder gibt es jetzt nicht mehr
+        self.assertNotIn("Radlasten Achse 3 und 4", [d.groesse for d in self.fenster.diagramme])
+        self.assertFalse(st.fehler, st.meldung)
+        st.fahrten.entferneB()
 
     def test_freies_fahren(self):
         st, dpg = self.st, self.dpg

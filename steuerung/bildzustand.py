@@ -22,22 +22,26 @@ class Spurdaten:
     orte: np.ndarray             # (Zeit, Rad, xy) in m
     richtung: np.ndarray         # Gierwinkel je Zeit in rad
     rutscht: np.ndarray          # (Zeit, Rad) von 0 bis 1
+    breite: np.ndarray           # Breite der Spur je Rad in m, solange es nicht rutscht
 
     @classmethod
     def aus(cls, aufzeichnung, fahrzeug):
         x, y, gier = (aufzeichnung.spalte(n)[::cls.JE] for n in ("x", "y", "gier"))
-        a, b, s = fahrzeug.sp_laengs, fahrzeug.sp_laengs - fahrzeug.radstand, fahrzeug.spurweite / 2
-        rx, ry = np.array([a, a, b, b]), np.array([s, -s, s, -s])
+        rx, ry = np.array(fahrzeug.radorte).T
         cg, sg = np.cos(gier)[:, None], np.sin(gier)[:, None]
         orte = np.stack([x[:, None] + rx * cg - ry * sg, y[:, None] + rx * sg + ry * cg], 2)
         schlupf = np.hypot(aufzeichnung.je_rad("schlupf")[::cls.JE], aufzeichnung.je_rad("schraeg")[::cls.JE])
         rutscht = np.clip((schlupf - 0.08) / 0.12, 0, 1) * (aufzeichnung.je_rad("last")[::cls.JE] > 0)
-        return cls(orte, gier, rutscht)
+        einfach = 0.10 * max(1.0, fahrzeug.radradius / 0.36)
+        breite = [einfach * (2.2 if achse.zwilling else 1) for achse in fahrzeug.achsen for _ in "LR"]
+        return cls(orte, gier, rutscht, np.array(breite))
 
 
 @dataclass(frozen=True, eq=False)
 class Buehne:
     """Was sich während einer Fahrt nicht ändert: Straße, Markierungen, Pylonen und Fahrzeuge."""
+    KRAFT_JE_METER = (5e3, 10e3, 40e3)       # Maßstäbe der Kraftpfeile in N
+    LAENGSTER_PFEIL = 1.5                    # so lang darf die Radlast im Stand höchstens sein, in m
     links: str = "trocken"
     rechts: str = "trocken"
     radius: float = 0.0
@@ -45,6 +49,13 @@ class Buehne:
     pylonen: tuple = ()          # je Pylone x, y
     fahrzeuge: tuple = (None, None)      # Fahrzeug von Fahrt A und B
     fahrbahn: str = "trocken"    # als Text
+    radnamen: tuple = ()         # Räder von Fahrt A als Text
+
+    @property
+    def kraft_je_meter(self):
+        """So viel N bedeutet 1 m Pfeil. Es gilt der kleinste Maßstab, der für alle gezeigten Fahrzeuge passt."""
+        last = max((achse.nennlast for fz in self.fahrzeuge if fz for achse in fz.achsen), default=0.0)
+        return next((k for k in self.KRAFT_JE_METER if last <= k * self.LAENGSTER_PFEIL), self.KRAFT_JE_METER[-1])
 
 
 @dataclass(frozen=True, eq=False)

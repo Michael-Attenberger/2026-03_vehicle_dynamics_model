@@ -17,13 +17,14 @@ ColumnLayout {
         Repeater {
             model: steuerung.reglerListe
             Zahlenfeld {
-                visible: modelData.schluessel in steuerung.reglerWerte       // Rekuperation gibt es nur bei Elektroautos
                 wert: steuerung.reglerWerte[modelData.schluessel] ?? 0
                 onEingabe: (t) => steuerung.setzeRegler(modelData.schluessel, t)
             }
         }
-        Text { text: "Antriebsart"; font.pixelSize: Stil.normal; color: Stil.text }
+        // Bei Lkw gehören die angetriebenen Achsen fest zum Fahrzeug
+        Text { visible: steuerung.antrieb >= 0; text: "Antriebsart"; font.pixelSize: Stil.normal; color: Stil.text }
         Auswahl {
+            visible: steuerung.antrieb >= 0
             model: steuerung.antriebe; currentIndex: steuerung.antrieb
             onActivated: (i) => steuerung.setzeAntrieb(i)
             Accessible.name: "Antriebsart"

@@ -1,25 +1,24 @@
 """Rad mit Reifen, Feder und Dämpfer. Es rechnet, merkt sich aber keine Bewegung (Entscheidung E11)."""
 from .reifen import Reifen
-from .zustand import SCHLUPF, SCHRAEG
 
 
 class Rad:
-    """Ein Rad an seinem Platz im Auto."""
+    """Ein Rad an seinem Platz im Fahrzeug. Zwillingsreifen zählen als ein Rad (Entscheidung E30)."""
     EINFEDERN, AUSFEDERN = 0.7, 1.3              # Dämpferfaktoren
-    EINLAUF_LAENGS, EINLAUF_QUER = 0.15, 0.50    # Einlauflänge des Reifens in m
     V_MIN = 1.0                                  # kleinste Bezugsgeschwindigkeit für den Schlupf in m/s
-    NAMEN = ("VL", "VR", "HL", "HR")
-    __slots__ = ("nummer", "x", "y", "gelenkt", "radius", "last_stand", "reifen", "_feder", "_daempfer", "_reifenfeder")
+    __slots__ = ("nummer", "achse", "x", "y", "gelenkt", "radius", "last_stand", "reifen", "_feder", "_daempfer",
+                 "_reifenfeder", "_schlupf", "_schraeg", "_einlauf_laengs", "_einlauf_quer", "_v_einlauf")
 
-    def __init__(self, fahrzeug, nummer):
-        achse = 0 if nummer < 2 else 1
-        self.nummer, self.gelenkt = nummer, achse == 0
-        self.x = (fahrzeug.sp_laengs, -(fahrzeug.radstand - fahrzeug.sp_laengs))[achse]
-        self.y = fahrzeug.spurweite / 2 * (1 if nummer % 2 == 0 else -1)
-        self.radius, self.last_stand = fahrzeug.radradius, fahrzeug.radlast_stand[achse]
-        self.reifen = Reifen(fahrzeug.nennlast[achse], fahrzeug.schraeg[achse], fahrzeug.reibwert)
-        self._feder, self._daempfer = fahrzeug.feder[achse], fahrzeug.daempfer[achse]
-        self._reifenfeder = fahrzeug.reifenfeder
+    def __init__(self, fahrzeug, nummer, plan):
+        """Räder zählen Achse für Achse von vorn, links vor rechts. `plan` ist der `Zustandsplan`."""
+        achse, art = fahrzeug.achsen[nummer // 2], fahrzeug.art
+        self.nummer, self.achse, self.gelenkt = nummer, achse, achse.lenkanteil != 0
+        self.x, self.y = fahrzeug.radorte[nummer]
+        self.radius, self.last_stand = fahrzeug.radradius, fahrzeug.radlasten_stand[nummer // 2]
+        self.reifen = Reifen(achse.nennlast, achse.schraeg, fahrzeug.reibwert)
+        self._feder, self._daempfer, self._reifenfeder = achse.feder, achse.daempfer, achse.reifenfeder
+        self._schlupf, self._schraeg = plan.schlupf + nummer, plan.schraeg + nummer
+        self._einlauf_laengs, self._einlauf_quer, self._v_einlauf = art.einlauf_laengs, art.einlauf_quer, art.v_einlauf
 
     def radlast(self, hub):
         """Kraft auf die Fahrbahn in N. Nie negativ: Ein Rad kann abheben."""
@@ -40,9 +39,11 @@ class Rad:
     def schlupfrate(self, zustand, drehzahl, vx, vy):
         """So schnell ändern sich Längsschlupf und Schräglauf. Der Reifen baut Kraft verzögert auf."""
         weite = vx if vx > self.V_MIN else -vx if vx < -self.V_MIN else self.V_MIN
-        return (((drehzahl * self.radius - vx) / weite - zustand[SCHLUPF + self.nummer]) * weite / self.EINLAUF_LAENGS,
-                (vy / weite - zustand[SCHRAEG + self.nummer]) * weite / self.EINLAUF_QUER)
+        # Bei Schritttempo folgte der Reifen sonst so langsam, dass sich das Fahrzeug künstlich aufschaukelt
+        folgt = weite if weite > self._v_einlauf else self._v_einlauf
+        return (((drehzahl * self.radius - vx) / weite - zustand[self._schlupf]) * folgt / self._einlauf_laengs,
+                (vy / weite - zustand[self._schraeg]) * folgt / self._einlauf_quer)
 
     def bodenkraft(self, zustand, last, faktor):
         """Längs- und Seitenkraft zwischen Reifen und Fahrbahn in N, in Radrichtung."""
-        return self.reifen.kraft(zustand[SCHLUPF + self.nummer], zustand[SCHRAEG + self.nummer], last, faktor)
+        return self.reifen.kraft(zustand[self._schlupf], zustand[self._schraeg], last, faktor)

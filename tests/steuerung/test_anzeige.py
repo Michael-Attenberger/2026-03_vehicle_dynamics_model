@@ -1,4 +1,4 @@
-"""Abnahme A1 bis A4, A19, A20, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
+"""Abnahme A1 bis A4, A19, A20, A22, A23, C2 (neue Kamera), G2 (Kontrast) und die Daten der Diagramme."""
 import csv
 import unittest
 
@@ -79,6 +79,49 @@ class Kameras(unittest.TestCase):
         self.assertEqual((bild.name, bild.stellung.neigung), ("Drohne", -45.0))
 
 
+class GanzImBild(unittest.TestCase):
+    """A22: Alle Ecken jedes Fahrzeugs liegen im Bild, auch wenn es neben einem viel kleineren fährt."""
+    SEITEN = 1.5                                                         # Breite zu Höhe, schmaler ist kein Bild
+
+    def ecken(self, auto):
+        fz, gier = auto.fahrzeug, np.radians(auto.gier)
+        for vor in (-0.5, 0.5):
+            for links in (-0.5, 0.5):
+                for hoch in (0, fz.hoehe):
+                    a, b = fz.mitte_vor_schwerpunkt + vor * fz.laenge, links * fz.breite
+                    yield np.array([auto.x + a * np.cos(gier) - b * np.sin(gier), auto.y + a * np.sin(gier) + b * np.cos(gier),
+                                    hoch])
+
+    def im_bild(self, s, punkt):
+        """Anteil der halben Bildbreite und Bildhöhe, 1 ist der Rand."""
+        d, n = np.radians(s.drehung), np.radians(s.neigung)
+        vorn = np.array([np.cos(n) * np.cos(d), np.cos(n) * np.sin(d), np.sin(n)])
+        rechts = np.array([np.sin(d), -np.cos(d), 0.0])
+        sicht = punkt - (np.array([s.x, s.y, s.z]) - s.abstand * vorn)
+        rand = np.tan(np.radians(s.bildwinkel) / 2) * (sicht @ vorn)
+        return max(abs(sicht @ rechts) / rand / self.SEITEN, abs(sicht @ np.cross(rechts, vorn)) / rand) if rand > 0 else 99
+
+    def test_a22_alle_kameras(self):
+        stand = Stand(self)
+        stand.rechne(manoever="Lenksprung", fahrzeug="Kleinwagen")
+        for name in stand.st.einstellungen.fahrzeuge:
+            stand.rechne("B", fahrzeug=name)
+            self.pruefe(stand.st, (0,), (stand.st.wiedergabe.a, stand.st.wiedergabe.b), name)      # am Start nebeneinander
+        stand.st.fahrten.entferneB()
+        for name in stand.st.einstellungen.fahrzeuge:
+            stand.rechne(fahrzeug=name)
+            self.pruefe(stand.st, (0, 1.5, 3.0), (stand.st.wiedergabe.a,), name)
+
+    def pruefe(self, st, zeiten, autos, name):
+        for zeit in zeiten:
+            st.setzeZeit(zeit)
+            for kamera in st.anzeige.kameras:
+                if kamera.name != "Cockpit":
+                    stellung = kamera.stellung(st.wiedergabe.a)
+                    weit = max(self.im_bild(stellung, ecke) for auto in autos for ecke in self.ecken(auto))
+                    self.assertLess(weit, 1.0, (name, kamera.name, zeit))
+
+
 class Instrumente(unittest.TestCase):
     """Tacho, Motordrehzahl oder Leistung und Bordcomputer."""
 
@@ -105,7 +148,8 @@ class Instrumente(unittest.TestCase):
     def test_a19_wie_in_der_datei(self):
         for fahrzeug, manoever, tempo in (
                 ("Limousine", "Vollbremsung geradeaus", 130), ("SUV BEV", "Vollbremsung geradeaus", 130),
-                ("Kleinwagen BEV", "Stationäre Kreisfahrt", None), ("Kleinwagen", "Lenksprung", 90)):
+                ("Kleinwagen BEV", "Stationäre Kreisfahrt", None), ("Kleinwagen", "Lenksprung", 90),
+                ("Lkw 8x6 32 t", "Lenksprung", 60)):
             self.stand.rechne(manoever=manoever, fahrzeug=fahrzeug, **({"tempo": tempo} if tempo else {}))
             datei, auftrag = self.messwerte(), self.st.fahrten.a.auftrag
             for n in range(0, len(datei["Zeit [s]"]), 97):
@@ -140,12 +184,15 @@ class Instrumente(unittest.TestCase):
                     anzeige = self.st.takt(0).autos[0].instrumente
                     skala = anzeige.skala
                     self.assertTrue(skala.von <= anzeige.zweiter <= skala.bis, (fahrzeug, anzeige))
+                    self.assertTrue(0 <= anzeige.tempo <= anzeige.tacho.bis, (fahrzeug, anzeige))
             if "BEV" in fahrzeug:
                 self.assertEqual((skala.einheit, skala.gruen_bis), ("kW", 0))
                 self.assertLess(skala.von, 0)
             else:
                 self.assertEqual(skala.einheit, "1/min")
-                self.assertTrue(5000 <= skala.rot_ab < skala.bis)
+                grenzen = (2200, 3000) if "Lkw" in fahrzeug else (4200, 5000) if "transporter" in fahrzeug else (5800, 7000)
+                self.assertTrue(grenzen[0] <= skala.rot_ab < skala.bis == grenzen[1], (fahrzeug, skala))
+            self.assertEqual(anzeige.tacho.bis, 120 if "Lkw" in fahrzeug else 260, fahrzeug)
 
     def test_a20_schalter_und_tasten(self):
         st, anzeige = self.st, self.st.anzeige
@@ -175,10 +222,10 @@ class Instrumente(unittest.TestCase):
 
 class Diagramme(unittest.TestCase):
     def test_spitzen_bleiben(self):
-        aufzeichnung = Aufzeichnung()
-        zeit, quer = (Aufzeichnung.SPALTEN.index(n) for n in ("t", "ay"))
+        aufzeichnung = Aufzeichnung(4)
+        zeit, quer = (aufzeichnung.spalten.index(n) for n in ("t", "ay"))
         for n in range(9000):
-            zeile = [0.0] * len(Aufzeichnung.SPALTEN)
+            zeile = [0.0] * len(aufzeichnung.spalten)
             zeile[zeit], zeile[quer] = n / 100, {4321: 7.0, 8999: -3.0}.get(n, 0.0)
             aufzeichnung.anhaengen(zeile)
         x, y = MESSGROESSEN["Querbeschleunigung"].diagramm((aufzeichnung, None)).kurven[0][0]
@@ -191,19 +238,69 @@ class Diagramme(unittest.TestCase):
         self.assertEqual([t for _, t in Achse(-10, 10, 5).striche()], ["−10", "−5", "0", "5", "10"])
 
     def test_jede_messgroesse(self):
+        for a, b, anzahl, raeder in (("Limousine", "SUV BEV", 14, [4, 4]), ("SUV", "Lkw 6x4 26 t", 17, [4, 4]),
+                                     ("Lkw 8x8 32 t", "Lkw 13 t", 17, [4, 4])):
+            with self.subTest((a, b)):
+                self.pruefe_alle(a, b, anzahl, raeder)
+
+    def pruefe_alle(self, a, b, anzahl, raeder):
         stand = Stand(self)
-        stand.rechne(manoever="Doppelter Spurwechsel")
-        stand.rechne("B", fahrzeug="SUV BEV")
+        stand.rechne(manoever="Vollbremsung geradeaus", fahrzeug=a)
+        stand.rechne("B", fahrzeug=b)
         stand.st.setzeZeit(2.0)
-        self.assertEqual(len(MESSGROESSEN), 14)
-        for name in MESSGROESSEN:
+        namen = stand.st.fahrten.messgroessen
+        self.assertEqual((len(MESSGROESSEN), len(namen)), (17, anzahl))
+        for name in namen:
             d, ablesung = stand.st.fahrten.diagramm(name), stand.st.wiedergabe.ablesen(name)
-            self.assertEqual([len(k) for k in d.kurven], [4, 4] if d.je_rad else [1, 1], name)
-            self.assertEqual([len(t) for t in ablesung.texte], [len(k) for k in d.kurven], name)
+            self.assertEqual(d.titel, namen[name])
+            if "Achse 3 und 4" in name:          # nicht jedes Fahrzeug hat diese Räder
+                soll = [max(0, min(4, 2 * len(lauf.fahrzeug.achsen) - 4)) for lauf in (stand.st.fahrten.a, stand.st.fahrten.b)]
+            else:
+                soll = raeder if d.je_rad else [1, 1]
+            self.assertEqual([len(k) for k in d.kurven], soll, name)
+            self.assertEqual([len(t) for t in ablesung.texte], [4, 4] if d.je_rad else [1, 1], name)
+            self.assertEqual([t.count("–") for t in ablesung.texte], [4 - n for n in soll] if d.je_rad else [0, 0], name)
             for kurven in d.kurven:
                 for x, y in kurven:
                     self.assertTrue(d.x.von <= x.min() and x.max() <= d.x.bis + 1e-9, name)
                     self.assertTrue(d.y.von <= y.min() + 1e-9 and y.max() <= d.y.bis + 1e-9, name)
+
+
+class AlleRaeder(unittest.TestCase):
+    """A23: Drei und vier Achsen in Diagramm und Datei."""
+    SPALTEN = {"Radlasten": ("Radlast {} [N]", 0.06), "Schlupf": ("Schlupf {} [%]", 6e-4),
+               "Schräglaufwinkel": ("Schräglaufwinkel {} [Grad]", 6e-5)}
+
+    def test_a23_diagramm_und_datei(self):
+        for fahrzeug, achsen in (("Lkw 6x2 26 t", 3), ("Lkw 8x4 32 t", 4)):
+            stand = Stand(self)
+            lauf = stand.rechne(manoever="Bremsen in der Kurve", fahrzeug=fahrzeug)
+            stand.st.export.messwerteSpeichern()
+            csv_datei, json_datei = *stand.dateien("*.csv"), *stand.dateien("*.json")
+            with open(csv_datei, encoding="utf-8-sig", newline="") as f:
+                kopf, *zeilen = csv.reader(f, delimiter=";")
+            gezeigt = set()
+            for name, titel in stand.st.fahrten.messgroessen.items():
+                groesse = name.removesuffix(" Achse 3 und 4")
+                if groesse not in self.SPALTEN:
+                    continue
+                self.assertIn(" Achse ", titel)
+                d, (spalte, grenze) = stand.st.fahrten.diagramm(name), self.SPALTEN[groesse]
+                for rad, (x, y) in zip(d.radnamen, d.kurven[0]):
+                    gezeigt.add((groesse, rad))
+                    werte = np.array([float(z[kopf.index(spalte.format(rad))].replace(",", ".")) for z in zeilen])
+                    np.testing.assert_allclose(y, werte[np.round(x * 100).astype(int)], atol=grenze, err_msg=(name, rad))
+            self.assertEqual(len(gezeigt), 3 * 2 * achsen)               # jedes Rad ist zu sehen
+            stand.rechne(manoever="Lenksprung", fahrzeug="Kleinwagen")
+            stand.st.lade(json_datei)
+            stand.warten()
+            np.testing.assert_array_equal(stand.st.fahrten.a.aufzeichnung.tabelle(), lauf.aufzeichnung.tabelle())
+
+    def test_legende_der_kraftpfeile(self):
+        stand = Stand(self)
+        for fahrzeug, newton in (("Limousine", 5e3), ("Kleintransporter 3,5 t", 10e3), ("Lkw 8x8 32 t", 40e3)):
+            stand.rechne(manoever="Vollbremsung geradeaus", fahrzeug=fahrzeug)
+            self.assertEqual(stand.st.takt(0).buehne.kraft_je_meter, newton, fahrzeug)
 
 
 class Farben(unittest.TestCase):

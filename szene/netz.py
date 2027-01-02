@@ -104,6 +104,29 @@ class Netz(QQuick3DGeometry):
         return np.array(punkte), np.array(normalen), np.array(dreiecke)
 
     @staticmethod
+    def _tafel(ecken, aussen):
+        """Ebene Fläche aus einem nach außen gewölbten Vieleck (x, y, z), nur von der Seite `aussen` zu sehen."""
+        ecken = np.asarray(ecken, float)
+        normale = np.cross(ecken[1] - ecken[0], ecken[2] - ecken[0])
+        normale *= np.sign(normale @ np.asarray(aussen, float)) / np.linalg.norm(normale)
+        return ecken, np.tile(normale, (len(ecken), 1)), np.array([(0, k, k + 1) for k in range(1, len(ecken) - 1)])
+
+    @staticmethod
+    def _prisma(ecken, y0, y1):
+        """Körper aus einem nach außen gewölbten Vieleck (x, z), quer von y0 bis y1."""
+        ecken = np.asarray(ecken, float)
+        mitte, n = ecken.mean(axis=0), len(ecken)
+        flaechen = [(np.insert(ecken, 1, y, axis=1), [0.0, np.sign(y - (y0 + y1) / 2), 0.0]) for y in (y0, y1)]
+        for p, q in zip(ecken, np.roll(ecken, -1, axis=0)):
+            normale = np.array([q[1] - p[1], p[0] - q[0]]) / np.hypot(*(q - p))
+            normale *= 1 if normale @ (p - mitte) > 0 else -1
+            flaechen.append((np.array([(p[0], y0, p[1]), (q[0], y0, q[1]), (q[0], y1, q[1]), (p[0], y1, p[1])]),
+                             [normale[0], 0.0, normale[1]]))
+        beginn = np.cumsum([0, n, n] + [4] * (n - 1))
+        return (np.vstack([p for p, _ in flaechen]), np.vstack([np.tile(nn, (len(p), 1)) for p, nn in flaechen]),
+                np.array([(b, b + k, b + k + 1) for b, (p, _) in zip(beginn, flaechen) for k in range(1, len(p) - 1)]))
+
+    @staticmethod
     def _band(punkte, breite, hoehe=0.0):
         """Flaches Band entlang einer Linie aus Punkten (x, y)."""
         punkte = np.asarray(punkte, float)

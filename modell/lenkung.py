@@ -5,15 +5,15 @@ from math import radians
 class Lenkung:
     """Das Lenkrad dreht sich höchstens mit 600 Grad pro Sekunde."""
     RATE = radians(600)
-    GROESSTER_WINKEL = radians(35)      # am Vorderrad
 
-    def __init__(self, uebersetzung, radwinkel, schritt):
+    def __init__(self, uebersetzung, groesster_winkel, radwinkel, schritt):
+        """Winkel gelten an den Rädern der ersten Achse, in rad. `radwinkel` ist der Winkel am Anfang der Fahrt."""
         self._uebersetzung, self._weg = uebersetzung, self.RATE * schritt
-        self._grenze = self.GROESSTER_WINKEL * uebersetzung
+        self._grenze = groesster_winkel * uebersetzung
         self.lenkrad = radwinkel * uebersetzung
 
     def nachfuehren(self, ziel):
-        """Dreht das Lenkrad einen Schritt weiter. Ergebnis: Winkel der Vorderräder in rad."""
+        """Dreht das Lenkrad einen Schritt weiter. Ergebnis: Winkel der Räder an der ersten Achse in rad."""
         ziel = max(-self._grenze, min(self._grenze, ziel))
         self.lenkrad += max(-self._weg, min(self._weg, ziel - self.lenkrad))
         return self.lenkrad / self._uebersetzung

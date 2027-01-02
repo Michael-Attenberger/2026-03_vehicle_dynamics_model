@@ -27,9 +27,10 @@ class Lenksprung(Manoever):
 
     @classmethod
     def vorschlag(cls, fahrzeug, parameter=None):
-        """Lenkradwinkel, der auf trockener Fahrbahn 4 m/s² Querbeschleunigung ergibt."""
+        """Lenkradwinkel für die Querbeschleunigung, die zur Fahrzeugart passt, beim Pkw 4 m/s². Trockene Fahrbahn."""
         werte = super().vorschlag(fahrzeug, parameter)
-        fahrt = Startzustand(fahrzeug).gleichmaessige_fahrt(werte["tempo"] * KMH, querbeschleunigung=4.0)
+        fahrt = Startzustand(fahrzeug).gleichmaessige_fahrt(
+            werte["tempo"] * KMH, querbeschleunigung=fahrzeug.art.lenksprung)
         grenzen = cls.stellgroessen["lenkrad"]
         grad = degrees(fahrt.lenkwinkel * fahrzeug.lenkuebersetzung) if fahrt else grenzen.groesster
         return werte | {"lenkrad": max(grenzen.kleinster, min(grenzen.groesster, round(grad, 1)))}
@@ -51,11 +52,12 @@ class Lenksprung(Manoever):
         lenk = aufzeichnung.spalte("lenkrad")
         self.gierrate_ende = float(rate[-50:].mean())
         if self.gierrate_ende < 0.1:
-            return "Das Auto folgt der Lenkung nicht."
+            return f"{self.satzanfang} folgt der Lenkung nicht."
         t_halb = t[np.argmax(lenk >= 0.5 * lenk[-1])]
         self.t90 = float(t[np.argmax(rate >= 0.9 * self.gierrate_ende)] - t_halb)
         self.ueberschwingen = float(rate.max() / self.gierrate_ende - 1)
         ay = float(aufzeichnung.spalte("ay")[-50:].mean())
-        return (f"Nach {zahl_text(self.t90, 2)} s dreht das Auto mit 90 % der Endrate von "
-                f"{zahl_text(self.gierrate_ende, 1)} Grad/s. Es schwingt {100 * self.ueberschwingen:.0f} % über. "
+        art = self._fahrzeug.art
+        return (f"Nach {zahl_text(self.t90, 2)} s dreht {art.benennung} mit 90 % der Endrate von "
+                f"{zahl_text(self.gierrate_ende, 1)} Grad/s. {art.fuerwort} schwingt {100 * self.ueberschwingen:.0f} % über. "
                 f"Querbeschleunigung am Ende: {zahl_text(ay, 1)} m/s².")

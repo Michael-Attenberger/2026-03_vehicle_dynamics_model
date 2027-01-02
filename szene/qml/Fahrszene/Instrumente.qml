@@ -19,13 +19,13 @@ Item {
         spacing: 6
         Rundinstrument {
             width: satz.durchmesser; farbe: satz.farbe
-            bis: 260; strich: 20; zahl: satz.gross ? 40 : 60        // in jedem Fahrzeug gleich
+            bis: satz.werte.tachoBis; strich: satz.werte.tachoStrich; zahl: strich * (satz.gross ? 2 : 3)
             wert: satz.werte.tempo; text: satz.tempo; einheit: "km/h"
         }
         Rundinstrument {
             width: satz.durchmesser; farbe: satz.farbe
             von: satz.werte.von; bis: satz.werte.bis; strich: satz.werte.strich; teiler: satz.werte.teiler
-            zahl: strich * (satz.gross ? 2 : 4)
+            zahl: strich * (satz.gross && 2 * strich / teiler % 1 === 0 ? 2 : 4)         // nur ganze Zahlen
             rotAb: satz.werte.rotAb; gruenBis: satz.werte.gruenBis
             wert: satz.werte.zweiter; text: satz.werte.text
             einheit: satz.werte.einheit; zusatz: satz.werte.zusatz

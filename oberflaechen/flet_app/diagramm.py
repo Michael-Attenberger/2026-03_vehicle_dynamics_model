@@ -2,8 +2,6 @@
 import flet as ft
 import flet.canvas as cv
 
-from steuerung import MESSGROESSEN, Gestaltung
-
 from .thema import Thema
 
 
@@ -19,21 +17,21 @@ class Diagramm:
         self._st, self._b, self._thema = steuerung, bausteine, thema
         self.groesse = groesse
         self._daten, self._masse, self._werte = None, None, []
-        self._einheit = bausteine.leise(no_wrap=True, expand=True)
+        self._einheit = bausteine.leise(no_wrap=True, expand=True, overflow=ft.TextOverflow.ELLIPSIS)
         self._legende = ft.Row(spacing=0, run_spacing=0, wrap=True)
         self._linien = cv.Canvas()
         self._strich = ft.Container(width=1.5, left=0)
         self._punkte = [ft.Container(width=self.PUNKT, height=self.PUNKT, border_radius=self.PUNKT / 2, visible=False)
                         for _ in "AB"]
         self._bild = ft.Stack([self._linien, self._strich, *self._punkte])
-        auswahl = bausteine.auswahl(MESSGROESSEN, self._waehlen, width=212, value=groesse)
+        self._auswahl = bausteine.auswahl([], self._waehlen, width=290)
         self.element = bausteine.flaeche(ft.Column([
-            ft.Row([auswahl, self._einheit], height=self.KOPF - 4), self._legende,
+            ft.Row([self._auswahl, self._einheit], height=self.KOPF - 4), self._legende,
             ft.GestureDetector(self._bild, on_tap_down=self._klick, on_pan_start=self._klick, on_pan_update=self._klick,
                                drag_interval=16)], spacing=4, tight=True), innen=8)
 
     def _waehlen(self, nummer):
-        self.groesse = list(MESSGROESSEN)[nummer]
+        self.groesse = list(self._st.fahrten.messgroessen)[nummer]
         self.fuellen()
 
     def setzeGroesse(self, breite, hoehe):
@@ -61,6 +59,9 @@ class Diagramm:
         if self._masse is None:
             return
         d = self._daten = self._st.fahrten.diagramm(self.groesse)
+        self.groesse = d.name                        # Achse 3 und 4 gibt es nicht bei jedem Fahrzeug
+        self._b.fuellen(self._auswahl, self._st.fahrten.messgroessen.values())
+        self._auswahl.value = d.titel
         self._baue_legende()
         zeilen = -(-len(self._werte) // self._je_zeile())
         self._flaeche = (self._masse[0] - 16, self._masse[1] - 16 - self.KOPF - 4 - zeilen * self.ZEILE)
@@ -113,10 +114,10 @@ class Diagramm:
         return 2 if self._daten.je_rad and self._masse[0] < self.BREIT else 4
 
     def _baue_legende(self):
-        d, f, mit_b = self._daten, self._thema.farben, bool(self._daten.kurven[1])
-        namen = list(Gestaltung.RADNAMEN) if d.je_rad else ["Fahrt A"] + ["Fahrt B"] * mit_b
+        d, f = self._daten, self._thema.farben
+        namen = list(d.radnamen) or ["Fahrt A"] + ["Fahrt B"] * d.mit_b
         farben = f.raeder if d.je_rad else (f.fahrt_a, f.fahrt_b)
-        self._einheit.value = f"in {d.einheit}" + (" · gestrichelt: Fahrt B" if d.je_rad and mit_b else "")
+        self._einheit.value = f"in {d.einheit}" + (" · gestrichelt: Fahrt B" if d.je_rad and d.mit_b else "")
         bauplan = (self.groesse, tuple(namen), farben, self._masse)
         if self._werte and bauplan == self._bauplan:
             return

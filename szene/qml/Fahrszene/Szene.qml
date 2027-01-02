@@ -102,7 +102,7 @@ Node {
         Component.onCompleted: szenenBruecke.meldeSpur(netz, welche)
     }
     Reifenspur { welche: 0 }
-    Reifenspur { welche: 1; z: 0.004 }
+    Reifenspur { welche: 1; z: 0.008 }               // über den bis zu acht Spuren von Fahrt A
 
     Auto { zustand: szenenBruecke.A; lack: Stil.fahrtA; verstaerkung: szenenBruecke.verstaerkung }
     Auto { zustand: szenenBruecke.B; lack: Stil.fahrtB; durchsichtig: true; verstaerkung: szenenBruecke.verstaerkung }

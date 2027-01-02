@@ -8,13 +8,15 @@ Rectangle {
     property bool nurText: false
     property bool mitZahlen: false       // Tempo und Drehzahl oder Leistung in der Überschrift
     property real platz: 300
+    property real spielraum: 0           // so viel breiter darf die Liste für einen langen Namen werden
     readonly property var zeilen: werte.zeilen
     readonly property int namen: 62      // Breite der beiden Spalten
     readonly property int zahlen: 58
     readonly property int zahlenhoehe: 20                                // so viel Platz rechnet die Bildwand dafür
     readonly property int listenhoehe: 27 + 16 * zeilen.length           // so hoch ist die Liste ohne Zahlen
     readonly property real listenbreite: Math.max(namen, zurueck.width, mitZahlen ? 88 : 0) + zahlen + 16
-    implicitWidth: nurText ? text.width + 16 : listenbreite
+    readonly property real breite: Math.max(listenbreite, Math.min(listenbreite + spielraum, Math.ceil(name.width) + 18))
+    implicitWidth: nurText ? text.width + 16 : breite
     implicitHeight: nurText ? text.height + 6 : listenhoehe + (mitZahlen ? zahlenhoehe : 0)
     width: implicitWidth; height: implicitHeight
     radius: 4; color: "#e0191c20"; border { color: farbe; width: 2 }
@@ -22,9 +24,10 @@ Rectangle {
     Column {
         id: liste
         x: 8; y: 5
-        width: tafel.listenbreite - 16
+        width: tafel.breite - 16
         visible: !tafel.nurText
         TextMetrics { id: zurueck; text: tafel.zeilen.length ? tafel.zeilen[tafel.zeilen.length - 1][0] : ""; font.pixelSize: Stil.klein }
+        TextMetrics { id: name; text: tafel.werte.titel; font { pixelSize: 12; weight: Font.DemiBold } }
         Text {
             width: parent.width; height: 17; elide: Text.ElideRight
             text: tafel.werte.titel; color: "white"; font { pixelSize: 12; weight: Font.DemiBold }

@@ -2,8 +2,6 @@
 import dearpygui.dearpygui as dpg
 import numpy as np
 
-from steuerung import MESSGROESSEN, Gestaltung
-
 
 class Diagramm:
     """Fahrt A durchgezogen, Fahrt B gestrichelt."""
@@ -19,7 +17,7 @@ class Diagramm:
         self._masse = (400, 200)
         with dpg.child_window(border=True, no_scrollbar=True, no_scroll_with_mouse=True) as self.element:
             with dpg.group(horizontal=True):
-                bausteine.auswahl(MESSGROESSEN, self._waehlen, default_value=groesse, width=190)
+                self._auswahl = bausteine.auswahl([], self._waehlen, width=232)
                 self._einheit = thema.klein(dpg.add_text(""))
             self._legende = dpg.add_group()
             thema.eng(self._legende)
@@ -36,7 +34,7 @@ class Diagramm:
             self._erklaerung = thema.klein(dpg.add_text("waagerecht: quer, senkrecht: längs\nKreise: 0,5 g und 1 g"))
 
     def _waehlen(self, nummer):
-        self.groesse = list(MESSGROESSEN)[nummer]
+        self.groesse = list(self._st.fahrten.messgroessen)[nummer]
         self.fuellen()
 
     def setzeGroesse(self, breite, hoehe):
@@ -49,6 +47,9 @@ class Diagramm:
     def fuellen(self):
         """Holt Linien und Achsen neu."""
         d = self._daten = self._st.fahrten.diagramm(self.groesse)
+        self.groesse = d.name                            # Achse 3 und 4 gibt es nicht bei jedem Fahrzeug
+        dpg.configure_item(self._auswahl, items=list(self._st.fahrten.messgroessen.values()))
+        dpg.set_value(self._auswahl, d.titel)
         breite, hoehe = self._masse[0] - 24, self._masse[1] - self.KOPF - 18 * (d.je_rad and self._masse[0] < self.BREIT)
         for achse, a in ((self._x, d.x), (self._y, d.y)):
             dpg.set_axis_limits(achse, a.von, a.bis)
@@ -87,8 +88,8 @@ class Diagramm:
 
     def _baue_legende(self):
         dpg.delete_item(self._legende, children_only=True)
-        d, mit_b = self._daten, bool(self._daten.kurven[1])
-        namen = list(Gestaltung.RADNAMEN) if d.je_rad else ["Fahrt A"] + ["Fahrt B"] * mit_b
+        d = self._daten
+        namen = list(d.radnamen) or ["Fahrt A"] + ["Fahrt B"] * d.mit_b
         je_zeile = 2 if d.je_rad and self._masse[0] < self.BREIT else 4
         self._werte, self._marken = [], []
         for anfang in range(0, len(namen), je_zeile):
@@ -99,7 +100,7 @@ class Diagramm:
                         self._marken.append([dpg.draw_line((a, 8), (b, 8), thickness=3) for a, b in teile])
                     self._werte.append((name, self._thema.klein(dpg.add_text(name))))
         dpg.set_value(self._einheit, f"in {d.einheit}"
-                      + ("  ·  durchgezogen: A, gestrichelt: B" if d.je_rad and mit_b else ""))
+                      + ("  ·  gestrichelt: Fahrt B" if d.je_rad and d.mit_b else ""))
 
     def faerben(self):
         f = self._thema.farben

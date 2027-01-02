@@ -6,20 +6,25 @@ from PySide6.QtCore import Property, QObject, Signal, Slot
 
 from steuerung import Gestaltung, Instrumentenwerte, Zeigerskala
 
+from .fahrzeugform import Fahrzeugform
+
 
 class AutoBruecke(QObject):
     """Ein Auto für QML."""
     geaendert = Signal()
     fahrzeugGeaendert = Signal()
+    KEIN_RAD = (0.0,) * 8
 
     def __init__(self, eltern=None):
         super().__init__(eltern)
         self.fahrzeug = None
-        self._werte, self._raeder = [0.0] * 9, [[0.0] * 8 for _ in range(4)]
+        self._werte, self._raeder = [0.0] * 9, []
         self._instrumente = self._anzeige(Instrumentenwerte(0.0, 0.0, "0", "", Zeigerskala("", 0.0, 1.0, 1.0), "", ()))
 
     def setzeFahrzeug(self, fahrzeug):
         self.fahrzeug = fahrzeug
+        # Gleich so viele Räder wie das neue Fahrzeug, die Lage kommt erst danach
+        self._raeder = [] if fahrzeug is None else [list(self.KEIN_RAD) for _ in fahrzeug.radorte]
         self.fahrzeugGeaendert.emit()
 
     def setzeLage(self, lage):
@@ -34,14 +39,21 @@ class AutoBruecke(QObject):
         skala = w.skala
         return {"tempo": w.tempo, "zweiter": w.zweiter, "text": w.text, "zusatz": w.zusatz, "titel": w.titel,
                 "zeilen": [list(z) for z in w.zeilen], "einheit": skala.einheit, "von": skala.von, "bis": skala.bis,
-                "strich": skala.strich, "teiler": skala.teiler, "rotAb": skala.rot_ab, "gruenBis": skala.gruen_bis}
+                "strich": skala.strich, "teiler": skala.teiler, "rotAb": skala.rot_ab, "gruenBis": skala.gruen_bis,
+                "tachoBis": w.tacho.bis, "tachoStrich": w.tacho.strich}
 
     def _masse(self):
+        """Alles, was sich während der Fahrt nicht ändert, Längen in m."""
         fz = self.fahrzeug
-        return {} if fz is None else {
-            "laenge": fz.laenge, "breite": fz.breite, "hoehe": fz.hoehe, "radradius": fz.radradius,
-            "schwerpunkt": fz.sp_hoehe, "mitte": fz.mitte_vor_schwerpunkt,
-            "vorn": fz.sp_laengs + 0.46 * (fz.laenge - fz.radstand), "form": fz.form}
+        if fz is None:
+            return {"raeder": [], "leuchten": []}
+        form = Fahrzeugform.fuer(fz)
+        return {"schwerpunkt": fz.sp_hoehe, "radradius": fz.radradius, "reifenbreite": max(0.21, 0.58 * fz.radradius),
+                # So weit reichen die Pfeile von Fahrzeugachse und Fahrtrichtung vor den Schwerpunkt
+                "richtung": max(4.6, fz.mitte_vor_schwerpunkt + fz.laenge / 2 + 2.2),
+                "lenkuebersetzung": fz.lenkuebersetzung, "lenkrad": list(form.lenkrad(fz)),
+                "leuchten": [list(leuchte) for leuchte in form.leuchten(fz)],
+                "raeder": [{"lenkt": achse.lenkanteil, "zwilling": achse.zwilling} for achse in fz.achsen for _ in "LR"]}
 
     werte = Property("QVariantList", lambda s: s._werte, notify=geaendert)
     raeder = Property("QVariantList", lambda s: s._raeder, notify=geaendert)
@@ -74,7 +86,7 @@ class SzenenBruecke(QObject):
         engine.rootContext().setContextProperty("szenenBruecke", self)
         engine.rootContext().setContextProperty("gestaltung", {
             "hell": self._farben(Gestaltung.HELL), "dunkel": self._farben(Gestaltung.DUNKEL),
-            "radnamen": list(Gestaltung.RADNAMEN), "schrift": [Gestaltung.SCHRIFT_KLEIN, Gestaltung.SCHRIFT, Gestaltung.SCHRIFT_GROSS]})
+            "schrift": [Gestaltung.SCHRIFT_KLEIN, Gestaltung.SCHRIFT, Gestaltung.SCHRIFT_GROSS]})
 
     @staticmethod
     def _farben(farben):
@@ -107,7 +119,8 @@ class SzenenBruecke(QObject):
 
     def _neue_buehne(self, b):
         self._buehne = {"links": b.links, "rechts": b.rechts, "radius": float(b.radius), "fahrbahn": b.fahrbahn,
-                        "linien": [list(linie) for linie in b.linien], "pylonen": [list(p) for p in b.pylonen]}
+                        "linien": [list(linie) for linie in b.linien], "pylonen": [list(p) for p in b.pylonen],
+                        "kraftJeMeter": b.kraft_je_meter, "radnamen": list(b.radnamen)}
         for auto, fahrzeug in zip(self._autos, b.fahrzeuge):
             if fahrzeug is not auto.fahrzeug:
                 auto.setzeFahrzeug(fahrzeug)

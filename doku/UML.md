@@ -1,12 +1,12 @@
 # UML-Diagramme: Fahrdynamik-Modell
 
-Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Gehört zu [SPEC.md](../SPEC.md) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 ## Lesehilfe
 
 - **Anzeigen:** GitHub zeigt die Diagramme direkt an, VS Code in der Markdown-Vorschau. Ein Zusatzprogramm ist nicht nötig.
 - **Bearbeiten:** Die Diagramme sind Text in der Schreibweise Mermaid. Es gibt keine Bilddateien, die veralten können.
-- **Stand:** Die Diagramme zeigen das fertige Programm 2.3 und sind mit dem Code verglichen (Prüfung C6). Was mit dieser Version dazukam, steht in der Liste [Neu in Version 2.3](#neu-in-version-23).
+- **Stand:** Die Diagramme zeigen das fertige Programm 2.4 und sind mit dem Code verglichen (Prüfung C6). Was sich seit Version 2.3 geändert hat, steht in der Liste [Neu in Version 2.4](#neu-in-version-24).
 - **Auswahl:** Jede Klasse kommt vor. Bei Werten und Methoden ist nur gezeigt, was für das Verständnis wichtig ist.
 - **«abstract»** steht für eine Oberklasse, von der es keine eigenen Objekte gibt. Methoden in Schrägschrift muss jede Unterklasse selbst ausfüllen.
 - **Schrägstrich vor einem Namen**, zum Beispiel `/tempo`: Der Wert wird berechnet und nicht gespeichert.
@@ -35,8 +35,23 @@ Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Gehört zu
 | [U19](#u19-klassen-des-antriebs) | Klassen: Antrieb | Was unterscheidet Verbrenner und Elektroauto? |
 | [U20](#u20-zustände-des-elektroantriebs) | Zustand: Elektroantrieb | Wann wird Strom verbraucht, wann zurückgewonnen? |
 | [U21](#u21-vom-motor-zum-zeiger) | Sequenz: Instrumente | Wie kommt ein Wert vom Motor auf den Tacho? |
+| [U22](#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen) | Klassen: Fahrzeug und Achsen | Wie passen Pkw und Lkw in dasselbe Modell? |
+| [U23](#u23-objekte-des-lkw-8x4) | Objekte: Lkw 8x4 | Wie sieht ein bestimmter Lkw im Programm aus? |
 
 Kontext, Komponenten, Pakete und Verteilung stehen in [ARCHITEKTUR.md](ARCHITEKTUR.md).
+
+### Neu in Version 2.4
+
+| Diagramm | Neu oder geändert |
+|---|---|
+| U2 | vier bis acht Räder, 32 bis 52 Zahlen im Zustand, `Fahrzeug` mit Höchstgeschwindigkeit und wirksamem Radstand |
+| U4 | `Buehne` mit Maßstab der Pfeile, `Instrumentenwerte` mit Skala des Tachos, `Fahrten` mit der Liste der Messgrößen |
+| U5 | `Fahrzeugform` als Oberklasse von `Karosserie` und `Nutzfahrzeug` |
+| U10 | Bremskraft nach Achslast, Kippen ab 200 ms |
+| U14 | `Radgroesse` für je zwei Achsen |
+| U15 | Fahrer und Strecke richten sich nach der `Fahrzeugart` |
+| U19 | `Verbrennerdaten` mit Schaltdrehzahlen, `Verbrenner` mit Begrenzer |
+| U22, U23 | ganz neu |
 
 ### Neu in Version 2.3
 
@@ -112,7 +127,7 @@ flowchart LR
 
 ## U2 Klassen des Rechenkerns
 
-Der Ordner `modell/` rechnet und weiß nichts von Fenstern. Das Auto ist im Programm so aufgebaut wie in Wirklichkeit: Es hat vier Räder, jedes Rad hat einen Reifen, dazu kommen Lenkung, Antrieb und Bremse.
+Der Ordner `modell/` rechnet und weiß nichts von Fenstern. Das Auto ist im Programm so aufgebaut wie in Wirklichkeit: Es hat zwei bis vier Achsen mit je zwei Rädern, jedes Rad hat einen Reifen, dazu kommen Lenkung, Antrieb und Bremse.
 
 ### Simulation und ihre Teile
 
@@ -124,7 +139,7 @@ classDiagram
         +gekippt : bool
         +/t : float
         +/tempo : float
-        -_zustand : 32 Zahlen
+        -_zustand : 32, 42 oder 52 Zahlen
         +schritt(eingaben)
         +gas_fuer(moment) float
     }
@@ -166,7 +181,7 @@ classDiagram
     class Aufzeichnung {
         +anhaengen(zeile)
         +spalte(name) Reihe
-        +je_rad(name) 4 Reihen
+        +je_rad(name) 4, 6 oder 8 Reihen
         +tabelle(letzte) Tabelle
     }
 
@@ -199,12 +214,12 @@ classDiagram
     }
     class Fahrzustand {
         <<unveränderlich>>
-        +werte : 32 Zahlen
+        +werte : 32, 42 oder 52 Zahlen
         +lenkwinkel, moment : float
     }
     class Bewegung {
         <<unveränderlich>>
-        +ableitung : 32 Zahlen
+        +ableitung : 32, 42 oder 52 Zahlen
         +ax, ay : float
         +kraefte : je Rad
     }
@@ -231,7 +246,7 @@ classDiagram
     Startzustand ..> Fahrzeugmodell : sucht Gleichgewicht
     Startzustand ..> Fahrzustand : liefert
     Fahrzeugmodell ..> Bewegung : liefert
-    Fahrzeugmodell *-- "4" Rad
+    Fahrzeugmodell *-- "4, 6 oder 8" Rad
     Fahrzeugmodell --> "1" Fahrzeug
     Rad *-- "1" Reifen
     Bremse *-- "0..1" AbsRegler
@@ -251,7 +266,9 @@ classDiagram
         <<unveränderlich>>
         +name : str
         +masse : float
-        +/radlast_stand : tuple
+        +hoechsttempo : float
+        +/radlasten_stand : je Achse
+        +/wirksamer_radstand : float
         +/eigenlenkgradient : float
         +mit_reglern(werte) Fahrzeug
     }
@@ -284,22 +301,25 @@ classDiagram
     }
 
     Fahrzeug *-- "1" Antriebsdaten
-    Fahrzeugkatalog o-- "*" Fahrzeug
+    Fahrzeugkatalog o-- "16" Fahrzeug
     Fahrzeugkatalog o-- "*" EigenesFahrzeug
     Fahrzeug ..> Stellgroesse : prüft Zahlen
     Fahrzeug ..> Auswahl : prüft Antriebsart
 ```
 
+Achsen und Fahrzeugart eines Fahrzeugs zeigt [U22](#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen).
+
 ### Zustand
 
-`Simulation` speichert die Bewegung als 32 Zahlen. Daraus ergeben sich die 14 Freiheitsgrade der SPEC. Das Rechenverfahren braucht alle Zahlen zusammen, deshalb liegen sie an einer Stelle und nicht verteilt auf die Räder.
+`Simulation` speichert die Bewegung bei zwei Achsen als 32 Zahlen, bei drei als 42 und bei vier als 52. Daraus ergeben sich die 14, 18 oder 22 Freiheitsgrade der SPEC. Welche Zahl wo steht, weiß der `Zustandsplan` ([U22](#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen)). Das Rechenverfahren braucht alle Zahlen zusammen, deshalb liegen sie an einer Stelle und nicht verteilt auf die Räder.
 
-| Teil | Anzahl | Inhalt |
-|---|---|---|
-| Aufbau | 12 | 6 Lagen (x, y, z, Wanken, Nicken, Gieren) und ihre 6 Geschwindigkeiten |
-| Räder, auf und ab | 8 | Lage und Geschwindigkeit je Rad |
-| Räder, Drehung | 4 | Drehzahl je Rad |
-| Reifen | 8 | Längsschlupf und Schräglauf je Rad, damit sich die Kraft verzögert aufbaut |
+| Teil | 2 Achsen | 3 Achsen | 4 Achsen | Inhalt |
+|---|---|---|---|---|
+| Aufbau | 12 | 12 | 12 | 6 Lagen (x, y, z, Wanken, Nicken, Gieren) und ihre 6 Geschwindigkeiten |
+| Räder, auf und ab | 8 | 12 | 16 | Lage und Geschwindigkeit je Rad |
+| Räder, Drehung | 4 | 6 | 8 | Drehzahl je Rad |
+| Reifen | 8 | 12 | 16 | Längsschlupf und Schräglauf je Rad, damit sich die Kraft verzögert aufbaut |
+| **zusammen** | **32** | **42** | **52** | |
 
 ## U3 Klassen der Manöver
 
@@ -426,6 +446,7 @@ classDiagram
     }
     class Fahrten {
         +rechnet : bool
+        +/messgroessen : Name und Text
         +berechne(welche)
         +weiterrechnen()
         +entferneB()
@@ -506,6 +527,7 @@ classDiagram
     class Anzeige
     class AutoZustand {
         +lage : Autolage
+        +bildmass : Länge und Höhe
         +setzeLauf(lauf)
         +zeigen(zeit)
     }
@@ -573,6 +595,7 @@ classDiagram
     class Instrumentenwerte {
         <<unveränderlich>>
         +tempo, zweiter : float
+        +tacho, skala : Zeigerskala
         +text, zusatz, titel : str
         +zeilen : Name und Wert als Text
     }
@@ -609,6 +632,8 @@ classDiagram
         +links, rechts : str
         +linien, pylonen : tuple
         +fahrzeuge : 1 oder 2
+        +radnamen : von Fahrt A
+        +/kraft_je_meter : N je m Pfeil
     }
     class Spurdaten {
         <<unveränderlich>>
@@ -626,12 +651,12 @@ classDiagram
     class Farben {
         <<unveränderlich>>
         +fahrt_a, fahrt_b, akzent : str
-        +raeder : 4 Farben
+        +raeder : 4 Farben, je Diagramm
     }
 
     Bildzustand *-- "1..2" Autolage
     Autolage *-- "1" Instrumentenwerte
-    Instrumentenwerte --> "1" Zeigerskala : zweites Instrument
+    Instrumentenwerte --> "2" Zeigerskala : Tacho und zweites Instrument
     Tafel <|-- Verbrennertafel
     Tafel <|-- Elektrotafel
     Tafel ..> Instrumentenwerte : erzeugt
@@ -642,7 +667,8 @@ classDiagram
 ```
 
 - `Buehne` und `Spurdaten` sind groß und ändern sich selten. Der `Bildprozess` überträgt sie nur, wenn sie neu sind.
-- `Tafel` weiß, was ein Verbrenner und was ein Elektroauto anzeigt. `Tafel.fuer` liefert `AutoZustand` für jede Fahrt die passende Unterklasse. Die Skala des Tachos ist in jedem Fahrzeug gleich und steht deshalb in der 3D-Szene.
+- `Tafel` weiß, was ein Verbrenner und was ein Elektroauto anzeigt. `Tafel.fuer` liefert `AutoZustand` für jede Fahrt die passende Unterklasse. Die Skala des Tachos folgt aus der Höchstgeschwindigkeit des Fahrzeugs: bis 120 km/h beim Lkw, sonst bis 260 km/h.
+- `kraft_je_meter` richtet sich nach dem schwersten Rad im Stand. Gewählt wird der kleinste Wert aus 5, 10 und 40 kN je Meter, bei dem dieser Pfeil höchstens 1,5 m lang ist. Maßgeblich sind die Ausgangswerte, damit ein Regler den Maßstab nicht ändert.
 - `Fahrttext` ist die Zeile unter den Diagrammen. `Gestaltung` liefert allen Oberflächen dieselben Farben, Texte und Tasten.
 
 ## U5 Bausteine der 3D-Szene
@@ -745,7 +771,19 @@ classDiagram
         <<Python, QObject>>
         +setzen(punkte, normalen, dreiecke)
     }
-    class Karosserie
+    class Fahrzeugform {
+        <<abstract>>
+        +fuer(fahrzeug)$ Unterklasse
+        +leuchten(fahrzeug)*
+        +lenkrad(fahrzeug)*
+        +teil : Blech, Glas, Aufbau …
+    }
+    class Karosserie {
+        Kleinwagen, Limousine, SUV
+    }
+    class Nutzfahrzeug {
+        Kastenwagen, Koffer, Kippmulde
+    }
     class Boden
     class Linien
     class Spur {
@@ -780,11 +818,14 @@ classDiagram
     Ansicht ..> Kraefte : zeigt darüber
     Szene *-- "2" Auto : A und B
     Kraefte *-- Pfeil
-    Netz <|-- Karosserie
+    Netz <|-- Fahrzeugform
+    Fahrzeugform <|-- Karosserie
+    Fahrzeugform <|-- Nutzfahrzeug
     Netz <|-- Boden
     Netz <|-- Linien
     Netz <|-- Spur
     Auto ..> Karosserie
+    Auto ..> Nutzfahrzeug
     Szene ..> Boden
     Szene ..> Linien
     Szene ..> Spur
@@ -792,6 +833,8 @@ classDiagram
 ```
 
 - Die Kraftpfeile liegen in einer eigenen Ebene über dem Auto. So verdeckt die Karosserie sie nicht.
+- `Auto` zeichnet so viele Räder, wie in der `Autolage` stehen. Bei Zwillingsreifen sind es zwei Reifen nebeneinander, die sich gemeinsam drehen.
+- `Karosserie` und `Nutzfahrzeug` bauen nur die Formen, die in ihrer Tabelle stehen, und bleiben sonst leer. `Auto` fragt deshalb nicht, welches Fahrzeug gerade fährt. **(2.4)**
 - Instrumente und Bordcomputer gehören zur `Bildwand`. Deshalb sind sie in allen drei Oberflächen, in PNG und Video gleich. Die `Bildwand` entscheidet auch, ob der Platz für Zeiger reicht.
 - Beim Speichern zeichnet der `Zeichner` immer 1920 x 1080 Bildpunkte, egal wie groß das Fenster ist.
 - `SzenenBruecke` und `DiagrammBruecke` sind die einzigen Stellen, an denen Werte der Steuerung in Qt-Eigenschaften übersetzt werden. FluentWinUI3 benutzt dieselben beiden Klassen.
@@ -997,7 +1040,7 @@ flowchart LR
         direction TB
         Lenk["<b>Lenkung:</b> Lenkrad nachführen,<br/>höchstens 600 Grad pro Sekunde"] --> Reib["<b>Fahrbahn:</b> Reibwert<br/>an jedem Rad bestimmen"]
         Reib --> Antrieb["<b>Antrieb:</b> Moment verteilen,<br/>Leistung begrenzen. Beim Elektroauto<br/>ohne Gas: bremsen und laden"]
-        Antrieb --> Brems["<b>Bremse:</b> Moment verteilen,<br/>70 % vorn, 30 % hinten"]
+        Antrieb --> Brems["<b>Bremse:</b> Moment verteilen,<br/>beim Pkw 70 zu 30, sonst nach Achslast"]
         Brems --> Abs{"ABS an und<br/>über 4 km/h?"}
         Abs -- ja --> Regel["<b>AbsRegler:</b> Moment je Rad begrenzen,<br/>damit es nicht blockiert"]
         Abs -- nein --> Stand
@@ -1019,7 +1062,7 @@ flowchart LR
 ```
 
 - Fehlt ein Pfeil mit „nein“, geht es direkt mit dem nächsten Teil weiter.
-- „Kippt das Auto?“ heißt: Die Räder einer Seite sind länger als 50 ms in der Luft, oder der Wankwinkel ist über 15 Grad.
+- „Kippt das Auto?“ heißt: Alle Räder einer Seite sind länger als 200 ms in der Luft (in Version 2.3 noch 50 ms), oder der Wankwinkel ist über 15 Grad.
 
 **Eine Auswertung der Bewegungsgleichungen** übernimmt `Fahrzeugmodell`. Es fragt jedes `Rad` in dieser Reihenfolge ab: Einfederung, Radlast, Geschwindigkeit am Boden, Schlupf und Schräglauf, Reifenkraft. Danach werden alle Kräfte und Momente am Aufbau addiert. Die Formeln stehen in [SPEC.md, Abschnitt 6](../SPEC.md#6-technik-und-grenzen).
 
@@ -1165,6 +1208,8 @@ classDiagram
     class Messgroesse {
         <<abstract>>
         +name, einheit : str
+        +ab_achsen : int
+        +titel(achsen) str
         +linien(aufzeichnung)* list
         +wert_text(aufzeichnung) tuple
         +diagramm(aufzeichnungen) Diagrammdaten
@@ -1174,10 +1219,11 @@ classDiagram
         1 Linie, zum Beispiel Gierrate
     }
     class Radgroesse {
-        4 Linien, zum Beispiel Radlasten
+        Achse 1 und 2 oder 3 und 4
+        2 oder 4 Linien, zum Beispiel Radlasten
     }
     class Schraeglauf {
-        4 Linien, rechnet in Grad um
+        rechnet in Grad um
     }
     class Reibungskreis {
         längs über quer
@@ -1189,8 +1235,10 @@ classDiagram
     }
     class Diagrammdaten {
         <<unveränderlich>>
-        +kurven : je Fahrt 1 oder 4 Linien
-        +kreis : bool
+        +name, titel, einheit : str
+        +kurven : je Fahrt 1, 2 oder 4 Linien
+        +radnamen : je Linie
+        +kreis, mit_b : bool
     }
     class Ablesung {
         <<unveränderlich>>
@@ -1215,6 +1263,8 @@ classDiagram
 
 Motordrehzahl und Leistung **(2.3)** sind zwei weitere Objekte von `Einzelgroesse`, eine neue Klasse war dafür nicht nötig.
 
+Auch die Räder der dritten und vierten Achse **(2.4)** brauchen keine neue Klasse. Für sie gibt es weitere Objekte von `Radgroesse` und `Schraeglauf`. Sie erscheinen in der Liste nur, wenn eine der gezeigten Fahrten so viele Achsen hat.
+
 Eine neue Kamera ist eine Unterklasse von `Kamera`. Mit `Anzeige.anmelden` erscheint sie in jeder Oberfläche. Das `Diagrammblatt` fasst die gezeigten Diagramme für die PNG-Datei zusammen.
 
 ## U15 Klassen von Fahrer und Strecke
@@ -1233,7 +1283,7 @@ classDiagram
         +lenkrad(sim)* float
     }
     class Spurwechselfahrer {
-        +VORHALT : 0,14 s
+        Vorhalt und Stärke je Fahrzeugart
     }
     class Kreisfahrer {
         +VORAUSSCHAU : 0,45 s
@@ -1248,7 +1298,11 @@ classDiagram
     }
     class Spurwechselstrecke {
         +gassen : list
+        +laengenfaktor : 1 oder 2,5
         +solllinie(x) Lage, Steigung, Krümmung
+    }
+    class Fahrzeugart {
+        siehe U22
     }
     class Uebungsplatz {
         Slalom und Kreis
@@ -1262,6 +1316,8 @@ classDiagram
     Strecke <|-- Spurwechselstrecke
     Strecke <|-- Uebungsplatz
     Spurwechselfahrer --> "1" Spurwechselstrecke : folgt der Solllinie
+    Spurwechselfahrer ..> Fahrzeugart : liest seine Zahlen
+    Spurwechselstrecke ..> Fahrzeugart : liest den Faktor
 ```
 
 `Strecke` selbst steht für eine freie Fahrbahn ohne Pylonen. Sie gilt für Kreisfahrt, Lenksprung und Bremsen.
@@ -1585,6 +1641,7 @@ classDiagram
         +gaenge : tuple
         +achse : float
         +leerlauf, hoechstdrehzahl : float
+        +schaltwerte : 4 Zahlen
     }
     class Elektrodaten {
         <<unveränderlich>>
@@ -1606,6 +1663,7 @@ classDiagram
     }
     class Verbrenner {
         Zugkraft wie in Version 2.2
+        ab 2.4 mit Begrenzer
     }
     class Elektroantrieb {
         +WIRKUNGSGRAD : 0,9
@@ -1651,7 +1709,7 @@ classDiagram
 
 - `gas_fuer` beantwortet die Frage „Welche Pedalstellung ergibt dieses Moment?“. `Simulation` und `Tempomat` brauchen sie, weil beim Elektroauto ein Teil des Pedalwegs zum Laden dient.
 - `beginnen` stellt die Anzeige am Anfang der Fahrt ein, zum Beispiel den passenden Gang bei 100 km/h. Dabei vergeht keine Zeit.
-- Die Oberklasse verteilt das Moment auf die Räder und begrenzt durchdrehende Räder. Jede Unterklasse ergänzt nur, wie stark ihr Motor zieht.
+- Die Oberklasse verteilt das Moment auf die Räder und begrenzt durchdrehende Räder. Seit Version 2.4 liest sie dafür den Antriebsanteil jeder Achse. Jede Unterklasse ergänzt nur, wie stark ihr Motor zieht.
 - `Getriebe` ändert die Zugkraft nicht. Deshalb bleiben alle bisherigen Fahrten gleich (Prüfung C7).
 - **Neuer Antrieb:** Ein Hybrid wäre eine weitere Unterklasse von `Antrieb` mit eigenen `Antriebsdaten`. Vorhandene Klassen bleiben unverändert.
 
@@ -1721,3 +1779,173 @@ sequenceDiagram
 ```
 
 `Antrieb` und `Tafel` stehen hier für die passende Unterklasse. In Flet und Dear PyGui liegen `SzenenBruecke` und `Instrumente` im zweiten Prozess ([U18](#u18-3d-bild-in-flet-und-dear-pygui)).
+
+## U22 Klassen des Fahrzeugs mit zwei bis vier Achsen
+
+Neu in Version 2.4. Vorher hatte ein `Fahrzeug` Wertepaare für „vorn“ und „hinten“. Jetzt hat es eine Liste von Achsen. So rechnet ein einziges Modell vom Kleinwagen bis zum Lkw 8x8.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Fahrzeugkatalog {
+        +namen() list
+        +hole(name) Fahrzeug
+    }
+    class Fahrzeug {
+        <<unveränderlich>>
+        +name, form : str
+        +masse, sp_laengs, sp_hoehe : float
+        +massebereich : kleinste, größte
+        +hoechsttempo : float
+        +/radorte : x und y je Rad
+        +/radlasten_stand : je Achse
+        +/bremsanteile : je Achse
+        +/stellgroessen : Regler und Grenzen
+        +/wirksamer_radstand : float
+        +/eigenlenkgradient : float
+        +mit_reglern(werte) Fahrzeug
+    }
+    class Fahrzeugachse {
+        <<unveränderlich>>
+        +ort, spurweite, wankzentrum : float
+        +feder, daempfer, stabi : float
+        +reifenfeder, schraeg, nennlast : float
+        +masse_rad, j_rad : float
+        +lenkanteil : 0 bis 1
+        +antriebsanteil : 0 bis 1
+        +lastanteil : in der Achsgruppe
+        +/vorn : bool
+        +zwilling : bool
+    }
+    class Fahrzeugart {
+        <<unveränderlich>>
+        +name, benennung : str
+        +bremskraft, bremsaufbau, zugkraft : float
+        +bremse_vorn : fest oder nach Achslast
+        +einlauf_laengs, einlauf_quer : float
+        +lenkwinkel, rollwiderstand : float
+        +streckenfaktor : float
+        +fahrer : Zahlen für den Spurwechsel
+        +grenzen : je Regler
+        +startwerte : je Manöver
+        +antrieb_waehlbar : bool
+        +/satzanfang, fuerwort : Der Lkw, Er
+    }
+    class Antriebsdaten {
+        <<abstract>>
+        siehe U19
+    }
+    class Fahrzeugmodell {
+        +ableitungen(zustand, stellwerte) Bewegung
+    }
+    class Zustandsplan {
+        <<unveränderlich>>
+        +raeder : 4, 6 oder 8
+        +/anzahl : 12 + 5 je Rad
+        +hub, hubrate, dreh : erste Stelle
+        +schlupf, schraeg : erste Stelle
+    }
+    class Rad {
+        +nummer : int
+        +x, y : float
+    }
+    class Aufzeichnung {
+        +/radnamen : VL, VR oder 1L, 1R
+    }
+
+    Fahrzeugkatalog o-- "16" Fahrzeug
+    Fahrzeug *-- "2..4" Fahrzeugachse
+    Fahrzeug --> "1" Fahrzeugart
+    Fahrzeug *-- "1" Antriebsdaten
+    Fahrzeugmodell --> "1" Fahrzeug
+    Fahrzeugmodell *-- "1" Zustandsplan
+    Fahrzeugmodell *-- "4, 6 oder 8" Rad
+    Rad --> "1" Fahrzeugachse : zwei Räder je Achse
+    Aufzeichnung ..> Zustandsplan : Zahl der Räder
+
+    note for Fahrzeugart "3 Objekte: Pkw, Transporter und Lkw"
+```
+
+- **Name:** Die Klasse heißt `Fahrzeugachse`, weil `Achse` im Programm schon die Achse eines Diagramms ist ([U14](#u14-klassen-der-kameras-und-diagramme)).
+- **Keine Unterklassen für Lkw:** Pkw, Transporter und Lkw rechnen gleich und unterscheiden sich nur in Zahlen. Deshalb sind sie drei Objekte einer Klasse (Entscheidung E28 in der [Architektur](ARCHITEKTUR.md#9-entscheidungen)).
+- **Regler:** „Federn vorn“ ändert alle Achsen mit `vorn`, „Federn hinten“ alle übrigen. Dabei entstehen neue Achsen und ein neues Fahrzeug, das Original bleibt erhalten.
+- **Bremskraft:** `bremsanteile` ist beim Pkw fest 70 zu 30. Bei Transporter und Lkw folgt sie aus den Achslasten beim Bremsen.
+- **Wirksamer Radstand:** Bei zwei Achsen ist er der Radstand. Bei drei und vier Achsen folgt er aus Ort und Schräglaufsteifigkeit aller Achsen.
+- **Neues Fahrzeug:** Ein 6x6 wäre ein weiterer Eintrag in `fahrzeuge.json`. Keine Klasse ändert sich.
+
+## U23 Objekte des Lkw 8x4
+
+Neu in Version 2.4. Das Diagramm zeigt keine Klassen, sondern die Objekte eines bestimmten Fahrzeugs mit ihren Werten. Die Räder gehören zum Rechenmodell dieses Lkw.
+
+```mermaid
+classDiagram
+    direction TB
+
+    class lkw["lkw : Fahrzeug"] {
+        name = Lkw 8x4 32 t
+        masse = 32000 kg
+        hoechsttempo = 90 km/h
+        wirksamer_radstand = 5,99 m
+    }
+    class art["art : Fahrzeugart"] {
+        name = Lkw
+        bremsaufbau = 0,4 s
+        streckenfaktor = 2,5
+    }
+    class motor["motor : Verbrennerdaten"] {
+        gaenge = 12
+        hoechstdrehzahl = 2200 1/min
+    }
+    class a1["achse1 : Fahrzeugachse"] {
+        ort = 0 m
+        lenkanteil = 1
+        antriebsanteil = 0
+        zwilling = nein
+    }
+    class a2["achse2 : Fahrzeugachse"] {
+        ort = 1,75 m
+        lenkanteil = 0,7
+        antriebsanteil = 0
+        zwilling = nein
+    }
+    class a3["achse3 : Fahrzeugachse"] {
+        ort = 5,05 m
+        lenkanteil = 0
+        antriebsanteil = 0,5
+        zwilling = ja
+    }
+    class a4["achse4 : Fahrzeugachse"] {
+        ort = 6,40 m
+        lenkanteil = 0
+        antriebsanteil = 0,5
+        zwilling = ja
+    }
+    class r1["1L, 1R : Rad"] {
+        Radlast 31,9 kN
+    }
+    class r2["2L, 2R : Rad"] {
+        Radlast 31,9 kN
+    }
+    class r3["3L, 3R : Rad"] {
+        Radlast 46,6 kN
+    }
+    class r4["4L, 4R : Rad"] {
+        Radlast 46,6 kN
+    }
+
+    lkw --> art
+    lkw *-- motor
+    lkw *-- a1
+    lkw *-- a2
+    lkw *-- a3
+    lkw *-- a4
+    a1 <-- r1
+    a2 <-- r2
+    a3 <-- r3
+    a4 <-- r4
+```
+
+- `ort` zählt ab der ersten Achse nach hinten.
+- Beim **8x6** hätte zusätzlich `achse2` einen Antriebsanteil, beim **8x8** alle vier Achsen.
+- Die Radlast gilt im Stand für ein Rad, bei Zwillingsreifen für das Reifenpaar.

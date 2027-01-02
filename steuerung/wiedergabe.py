@@ -1,6 +1,7 @@
 """Wiedergabe: welcher Zeitpunkt zu sehen ist."""
 from .autozustand import AutoZustand
 from .bildzustand import Bildzustand, Buehne, Spurdaten
+from .gestaltung import Gestaltung
 from .messgroesse import MESSGROESSEN
 
 
@@ -23,13 +24,17 @@ class Wiedergabe:
         self.live, self.spielt = live, False
         self.a.setzeLauf(a)
         self.b.setzeLauf(b)
+        fahrzeuge = [lauf.fahrzeug for lauf in (a, b) if lauf]
+        if fahrzeuge:
+            self.a.bildmass = max(fz.laenge for fz in fahrzeuge), max(fz.hoehe for fz in fahrzeuge)
         self._spuren = tuple(None if lauf is None or live else Spurdaten.aus(lauf.aufzeichnung, lauf.fahrzeug)
                              for lauf in (a, b))
         if a is not None:
             bahn, strecke = a.fahrbahn, a.strecke
             self._buehne = Buehne(bahn.links, bahn.rechts, bahn.radius, strecke.linien,
                                   tuple(map(tuple, strecke.pylonen.tolist())),
-                                  (a.fahrzeug, None if b is None else b.fahrzeug), bahn.text)
+                                  (a.fahrzeug, None if b is None else b.fahrzeug), bahn.text,
+                                  tuple(Gestaltung.RADNAMEN.get(rad, rad) for rad in a.aufzeichnung.radnamen))
         self._stelle(0.0)
 
     def frischeSpurAuf(self):

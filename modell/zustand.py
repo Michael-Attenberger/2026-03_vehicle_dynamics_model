@@ -2,20 +2,41 @@
 
 Koordinaten nach ISO 8855: x nach vorn, y nach links, z nach oben.
 Gieren positiv nach links, Wanken positiv = linke Seite steigt, Nicken positiv = Front sinkt.
-Reihenfolge der Räder: vorn links, vorn rechts, hinten links, hinten rechts.
+Reihenfolge der Räder: Achse für Achse von vorn nach hinten, immer links vor rechts.
 
-Zustand (32 Werte). z und Radhub zählen ab der Ruhelage im Stand:
+Zustand mit 12 Werten für den Aufbau und 5 je Rad. z und Radhub zählen ab der Ruhelage im Stand:
    0 x   1 y   2 z   3 wanken   4 nicken   5 gieren
    6 u   7 v   8 vz  9 wankrate 10 nickrate 11 gierrate      (u, v im Fahrzeug)
-  12-15 Radhub   16-19 Hubgeschwindigkeit   20-23 Raddrehzahl in rad/s
-  24-27 Längsschlupf   28-31 tan(Schräglaufwinkel)           (mit Einlaufverhalten)
+Danach je eine Gruppe mit einem Wert für jedes Rad: Radhub, Hubgeschwindigkeit, Raddrehzahl in rad/s,
+Längsschlupf und tan(Schräglaufwinkel), die beiden letzten mit Einlaufverhalten. Wo jede Gruppe beginnt,
+steht im `Zustandsplan`.
 """
 from dataclasses import dataclass
-from typing import NamedTuple
+from typing import ClassVar, NamedTuple
 
 X, Y, Z, WANK, NICK, GIER, U, V, VZ, WANKRATE, NICKRATE, GIERRATE = range(12)
-HUB, HUBRATE, DREH, SCHLUPF, SCHRAEG = 12, 16, 20, 24, 28
-ANZAHL = 32
+
+
+@dataclass(frozen=True)
+class Zustandsplan:
+    """Wo die Werte der Räder im Zustand stehen. Das hängt von der Zahl der Räder ab."""
+    AUFBAU: ClassVar = 12        # so viele Werte hat der Aufbau
+    raeder: int
+    hub: int                     # jeweils die Stelle des ersten Rads
+    hubrate: int
+    dreh: int
+    schlupf: int
+    schraeg: int
+
+    @classmethod
+    def fuer(cls, raeder):
+        """Der Plan für 4, 6 oder 8 Räder."""
+        return cls(raeder, *(cls.AUFBAU + gruppe * raeder for gruppe in range(5)))
+
+    @property
+    def anzahl(self):
+        """Länge des ganzen Zustands."""
+        return self.AUFBAU + 5 * self.raeder
 
 
 class Eingaben(NamedTuple):
@@ -27,7 +48,7 @@ class Eingaben(NamedTuple):
 
 class Stellwerte(NamedTuple):
     """Was während eines Rechenschritts von außen auf das Auto wirkt."""
-    lenkwinkel: float           # Vorderräder, in rad
+    lenkwinkel: float           # Räder der ersten Achse, in rad
     antrieb: list               # Antriebsmoment je Rad in Nm
     bremse: list                # Bremsmoment je Rad in Nm, mit dem Vorzeichen der Raddrehung
     fest: list                  # True für jedes blockierte Rad
@@ -45,8 +66,8 @@ class Bewegung(NamedTuple):
 @dataclass(frozen=True)
 class Fahrzustand:
     """Lage und Bewegung des Autos am Anfang einer Fahrt, mit passender Lenkung und passendem Antrieb."""
-    werte: tuple                # 32 Zahlen, siehe oben
-    lenkwinkel: float = 0.0     # Vorderräder, in rad
+    werte: tuple                # Zustand, siehe oben
+    lenkwinkel: float = 0.0     # Räder der ersten Achse, in rad
     moment: float = 0.0         # Antriebsmoment aller Räder in Nm
 
     def versetzt(self, x=None, gier=None):

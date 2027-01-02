@@ -17,7 +17,7 @@ class Vollbremsung(Bremsmanoever):
     def __init__(self, parameter, eingaben=()):
         super().__init__(parameter, eingaben)
         self.strecke = Strecke.gerade(60, querlinie=parameter["tempo"] * KMH * self.BREMSBEGINN)
-        self.drehung = 0.0       # so weit dreht sich das Auto, in Grad, positiv nach links
+        self.drehung = 0.0       # so weit dreht sich das Fahrzeug, in Grad, positiv nach links
 
     def zuschauerplatz(self):
         return self._bis_zum_halt(0.7), -12.0
@@ -33,9 +33,9 @@ class Vollbremsung(Bremsmanoever):
         self.drehung = degrees(float(aufzeichnung.spalte("gier")[-1]))
         betrag, seite = abs(self.drehung), "links" if self.drehung > 0 else "rechts"
         if betrag > 360:
-            text += f" Das Auto dreht sich dabei {zahl_text(betrag / 360, 1)}-mal nach {seite} um sich selbst."
+            text += f" {self.satzanfang} dreht sich dabei {zahl_text(betrag / 360, 1)}-mal nach {seite} um sich selbst."
         elif betrag > 5:
-            text += f" Das Auto dreht sich dabei um {betrag:.0f} Grad nach {seite}."
+            text += f" {self.satzanfang} dreht sich dabei um {betrag:.0f} Grad nach {seite}."
         return text
 
 
@@ -66,4 +66,4 @@ class Kurvenbremsung(Bremsmanoever):
         x, y = aufzeichnung.spalte("x")[-1], aufzeichnung.spalte("y")[-1]
         self.nach_aussen = hypot(x, y - self.radius) - self.radius
         wo = "außerhalb" if self.nach_aussen > 0 else "innerhalb"
-        return text + f" Das Auto steht {zahl_text(abs(self.nach_aussen), 1)} m {wo} des Kreises."
+        return text + f" {self.satzanfang} steht {zahl_text(abs(self.nach_aussen), 1)} m {wo} des Kreises."

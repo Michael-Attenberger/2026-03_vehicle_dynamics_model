@@ -24,11 +24,12 @@ class Antrieb(ABC):
     In jedem Rechenschritt fragt die Simulation erst nach den `momenten` und meldet mit `nachfuehren`, was daraus
     wurde."""
     RAD_FREI = 50 / 3.6         # so schnell dürfen durchdrehende Räder immer laufen (Umfang in m/s)
+    RAMPE = 0.5                 # vor der Höchstgeschwindigkeit fällt die Kraft auf diesem Stück ab, in m/s
 
     def __init__(self, fahrzeug):
         self._fz = fahrzeug
-        vorn = fahrzeug.anteil_vorn / 2
-        self._teile = (vorn, vorn, 0.5 - vorn, 0.5 - vorn)               # Anteil am Moment je Rad
+        # Anteil am Moment je Rad. Die angetriebenen Achsen sind fest verbunden, links und rechts wirkt gleich viel.
+        self._teile = tuple(achse.antriebsanteil / 2 for achse in fahrzeug.achsen for _ in ("links", "rechts"))
         self._raeder = [i for i, teil in enumerate(self._teile) if teil > 0]
 
     def groesstes_moment(self, drehzahlen, tempo):
@@ -40,8 +41,13 @@ class Antrieb(ABC):
         grenze = max(self.RAD_FREI, 1.5 * abs(tempo))
         return self._zugkraft(umfang) * self._fz.radradius * max(0.0, min(1.0, 10 * (1 - umfang / grenze)))
 
+    @classmethod
+    def _abgeregelt(cls, kraft, umfang, hoechsttempo):
+        """Zugkraft mit Begrenzer: Kurz vor der Höchstgeschwindigkeit sinkt sie auf null."""
+        return kraft * max(0.0, min(1.0, (hoechsttempo - umfang) / cls.RAMPE))
+
     def momente(self, gas, raeder, tempo):
-        """Antriebsmoment je Rad in Nm. `raeder` sind vier `Radlage`n."""
+        """Antriebsmoment je Rad in Nm. `raeder` enthält eine `Radlage` je Rad."""
         moment = self.moment_fuer(gas, self.groesstes_moment([lage.drehzahl for lage in raeder], tempo))
         return [moment * teil for teil in self._teile]
 
@@ -100,7 +106,6 @@ class Antriebsdaten(ABC):
 
 class Verbrenner(Antrieb):
     """Motor mit begrenzter Leistung. Das Getriebe bestimmt nur die angezeigte Drehzahl (Entscheidung E23)."""
-    ZUGKRAFT = 0.5              # größte Zugkraft in Vielfachen des Gewichts
 
     def __init__(self, fahrzeug, getriebe):
         super().__init__(fahrzeug)
@@ -108,7 +113,8 @@ class Verbrenner(Antrieb):
         self._leistung = 0.0
 
     def _zugkraft(self, umfang):
-        return min(self.ZUGKRAFT * self._fz.masse * G, self._fz.leistung / max(1.0, umfang))
+        kraft = min(self._fz.art.zugkraft * self._fz.masse * G, self._fz.leistung / max(1.0, umfang))
+        return self._abgeregelt(kraft, umfang, self._fz.hoechsttempo)
 
     def moment_fuer(self, gas, groesstes):
         return gas * groesstes
@@ -137,15 +143,20 @@ class Verbrenner(Antrieb):
 @dataclass(frozen=True)
 class Verbrennerdaten(Antriebsdaten):
     """Übersetzungen und Drehzahlen eines Verbrennungsmotors mit Automatik."""
+    SCHALTEN: ClassVar = (2000, 1050, 1900, 1400)       # Schaltwerte in 1/min, wenn in der Datei keine stehen
+
     gaenge: tuple
     achse: float
     leerlauf: float             # in rad/s
     hoechstdrehzahl: float      # in rad/s, hier beginnt der rote Bereich
+    schaltwerte: tuple          # vier Zahlen in rad/s, siehe `Getriebe`
 
     @classmethod
     def aus_json(cls, d):
         return cls(tuple(float(g) for g in d["gaenge"]), float(d["achse"]), d["leerlauf_1_min"] * Getriebe.EINE,
-                   d["hoechstdrehzahl_1_min"] * Getriebe.EINE)
+                   d["hoechstdrehzahl_1_min"] * Getriebe.EINE,
+                   tuple(wert * Getriebe.EINE for wert in d.get("schaltwerte_1_min", cls.SCHALTEN)))
 
     def baue(self, fahrzeug, schritt):
-        return Verbrenner(fahrzeug, Getriebe(self.gaenge, self.achse, self.leerlauf, self.hoechstdrehzahl, schritt))
+        return Verbrenner(fahrzeug, Getriebe(self.gaenge, self.achse, self.leerlauf, self.hoechstdrehzahl,
+                                             self.schaltwerte, schritt))

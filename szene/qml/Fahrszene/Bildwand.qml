@@ -89,6 +89,7 @@ Item {
                 werte: pult.modelData.instrumente; farbe: pult.farbe
                 nurText: !wand.listePasst; mitZahlen: wand.nurTafel
                 platz: wand.vier ? wand.bildbreite - 2 * wand.rand : wand.width / 2 - 2 * wand.rand
+                spielraum: Math.max(0, pult.seitlich)
             }
         }
     }

@@ -1,16 +1,17 @@
-"""Abnahme B15 bis B19: Elektroantrieb, Energie und Motordrehzahl. Benutzt nur das Modul `modell`."""
+"""Abnahme B15 bis B19, B22, B26 und B27: Elektroantrieb, Energie und Motordrehzahl. Benutzt nur das Modul `modell`."""
 import unittest
-from math import isnan, nan, pi
+from math import isnan, nan
 
 import numpy as np
 
-from modell import (Aufzeichnung, Eingaben, Elektrodaten, Fahrbahn, Fahrzeug, Fahrzeugkatalog, Fahrzeugmodell, Simulation,
+from modell import (Aufzeichnung, Eingaben, Elektrodaten, Fahrbahn, Fahrzeug, Fahrzeugkatalog, Simulation,
                     Startzustand, Verbrennerdaten)
 from modell.einheiten import G, KMH
 
 KATALOG = Fahrzeugkatalog.standard()
 FAHRZEUGE = {name: KATALOG.hole(name) for name in KATALOG.namen()}
 VERBRENNER = [fz for fz in FAHRZEUGE.values() if isinstance(fz.antriebsdaten, Verbrennerdaten)]
+PKW, NUTZFAHRZEUGE = ([fz for fz in VERBRENNER if (fz.art.name == "Pkw") == pkw] for pkw in (True, False))
 ELEKTRO = [fz for fz in FAHRZEUGE.values() if isinstance(fz.antriebsdaten, Elektrodaten)]
 WIRKUNGSGRAD, NEBENVERBRAUCH = 0.9, 500.0        # aus der SPEC, hier mit Absicht noch einmal
 
@@ -30,7 +31,7 @@ class Testfahrt:
         while sim.t < ende - 1e-9 and (bis_tempo is None or sim.tempo < bis_tempo):
             sim.schritt(Eingaben(sim.lenkrad, sim.gas if gas is None else gas, bremse))
             u = sim.laengstempo
-            self.verluste += (Fahrzeugmodell.LUFT * u ** 3 + Fahrzeugmodell.ROLL * fz.masse * G * u) * sim.SCHRITT
+            self.verluste += (fz.luft * u ** 3 + fz.art.rollwiderstand * fz.masse * G * u) * sim.SCHRITT
         return self
 
     def spalte(self, name):
@@ -73,7 +74,7 @@ class Elektroauto(unittest.TestCase):
             fahrt = Testfahrt(fz).fahre(40, gas=0.5, bis_tempo=100 * KMH)
             a, radius = fahrt.sim.aufzeichnung, fz.radradius
             am_rad = (a.spalte("verbraucht")[-1] - NEBENVERBRAUCH * fahrt.sim.t) * WIRKUNGSGRAD
-            bewegung = (fz.masse * fahrt.sim.tempo ** 2 + fz.j_rad * (a.je_rad("drehzahl")[-1] ** 2).sum()) / 2
+            bewegung = (fz.masse * fahrt.sim.tempo ** 2 + fz.achsen[0].j_rad * (a.je_rad("drehzahl")[-1] ** 2).sum()) / 2
             schlupf = (a.je_rad("laengs") * (a.je_rad("drehzahl") * radius - a.spalte("u")[:, None])).sum() * 0.01
             self.assertAlmostEqual((bewegung + fahrt.verluste + schlupf) / am_rad, 1, delta=0.01, msg=fz.name)
             # Gleichmäßig mit 100 km/h
@@ -108,12 +109,14 @@ class Elektroauto(unittest.TestCase):
                 self.assertLess(winkel, 2, fz.name)
 
 
-class Drehzahl(unittest.TestCase):
-    """B19: Die Drehzahl folgt den Rädern, die Automatik schaltet ruhig."""
+class Drehzahl:
+    """B19 und B22: Die Drehzahl folgt den Rädern, die Automatik schaltet ruhig. Doppelt wie `Modell`."""
+    fahrzeuge, tempo, quer, vollgas = (), 100, 3.0, 16
 
     def pruefe(self, fz, aufzeichnung):
         g, a = fz.antriebsdaten, aufzeichnung
-        angetrieben = {"vorn": [0, 1], "hinten": [2, 3], "allrad": [0, 1, 2, 3]}[fz.antrieb]
+        angetrieben = [rad for rad in range(len(fz.radorte)) if fz.achsen[rad // 2].antriebsanteil > 0]
+        schleifen = fz.antriebsdaten.schaltwerte[3]
         t, gang, drehzahl = a.spalte("t"), a.spalte("gang").astype(int), a.spalte("motordrehzahl")
         self.assertTrue(((drehzahl >= g.leerlauf - 1e-9) & (drehzahl <= g.hoechstdrehzahl + 1e-9)).all(), fz.name)
         soll = a.je_rad("drehzahl")[:, angetrieben].mean(axis=1) * np.array(g.gaenge)[gang - 1] * g.achse
@@ -122,42 +125,94 @@ class Drehzahl(unittest.TestCase):
         frei = np.ones(len(t), bool)             # Zeilen ohne Schaltvorgang, schleifende Kupplung und durchdrehende Räder
         for zeit in wechsel:
             frei &= (t < zeit - 0.011) | (t > zeit + 0.22)
-        frei &= (drehzahl > 1.02 * g.leerlauf) & (soll > g.leerlauf + (gang == 1) * 1400 * pi / 30 * a.spalte("gas"))
-        frei &= np.abs(a.je_rad("schlupf")).max(axis=1) < 0.1
+        frei &= (drehzahl > 1.02 * g.leerlauf) & (soll > g.leerlauf + (gang == 1) * schleifen * a.spalte("gas"))
+        frei &= (np.abs(a.je_rad("schlupf")).max(axis=1) < 0.1) & ((gang > 1) | (a.spalte("u") > 5 * KMH))
+        # Mit Vollgas ist der Lkw für die ersten Gänge zu schnell. Dann zeigt die Drehzahl kurz ihren größten Wert.
+        zu_schnell = frei & (soll > g.hoechstdrehzahl)
+        self.assertLessEqual(zu_schnell.sum(), 30 if fz.art.name == "Lkw" else 0, fz.name)          # zusammen 0,3 s
+        soll = np.minimum(soll, g.hoechstdrehzahl)
         self.assertGreater(frei.sum(), 50, fz.name)
         np.testing.assert_allclose(drehzahl[frei], soll[frei], rtol=0.01, err_msg=fz.name)
         return gang
 
     def test_b19_vollgas_und_bremsen(self):
-        for fz in VERBRENNER:
-            fahrt = Testfahrt(fz).fahre(0.5).fahre(16, gas=1.0)
+        for fz in self.fahrzeuge:
+            fahrt = Testfahrt(fz).fahre(0.5).fahre(self.vollgas, gas=1.0)
             gang = self.pruefe(fz, fahrt.sim.aufzeichnung)
             self.assertTrue((np.diff(gang) >= 0).all() and gang[0] == 1 and gang[-1] >= 4, fz.name)    # nur hoch
-            fahrt = Testfahrt(fz, 100 * KMH).fahre(1, gas=None).fahre(8, bremse=0.4)
+            fahrt = Testfahrt(fz, self.tempo * KMH).fahre(1, gas=None).fahre(8, bremse=0.4)
             gang = self.pruefe(fz, fahrt.sim.aufzeichnung)
             self.assertTrue((np.diff(gang) <= 0).all() and gang[0] == len(fz.antriebsdaten.gaenge), fz.name)   # nur runter
 
     def test_b19_kurve(self):
-        for fz in VERBRENNER:
-            gang = self.pruefe(fz, Testfahrt(fz, 60 * KMH, ay=3.0).fahre(8, gas=None).sim.aufzeichnung)
+        for fz in self.fahrzeuge:
+            gang = self.pruefe(fz, Testfahrt(fz, 60 * KMH, ay=self.quer).fahre(8, gas=None).sim.aufzeichnung)
             self.assertLessEqual(np.count_nonzero(np.diff(gang)), 1, fz.name)
 
+
+class DrehzahlPkw(Drehzahl, unittest.TestCase):
+    fahrzeuge = PKW
+
+
+class DrehzahlNutzfahrzeuge(Drehzahl, unittest.TestCase):
+    fahrzeuge, tempo, quer = NUTZFAHRZEUGE, 80, 2.0
+
+
+class Nutzfahrzeugantrieb(unittest.TestCase):
+    def test_b26_schnee(self):
+        """Mehr angetriebene Achsen helfen auf glatter Straße."""
+        zeit = {name: Testfahrt(FAHRZEUGE[name], belag="Schnee").fahre(60, gas=1.0, bis_tempo=30 * KMH).sim.t
+                for name in FAHRZEUGE if "x" in name}
+        for schneller, langsamer in (("4x4 18", "4x2 18"), ("6x4 26", "6x2 26"), ("8x8 32", "8x6 32"), ("8x6 32", "8x4 32")):
+            self.assertLess(zeit[f"Lkw {schneller} t"], zeit[f"Lkw {langsamer} t"] - 0.1)
+
+
+class Begrenzer:
+    fahrzeuge = ()
+
+    def test_b27_begrenzer(self):
+        """90 s Vollgas aus dem Stand."""
+        for fz in self.fahrzeuge:
+            lkw = fz.art.name == "Lkw"
+            fahrt = Testfahrt(fz).fahre(90, gas=1.0)
+            tempo, t = fahrt.spalte("u") / KMH, fahrt.spalte("t")
+            self.assertTrue((88 if lkw else 130) < tempo.max() <= (90 if lkw else 160), (fz.name, tempo.max()))
+            if lkw:
+                self.assertTrue(18 <= round(t[np.argmax(tempo >= 80)]) <= 29, (fz.name, t[np.argmax(tempo >= 80)]))
+
+
+class BegrenzerLeicht(Begrenzer, unittest.TestCase):
+    fahrzeuge = NUTZFAHRZEUGE[:5]
+
+
+class BegrenzerSchwer(Begrenzer, unittest.TestCase):
+    fahrzeuge = NUTZFAHRZEUGE[5:]
+
+
+class Messwerte(unittest.TestCase):
     def test_gang_und_batterie_nur_wo_es_sie_gibt(self):
         for fz in FAHRZEUGE.values():
-            stand = Aufzeichnung.als_woerter(Testfahrt(fz, 20).fahre(0.1, gas=None).sim.aufzeichnung.zeile_bei(0.055))
+            aufzeichnung = Testfahrt(fz, 20).fahre(0.1, gas=None).sim.aufzeichnung
+            stand = aufzeichnung.als_woerter(aufzeichnung.zeile_bei(0.055))
             elektrisch = fz in ELEKTRO
             self.assertEqual([isnan(stand[n]) for n in ("gang", "ladezustand", "verbraucht", "zurueckgewonnen")],
                              [elektrisch, *[not elektrisch] * 3], fz.name)
             self.assertGreater(min(stand["motordrehzahl"], stand["leistung"]), 0)
 
     def test_gang_wird_nicht_gemittelt(self):
-        zeilen = np.zeros((2, len(Aufzeichnung.SPALTEN)))
-        zeilen[1] = 1
-        zeilen[:, Aufzeichnung.SPALTEN.index("gang")] = 2, 3
-        a = Aufzeichnung.aus_zeilen(zeilen)
-        zeile = Aufzeichnung.als_woerter(a.zeile_bei(0.004))
-        self.assertEqual((zeile["gang"], round(zeile["weg"], 9), zeile["lage"][0]), (2, 0.4, 0))
-        self.assertEqual(Aufzeichnung.als_woerter(a.zeile_bei(0.006))["gang"], 3)
+        for raeder in (4, 6, 8):
+            leer = Aufzeichnung(raeder)
+            zeilen = np.zeros((2, len(leer.spalten)))
+            zeilen[1] = 1
+            zeilen[:, leer.spalten.index("gang")] = 2, 3
+            a = leer.mit_zeilen(zeilen)
+            zeile = a.als_woerter(a.zeile_bei(0.004))
+            self.assertEqual((zeile["gang"], round(zeile["weg"], 9), zeile["lage"]), (2, 0.4, (0,) * raeder))
+            self.assertEqual(a.als_woerter(a.zeile_bei(0.006))["gang"], 3)
+
+    def test_radnamen(self):
+        self.assertEqual(Aufzeichnung(4).radnamen, ("VL", "VR", "HL", "HR"))
+        self.assertEqual(Aufzeichnung(6).radnamen, ("1L", "1R", "2L", "2R", "3L", "3R"))
 
 
 class Regler(unittest.TestCase):

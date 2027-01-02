@@ -43,6 +43,10 @@ class Fahrten:
             if self.a.auftrag.manoever != auftrag.manoever:
                 self._melden(f"Fahrt B braucht dasselbe Manöver wie Fahrt A: {self.a.auftrag.name_manoever}.", True)
                 return
+            hindernis = auftrag.art.hindernis(self.a.fahrzeug, auftrag.baue_fahrzeug())
+            if hindernis:
+                self._melden(hindernis, True)
+                return
             auftrag.eingaben = list(self.a.auftrag.eingaben)
         self._beginne(welche, auftrag)
 
@@ -75,12 +79,17 @@ class Fahrten:
         """Ersetzt Fahrt A oder B. Passt Fahrt B nicht mehr zu A, fällt sie weg."""
         if welche == "A":
             self.a = lauf
-            if live or self.b is not None and self.b.auftrag.manoever != lauf.auftrag.manoever:
+            if live or self.b is not None and not self._vergleichbar(lauf, self.b):
                 self.b = None
         else:
             self.b = lauf
         self._wiedergabe.zeigeFahrten(self.a, self.b, live)
         self._geaendert.ausloesen("fahrt")
+
+    @staticmethod
+    def _vergleichbar(a, b):
+        """Dasselbe Manöver auf derselben Strecke?"""
+        return a.auftrag.manoever == b.auftrag.manoever and not a.auftrag.art.hindernis(a.fahrzeug, b.fahrzeug)
 
     def entferneB(self):
         if self.b is not None:
@@ -117,9 +126,22 @@ class Fahrten:
         return Fahrttext(lauf.auftrag.kurztext, lauf.ergebnis if lauf.fertig else "Freies Fahren läuft",
                          lauf.auftrag.name_manoever)
 
+    @property
+    def messgroessen(self):
+        """Name jeder wählbaren Messgröße -> ihr Text in der Liste. Ab drei Achsen gibt es mehr Einträge."""
+        achsen = self._achsen
+        return {name: g.titel(achsen) for name, g in MESSGROESSEN.items() if g.ab_achsen <= achsen}
+
+    @property
+    def _achsen(self):
+        """Zahl der Achsen, bei zwei Fahrten die größere."""
+        return max((len(lauf.fahrzeug.achsen) for lauf in (self.a, self.b) if lauf), default=2)
+
     def diagramm(self, groesse):
-        """`Diagrammdaten` dieser Messgröße für beide Fahrten."""
-        return MESSGROESSEN[groesse].diagramm(
+        """`Diagrammdaten` dieser Messgröße für beide Fahrten. Gibt es ihre Achsen nicht mehr, sind es die für Achse 1
+        und 2. Wie die gezeigte Messgröße heißt, steht in `name`."""
+        g = MESSGROESSEN[groesse]
+        return (g if g.ab_achsen <= self._achsen else MESSGROESSEN[g.ersatz]).diagramm(
             [None if lauf is None else lauf.aufzeichnung if lauf.fertig else lauf.aufzeichnung.ausschnitt(self.LIVE_ZEILEN)
              for lauf in (self.a, self.b)])
 

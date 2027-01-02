@@ -35,7 +35,8 @@ class Gestaltung:
     SCHRIFT_KLEIN, SCHRIFT, SCHRIFT_GROSS = 11, 13, 15       # in Punkt
 
     TITEL = "Fahrdynamik-Modell"
-    RADNAMEN = ("vorn links", "vorn rechts", "hinten links", "hinten rechts")
+    # Räder bei zwei Achsen. Ab drei Achsen heißen sie 1L, 1R, 2L und so weiter.
+    RADNAMEN = {"VL": "vorn links", "VR": "vorn rechts", "HL": "hinten links", "HR": "hinten rechts"}
     ANTRIEBSNAMEN = {"vorn": "Vorderräder", "hinten": "Hinterräder", "allrad": "Allrad"}
     TEMPI = ((0.1, "0,1x"), (0.25, "0,25x"), (0.5, "0,5x"), (1.0, "1x"))
     VERSTAERKUNGEN = ((1, "echt"), (2, "2-fach"), (3, "3-fach"))

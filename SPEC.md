@@ -1,6 +1,6 @@
-# SPEC: Fahrdynamik-Modell eines Pkw mit 3D-Animation
+# SPEC: Fahrdynamik-Modell für Pkw, Transporter und Lkw mit 3D-Animation
 
-Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
+Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut** (siehe [Abschnitt 9](#9-freigabe)). Der Stand der Prüfungen steht in [Abschnitt 7](#stand-der-abnahme).
 
 | Version | Datum | Inhalt |
 |---|---|---|
@@ -9,6 +9,7 @@ Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027** (siehe [Abs
 | 2.1 | 01.01.2027 | Anforderung „objektorientiert programmieren“ ergänzt (Q9, Regeln OO1 bis OO7, Prüfungen C1 bis C6). Architektur und Diagramme daran angepasst. |
 | 2.2 | 01.01.2027 | Modularer Aufbau (Q10, Regeln MO1 bis MO7), Standardmodule bevorzugen (Q11, Regeln SM1 bis SM4), moderne Oberfläche (M20) in drei Varianten (M21), Prüfungen D1 bis D12. Neues Dokument mit Bildern. Nach dem Bau Messwerte und Diagramme an das fertige Programm angepasst, die Anforderungen sind gleich geblieben. |
 | 2.3 | 01.01.2027 | Instrumente im Bild: Tacho, Drehzahl oder Leistung (M22), Bordcomputer (M23), Elektroantrieb mit drei neuen Fahrzeugen (M24). Prüfungen B14 bis B19, A19 bis A21, C7 und D13. Neue Diagramme U19 bis U21. Nach dem Bau Bilder, Messwerte und die Regeln für wenig Platz angepasst, die Anforderungen sind gleich geblieben. |
+| 2.4 | 02.01.2027 | Zehn Nutzfahrzeuge von 3,5 bis 32 t (M25) mit zwei, drei oder vier Achsen (M26). Korrektur der Lastverlagerung in Kurven, sie betrifft auch alle Pkw ([Abschnitt 6](#korrektur-der-lastverlagerung-24)). Prüfungen B20 bis B28, A22 bis A24, C8 und D14. Neue Diagramme U22 und U23. Nach dem Bau Bild, Messwerte und eine Ausnahme bei der Drehzahl ergänzt, die Anforderungen sind gleich geblieben. |
 
 Dazu gehören:
 
@@ -22,11 +23,12 @@ Kennzeichnung im Text:
 - **(Prototyp)**: vor dem Programmieren mit einem kleinen Testprogramm des Modells nachgerechnet
 - **(Umsetzung)**: beim Programmieren gemessen oder festgelegt
 - **(2.3)**: neu in Version 2.3
+- **(2.4)**: neu in Version 2.4
 - Ohne Kennzeichnung: vom Auftraggeber entschieden oder direkt daraus abgeleitet
 
 ## 1. Zweck
 
-Das Programm berechnet, wie sich ein Pkw beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus verschiedenen Blickwinkeln. Es soll Fahrdynamik verständlich machen, zum Beispiel in Vorträgen, in Schulungen oder beim eigenen Lernen.
+Das Programm berechnet, wie sich ein Pkw, ein Transporter oder ein Lkw **(2.4)** beim Lenken, Bremsen und Beschleunigen bewegt, und zeigt die Fahrt als 3D-Animation aus verschiedenen Blickwinkeln. Es soll Fahrdynamik verständlich machen, zum Beispiel in Vorträgen, in Schulungen oder beim eigenen Lernen.
 
 Der Zuschauer soll drei Dinge sehen und verstehen:
 
@@ -46,7 +48,7 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 
 | Nr. | Funktion |
 |---|---|
-| M1 | **Fahrzeugmodell:** Zweispurmodell mit 14 Freiheitsgraden. Es berechnet die Bewegung des Aufbaus und jedes Rad einzeln. |
+| M1 | **Fahrzeugmodell:** Zweispurmodell mit 14 Freiheitsgraden, bei drei Achsen 18 und bei vier Achsen 22 **(2.4)**. Es berechnet die Bewegung des Aufbaus und jedes Rad einzeln. |
 | M2 | **Fahrzeug wählen:** Kleinwagen, Limousine und SUV mit typischen Werten. |
 | M3 | **Fahrzeugdaten ändern:** Regler für Masse, Schwerpunkt, Federn, Dämpfer, Stabilisatoren, Reifen und Antriebsart. Ein Knopf stellt die Ausgangswerte wieder her. |
 | M4 | **Fahrbahn wählen:** trocken, nass, Schnee oder Eis. Linke und rechte Seite lassen sich getrennt einstellen (µ-Split). Bei Kreisfahrten ist links innen und rechts außen. |
@@ -70,6 +72,8 @@ Der Zuschauer soll drei Dinge sehen und verstehen:
 | M22 | **Instrumente im Bild (2.3):** Ein runder Tacho mit Zeiger zeigt die Geschwindigkeit. Daneben steht ein zweites Rundinstrument: bei Autos mit Verbrennungsmotor die Motordrehzahl, bei Elektroautos die Leistung in kW. Wird Strom zurückgewonnen, steht der Zeiger links von der Null. |
 | M23 | **Bordcomputer (2.3):** Eine Tafel mit Zahlen, die sich ein- und ausblenden lässt. Sie zeigt Strecke, Fahrzeit und Durchschnittstempo. Dazu kommen Gang und Leistung oder beim Elektroauto Ladezustand, verbrauchte und zurückgewonnene Energie. |
 | M24 | **Elektroantrieb (2.3):** Zu jedem der drei Fahrzeuge gibt es ein Gegenstück mit Batterie und Elektromotor (BEV). Der Motor treibt an und gewinnt beim Gaswegnehmen und Bremsen Strom zurück. |
+| M25 | **Nutzfahrzeuge (2.4):** Zehn weitere Fahrzeuge stehen zur Wahl: Kleintransporter bis 3,5 t, Leicht-Lkw bis 7,5 t, Lkw bis 13 t sowie Lkw 4x2, 4x4, 6x2, 6x4, 8x4, 8x6 und 8x8. Alle Manöver, Anzeigen und Speicherfunktionen gelten auch für sie. Die Werte stehen in [Abschnitt 4](#eingang-transporter-und-lkw-24). |
+| M26 | **Zwei bis vier Achsen (2.4):** Jede Achse hat eigene Werte. Sie kann gelenkt oder angetrieben sein und Zwillingsreifen tragen. Radlasten, Kräfte, Spuren und Messwerte gibt es für jedes Rad, also für bis zu acht. |
 
 ### SOLL
 
@@ -86,11 +90,11 @@ Sie sagen, **wie gut** das Programm arbeiten muss. Die Prüfungen stehen in Absc
 
 | Nr. | Anforderung | Messbar durch | Prüfung |
 |---|---|---|---|
-| Q1 | **Richtig:** Das Modell stimmt mit Handrechnung und einem zweiten Rechenverfahren überein. | Radlast auf 1 %, Position auf 1 cm genau | B1 bis B12 |
+| Q1 | **Richtig:** Das Modell stimmt mit Handrechnung und einem zweiten Rechenverfahren überein. | Radlast auf 1 %, Position auf 1 cm genau | B1 bis B12, B20 bis B22 |
 | Q2 | **Wiederholbar:** Gleiche Einstellungen ergeben immer die gleichen Werte. | keine Abweichung | A9, A12 |
 | Q3 | **Verständlich und einheitlich:** Alle Bilder und Diagramme zeigen denselben Zeitpunkt. Meldungen nennen Ursache und Abhilfe. | Sichtprüfung, Test mit einem Laien | A4, A7, A15, A17 |
 | Q4 | **Flüssig:** Die Animation ruckelt nicht. | 60 Bilder pro Sekunde bei 1 Bild, 30 bei 4 Bildern | A5 |
-| Q5 | **Schnell genug für freies Fahren:** Das Modell rechnet deutlich schneller als die echte Zeit. | höchstens 0,25 s für 1 s Fahrt | B13, A10 |
+| Q5 | **Schnell genug für freies Fahren:** Das Modell rechnet deutlich schneller als die echte Zeit. | höchstens 0,25 s für 1 s Fahrt | B13, B28, A10 |
 | Q6 | **Ohne Internet:** Alle Funktionen laufen auf dem eigenen Computer. | Prüfung mit gesperrtem Netz | A16 |
 | Q7 | **Wenig Abhängigkeiten:** nur genehmigte Bibliotheken, mit fester Version und Prüfsumme. Installiert wird nur, was die gewählte Oberfläche braucht. | Inhalt der drei Anforderungsdateien | D5, D11 |
 | Q8 | **Sicherer Umgang mit Dateien:** Nichts wird überschrieben. Geladene Dateien werden vollständig geprüft. | zweites Speichern, fehlerhafte Datei laden | A12, Durchsicht |
@@ -105,7 +109,10 @@ Sie sagen, **wie gut** das Programm arbeiten muss. Die Prüfungen stehen in Absc
 - Keine Kollisionen und keine Schäden. Pylonen werden nur gezählt.
 - Kein ESP und keine anderen Assistenzsysteme außer ABS.
 - Keine Steigungen, Bodenwellen, Bordsteine und kein Seitenwind. Die Fahrbahn ist eben.
-- Kein Rückwärtsfahren, kein Anhänger.
+- Kein Rückwärtsfahren, kein Anhänger, kein Sattelzug.
+- Keine Liftachse, keine gelenkte Hinterachse, keine Differenzialsperre, keine Motorbremse und kein Retarder. **(2.4)**
+- Keine Ladung, die verrutscht oder schwappt, und kein Regler „Beladung“. Masse und Schwerpunkt lassen sich aber einzeln ändern. **(2.4)**
+- Keine Elektro-Lkw. Das Modell ließe sie zu, es fehlen nur Fahrzeugwerte. **(2.4)**
 - Keine spürbaren Schaltvorgänge. Der Gang bestimmt nur die angezeigte Drehzahl, nicht die Zugkraft. **(2.3)**
 - Kein Kraftstoffverbrauch. Dafür wären Messdaten eines Motors nötig. **(2.3)**
 - Kein Hybrid, kein Laden an der Säule, keine Temperatur und keine Alterung der Batterie. **(2.3)**
@@ -181,9 +188,83 @@ Die drei Fahrzeuge stehen zusätzlich in der Auswahlliste. Ein Elektroauto unter
 
 Alle anderen Werte, zum Beispiel Abmessungen, Reifenradius und Reibwert, sind wie beim Verbrenner.
 
+### Eingang: Transporter und Lkw (2.4)
+
+![Zehn Nutzfahrzeuge im gleichen Maßstab von der Seite. Blaue Räder sind angetrieben, ein orangefarbener Strich kennzeichnet gelenkte Achsen, darunter steht die Achslast](doku/bilder/nutzfahrzeuge_achsen.png)
+
+*Schema aller zehn Fahrzeuge mit Achsen und Achslasten. So sehen sie im Programm aus, hier beim Bremsen mit Kraftpfeilen:*
+
+![Sechs 3D-Bilder: Kleintransporter, Leicht-Lkw, Lkw 4x2 und 6x2 mit Koffer, Lkw 6x4 und 8x8 mit Kippmulde, an jedem Rad ein grüner und ein orangefarbener Pfeil](doku/bilder/nutzfahrzeuge.png)
+
+**Schreibweise:** In der üblichen Radformel steht zuerst die Zahl aller Räder, dann die der angetriebenen. Zwillingsreifen zählen als ein Rad. Zwei Angaben im Auftrag waren umgekehrt geschrieben:
+
+| Im Auftrag | Hier | Grund |
+|---|---|---|
+| Lkw 2x4 | **Lkw 4x2** | vier Räder, zwei angetrieben |
+| Lkw 6x8 | **Lkw 8x6** | Sechs Räder können nicht acht angetriebene haben. Umgekehrt gelesen ist es der 8x6. Der Auftraggeber hat das am 01.01.2027 bestätigt. |
+
+**Gewicht:** Die Fahrzeuge sind **voll beladen**, weil die Klassen nach dem zulässigen Gesamtgewicht heißen. Bei zwei Achsen sind das höchstens 18 t, bei drei 26 t und bei vier 32 t (§ 34 StVZO). Die Achslasten und Achsabstände halten die Grenzen dieses Paragraphen ein.
+
+Alle Werte sind typische Werte und an keinem echten Fahrzeug gemessen. **(Annahme, Prototyp)**
+
+| Fahrzeug | Aufbau | Länge x Breite x Höhe | Abstand der Achsen | Achslasten | Angetriebene Achsen | Schwerpunkthöhe | Leistung |
+|---|---|---|---|---|---|---|---|
+| Kleintransporter 3,5 t | Kasten | 5,93 x 2,02 x 2,60 m | 3,66 m | 1,5 / 2,0 t | 2 | 0,90 m | 110 kW |
+| Leicht-Lkw 7,5 t | Koffer | 7,90 x 2,45 x 3,30 m | 4,20 m | 2,7 / 4,8 t | 2 | 1,25 m | 130 kW |
+| Lkw 13 t | Koffer | 8,90 x 2,50 x 3,60 m | 4,80 m | 4,7 / 8,3 t | 2 | 1,45 m | 210 kW |
+| Lkw 4x2 18 t | Koffer | 9,60 x 2,55 x 3,90 m | 5,30 m | 6,7 / 11,3 t | 2 | 1,65 m | 240 kW |
+| Lkw 4x4 18 t | Kipper | 7,10 x 2,55 x 3,20 m | 3,90 m | 7,0 / 11,0 t | alle | 1,65 m | 240 kW |
+| Lkw 6x2 26 t | Koffer | 10,40 x 2,55 x 3,90 m | 4,80 + 1,35 m | 7,0 / 11,5 / 7,5 t | 2 | 1,70 m | 300 kW |
+| Lkw 6x4 26 t | Kipper | 8,00 x 2,55 x 3,30 m | 3,90 + 1,35 m | 7,2 / 9,4 / 9,4 t | 2 und 3 | 1,70 m | 310 kW |
+| Lkw 8x4 32 t | Kipper | 9,30 x 2,55 x 3,40 m | 1,75 + 3,30 + 1,35 m | 6,5 / 6,5 / 9,5 / 9,5 t | 3 und 4 | 1,75 m | 330 kW |
+| Lkw 8x6 32 t | Kipper | 9,30 x 2,55 x 3,50 m | 1,75 + 3,30 + 1,35 m | 6,5 / 6,5 / 9,5 / 9,5 t | 2, 3 und 4 | 1,80 m | 350 kW |
+| Lkw 8x8 32 t | Kipper | 9,30 x 2,55 x 3,60 m | 1,75 + 3,30 + 1,35 m | 6,5 / 6,5 / 9,5 / 9,5 t | alle | 1,85 m | 370 kW |
+
+Gelenkt ist die erste Achse, bei vier Achsen auch die zweite mit dem 0,7-fachen Winkel. Die Antriebskraft verteilt sich nach der Achslast.
+
+| Fahrzeug | Trägheit Wanken / Nicken / Gieren in t m² | Feder je Rad, vorn \| hinten in N/mm | Dämpfer je Rad in kNs/m | Stabilisator in N/mm | Schräglaufsteifigkeit je Rad in kN/rad | Reifenradius |
+|---|---|---|---|---|---|---|
+| Kleintransporter 3,5 t | 1,9 / 9,0 / 9,7 | 55 \| 90 | 3,7 \| 4,6 | 25 \| 14 | 103 \| 147 | 0,34 m, einfach |
+| Leicht-Lkw 7,5 t | 5,8 / 33,9 / 36,3 | 80 \| 220 | 6,0 \| 11,0 | 20 \| 80 | 95 \| 193 | 0,37 m, hinten doppelt |
+| Lkw 13 t | 10,5 / 74,3 / 78,7 | 140 \| 430 | 10,5 \| 20,1 | 40 \| 150 | 157 \| 318 | 0,41 m, hinten doppelt |
+| Lkw 4x2 18 t | 15,2 / 119,7 / 125,8 | 200 \| 580 | 14,8 \| 27,2 | 50 \| 200 | 204 \| 388 | 0,51 m, hinten doppelt |
+| Lkw 4x4 18 t | 15,2 / 66,6 / 72,6 | 210 \| 560 | 15,5 \| 26,4 | 50 \| 200 | 213 \| 378 | 0,51 m, hinten doppelt |
+| Lkw 6x2 26 t | 21,9 / 200,7 / 211,2 | 210 \| 590 / 360 | 15,5 \| 27,7 / 17,0 | 50 \| 210 / 130 | 213 \| 395 / 258 | 0,51 m, hinten doppelt |
+| Lkw 6x4 26 t | 21,9 / 120,4 / 129,8 | 220 \| 470 | 16,0 \| 22,1 | 50 \| 170 | 219 \| 323 | 0,51 m, hinten doppelt |
+| Lkw 8x4 32 t | 27,0 / 196,8 / 210,8 | 190 \| 480 | 14,3 \| 22,4 | 50 \| 170 | 198 \| 326 | 0,51 m, hinten doppelt |
+| Lkw 8x6 32 t | 27,0 / 197,6 / 210,8 | 190 \| 480 | 14,3 \| 22,4 | 50 \| 170 | 198 \| 326 | 0,51 m, hinten doppelt |
+| Lkw 8x8 32 t | 27,0 / 198,3 / 210,8 | 190 \| 480 | 14,3 \| 22,4 | 50 \| 170 | 198 \| 326 | 0,51 m, hinten doppelt |
+
+Bei Zwillingsreifen gelten die Werte für beide Reifen zusammen. Hat der 6x2 zwei Zahlen hinten, gilt die zweite für die nicht angetriebene Nachlaufachse.
+
+| Größe, vorn / hinten | Kleintransporter | Leicht-Lkw 7,5 t | Lkw 13 t | Lkw ab 18 t |
+|---|---|---|---|---|
+| Masse je Rad mit Achsanteil in kg | 45 / 50 | 130 / 210 | 210 / 380 | 330 / 560 |
+| Trägheit je Rad in kg m² | 1,6 / 1,7 | 4,0 / 8,0 | 7,0 / 14,0 | 14,0 / 26,0 |
+| Reifenfederrate je Rad in N/mm | 330 / 330 | 550 / 1100 | 720 / 1440 | 1000 / 2000 |
+| Spurweite in m | 1,71 / 1,72 | 1,95 / 1,75 | 2,05 / 1,83 | 2,06 / 1,83 |
+| Höhe des Wankzentrums in m | 0,08 / 0,25 | 0,40 / 0,54 | 0,44 / 0,60 | 0,55 / 0,75 |
+| Übersetzung der Gänge | 7 Gänge, 4,9 bis 0,67 | 6 Gänge, 6,7 bis 0,79 | 12 Gänge, 16,7 bis 1,0 | 12 Gänge, 16,7 bis 1,0 |
+| Übersetzung der Achse | 3,9 | 3,9 | 3,4 | je Fahrzeug 2,9 bis 3,7 |
+| Leerlauf und Höchstdrehzahl in 1/min | 800 und 4200 | 600 und 2200 | 600 und 2200 | 600 und 2200 |
+
+**Was für eine ganze Fahrzeugart gilt (Annahme, Prototyp):**
+
+| Größe | Pkw, wie bisher | Transporter | Lkw |
+|---|---|---|---|
+| Reibwert des Reifens, trocken | 0,95 bis 1,00 | 0,90 | 0,75 |
+| Höchstgeschwindigkeit | keine Grenze beim Verbrenner | 160 km/h | 90 km/h, Begrenzer nach § 57c StVZO |
+| Lenkübersetzung, größter Radwinkel | 15,5 bis 16, 35 Grad | 17, 35 Grad | 20, 45 Grad |
+| Luftwiderstand cw · A | 0,65 m² | 1,9 m² | 4,5 bis 5,7 m² |
+| Rollwiderstand | 1,1 % | 1,1 % | 0,6 % |
+| Größte Zugkraft in Vielfachen des Gewichts | 0,5 | 0,45 | 0,35 |
+| Bremse: Zeit bis zur vollen Kraft | 0,15 s | 0,2 s | 0,4 s, Druckluft |
+| Verteilung der Bremskraft | 70 % vorn, 30 % hinten | nach Achslast beim Bremsen | nach Achslast beim Bremsen |
+| Einlauflänge der Reifen, längs / quer | 0,15 / 0,5 m | 0,15 / 0,55 m | 0,25 / 0,8 m |
+
 ### Eingang: Regler
 
-Diese Werte kann der Nutzer ändern. **(Annahme: Grenzen)**
+Diese Werte kann der Nutzer ändern. **(Annahme: Grenzen)** Die Tabelle gilt für Pkw.
 
 | Regler | Bereich |
 |---|---|
@@ -198,6 +279,16 @@ Diese Werte kann der Nutzer ändern. **(Annahme: Grenzen)**
 | Rekuperation beim Gaswegnehmen, nur Elektro **(2.3)** | 0 bis 2,5 m/s², Startwert 0,8 m/s² |
 
 Ändert der Nutzer die Masse, passt das Programm die Trägheiten im gleichen Verhältnis an.
+
+Transporter und Lkw haben eigene Grenzen, alle anderen Regler bleiben gleich. „Vorn“ meint alle gelenkten Achsen, „hinten“ alle übrigen. **(2.4, Annahme)**
+
+| Regler | Transporter | Lkw |
+|---|---|---|
+| Masse | 2200 bis 3500 kg | vom Leergewicht bis zum Gesamtgewicht, zum Beispiel 8500 bis 18000 kg beim 4x2 |
+| Schwerpunkt längs | 35 bis 70 % | 40 bis 75 % |
+| Schwerpunkthöhe | 0,60 bis 1,40 m | 0,80 bis 2,50 m |
+| Reibwert der Reifen | 0,7 bis 1,2 | 0,5 bis 1,0 |
+| Antriebsart | vorn, hinten, Allrad | entfällt, sie steht im Namen |
 
 ### Eingang: Fahrbahn
 
@@ -231,11 +322,26 @@ Strecke für den doppelten Spurwechsel, `b` ist die Fahrzeugbreite:
 | 4 Wechsel zurück | 12,5 m | frei |
 | 5 Ausfahrt | 12 m | 1,3 · b + 0,25 m, mindestens 3 m |
 
+**Startwerte für Transporter und Lkw (2.4, Annahme, Prototyp).** Jede Fahrzeugart merkt sich ihre eigenen Werte. Wechselt der Nutzer vom Pkw zum Lkw, stehen dort die Werte für Lkw.
+
+| Manöver | Transporter | Lkw |
+|---|---|---|
+| Stationäre Kreisfahrt | wie Pkw | wie Pkw |
+| Lenksprung | 80 km/h, Lenkwinkel für 3 m/s² | 80 km/h, Lenkwinkel für 2 m/s² |
+| Doppelter Spurwechsel | 50 km/h | 50 km/h auf der langen Strecke |
+| Vollbremsung geradeaus | 100 km/h | 80 km/h |
+| Bremsen in der Kurve | 80 km/h | 50 km/h |
+
+- **Tempo:** Der einstellbare Bereich endet bei der Höchstgeschwindigkeit des Fahrzeugs, beim Lkw also bei 90 km/h.
+- **Strecke für Lkw:** Die Norm ISO 3888-2 gilt nur bis 3,5 t. Ein 10 m langer Lkw passt nicht durch diese Gassen. Für Lkw sind deshalb alle **Längen 2,5-mal so groß**, die Breiten folgen derselben Regel. Die Strecke ist dann 152,5 m lang. Das ist eine eigene Festlegung und keine Norm.
+- **Vorbilder:** Für schwere Nutzfahrzeuge gelten bei der Kreisfahrt ISO 14792 und beim Lenkverhalten ISO 14793. Das Programm lehnt sich nur daran an.
+
 ### Ausgang
 
 - **CSV:** eine Zeile pro 0,01 s. Trennzeichen Semikolon, Dezimalkomma, UTF-8. So öffnet deutsches Excel die Datei direkt, und R liest sie mit `read.csv2`. Die erste Zeile enthält Name und Einheit, zum Beispiel `Gierrate [Grad/s]`.
 - **Inhalt der CSV:** Zeit, Position, Geschwindigkeit, Längs- und Querbeschleunigung, Gierwinkel, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Gas und Bremse. Dazu für jedes Rad: Radlast, Längskraft, Seitenkraft, Schlupf, Schräglaufwinkel, Drehzahl und Federweg.
 - **Neue Spalten (2.3),** immer ganz rechts, damit vorhandene Auswertungen weiter passen: Strecke, Motordrehzahl, Gang, Leistung, Ladezustand, verbrauchte und zurückgewonnene Energie. Was es beim gewählten Fahrzeug nicht gibt, bleibt leer. Die Motordrehzahl steht auch beim Elektroauto in der Datei.
+- **Drei und vier Achsen (2.4):** Dateien von Fahrzeugen mit zwei Achsen behalten ihre Spalten VL, VR, HL und HR. Ab drei Achsen heißen die Räder nach Achse und Seite, zum Beispiel `Radlast 3L [N]` für die dritte Achse links. Die Datei hat dann mehr Spalten.
 - **Einstellungen:** Neben jeder CSV-Datei liegt eine JSON-Datei mit Fahrzeug, Fahrbahn und Manöver. Damit lässt sich die Fahrt später genau wiederholen.
 - **PNG:** Animation 1920 x 1080, Diagramme 2000 x 1280 mit weißem Hintergrund.
 - **MP4:** 1920 x 1080, 30 Bilder pro Sekunde. Bei Zeitlupe läuft auch das Video langsam.
@@ -322,6 +428,8 @@ Diese Regeln machen „modern“ prüfbar. Sie gelten für alle drei Varianten. 
 
 Seite, Front und Heck folgen nur Ort und Fahrtrichtung des Autos. Sie neigen sich **nicht** mit, sonst wären Wanken und Nicken unsichtbar.
 
+**Große Fahrzeuge (2.4):** Der Abstand der Kameras wächst mit Länge und Höhe des Fahrzeugs, damit auch ein 10 m langer Lkw ganz im Bild ist. Im Cockpit sitzt der Fahrer höher, im Transporter auf 1,8 m und im Lkw auf 2,0 bis 2,5 m. Die Bilder der Pkw bleiben, wie sie sind. Sind zwei Fahrzeuge zu sehen, richtet sich der Abstand nach dem größeren. **(Annahme)**
+
 Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein Doppelklick auf ein Bild macht es groß, ein weiterer Doppelklick führt zurück.
 
 ### Darstellung
@@ -333,6 +441,8 @@ Beim Start sind vier Bilder zu sehen: Verfolger, Draufsicht, Seite und Heck. Ein
 - Ein blockiertes oder abhebendes Rad wird farbig markiert und als Text gemeldet.
 - Fahrt A und Fahrt B unterscheiden sich in Farbe und Linienart, nicht nur in der Farbe.
 - Elektro-Fahrzeuge haben dieselbe Karosserie wie ihr Gegenstück. Der Name steht im Bordcomputer und in der Ergebniszeile. **(2.3)**
+- **Transporter und Lkw (2.4):** Es gibt drei neue Formen: Kastenwagen, Lkw mit Koffer und Lkw mit Kippmulde. Der Leicht-Lkw hat ein kleineres Fahrerhaus. Zu sehen sind alle Achsen am richtigen Platz, Zwillingsreifen und alle gelenkten Räder. Auch diese Formen sind neutral und entstehen aus einfachen Körpern.
+- **Kraftpfeile bei schweren Fahrzeugen (2.4):** Ein Lkw-Rad trägt etwa zehnmal so viel wie ein Pkw-Rad. 1 m Pfeil steht deshalb beim Pkw weiter für 5 kN, beim Transporter für 10 kN und beim Lkw für 40 kN. Werden zwei Fahrzeuge verglichen, gilt für beide der Maßstab des schwereren. Die Legende nennt ihn. **(Annahme)**
 
 ### Instrumente und Bordcomputer
 
@@ -344,8 +454,8 @@ Die Instrumente gehören zur Animation. Sie erscheinen deshalb in allen drei Obe
 
 | Instrument | Skala | Zeigt |
 |---|---|---|
-| Tacho | 0 bis 260 km/h, in jedem Fahrzeug gleich | Tempo des Autos, darunter als Zahl |
-| Drehzahlmesser, nur Verbrenner | 0 bis 7000 1/min, roter Bereich ab der Höchstdrehzahl | Motordrehzahl, darunter als Zahl |
+| Tacho | 0 bis 260 km/h, beim Lkw 0 bis 120 km/h **(2.4)** | Tempo des Autos, darunter als Zahl |
+| Drehzahlmesser, nur Verbrenner | 0 bis 7000 1/min, Transporter bis 5000, Lkw bis 3000 **(2.4)**, roter Bereich ab der Höchstdrehzahl | Motordrehzahl, darunter als Zahl |
 | Leistungsanzeige, nur Elektro | je nach Fahrzeug, zum Beispiel −150 bis 200 kW | rechts von der Null: Antrieb. Links davon, grün: Der Motor lädt die Batterie |
 
 | Bordcomputer | Verbrenner | Elektro |
@@ -368,6 +478,14 @@ Die Instrumente gehören zur Animation. Sie erscheinen deshalb in allen drei Obe
 - **Diagramme:** Zwei Diagramme sind sichtbar. In jedem ist die Größe frei wählbar: Geschwindigkeit, Längs- und Querbeschleunigung, Gierrate, Schwimmwinkel, Wank- und Nickwinkel, Lenkradwinkel, Radlasten, Schräglaufwinkel, Schlupf, Motordrehzahl oder Leistung **(2.3)**.
 - **Ergebnis in Worten:** Nach jeder Fahrt steht dort ein Satz, zum Beispiel „Bremsweg 42,7 m“ oder „3 Pylonen berührt“.
 - **Ungültige Eingaben:** Das Programm sagt, welcher Wert falsch ist und welcher Bereich erlaubt ist.
+
+Neu für Transporter und Lkw **(2.4)**:
+
+- **Eine Liste:** Alle 16 Fahrzeuge stehen in derselben Liste, zuerst die Pkw, dann die Elektro-Pkw, der Transporter und die Lkw nach Gewicht.
+- **Diagramme je Rad:** Radlasten, Schräglaufwinkel und Schlupf zeigen vier Linien. Bei drei und vier Achsen gibt es dafür zwei Einträge: „Achse 1 und 2“ und „Achse 3 und 4“.
+- **Texte:** Meldungen und Ergebnisse nennen das Fahrzeug richtig, zum Beispiel „Der Lkw kippt nach 9,0 s“. Hebt bei der Kreisfahrt das innere Antriebsrad ab, sagt das Ergebnis, dass der Lkw kurz vor dem Kippen ist.
+- **Vergleichen:** Jedes Fahrzeug lässt sich mit jedem vergleichen, auch ein Kleinwagen mit einem Lkw. Eine Ausnahme ist der Spurwechsel zwischen Lkw und Pkw oder Transporter. Die Strecken sind verschieden, deshalb lehnt das Programm ab und nennt den Grund.
+- **Freies Fahren:** Die Pfeiltasten lenken bei Transporter und Lkw schwächer, damit sie nicht bei jedem Tastendruck kippen.
 
 ## 6. Technik und Grenzen
 
@@ -403,13 +521,13 @@ Der gesamte Python-Code wird objektorientiert geschrieben. Es gelten diese Regel
 | OO2 | **Keine losen Funktionen:** Funktionen außerhalb von Klassen gibt es nur zum Starten (`main.py`) und für reine Umrechnungen (`modell/einheiten.py`), zum Beispiel m/s in km/h. | – |
 | OO3 | **Eine Aufgabe je Klasse:** Eine Klasse hat höchstens 300 Zeilen **(Annahme)**. Wird sie größer, wird sie aufgeteilt. | `Wiedergabe` und `Export` statt einer großen Steuerung |
 | OO4 | **Kapselung:** Innere Werte beginnen mit `_`. Andere Klassen benutzen nur öffentliche Methoden und Eigenschaften. | `simulation.tempo` statt Zugriff auf den Zustand |
-| OO5 | **Vererbung für Varianten:** Gibt es mehrere Arten einer Sache, legt eine abstrakte Oberklasse fest, was alle können. Abfragen wie „wenn Manöver gleich …“ entfallen. | `Manoever` mit `Kreisfahrt`, `Lenksprung`, `Spurwechsel`. Neu in 2.3: `Antrieb` mit `Verbrenner` und `Elektroantrieb` |
-| OO6 | **Zusammensetzen vor Vererben:** Besteht eine Sache aus Teilen, hat das Objekt diese Teile. | `Fahrzeugmodell` hat vier `Rad`, jedes `Rad` hat einen `Reifen` |
+| OO5 | **Vererbung für Varianten:** Gibt es mehrere Arten einer Sache, legt eine abstrakte Oberklasse fest, was alle können. Abfragen wie „wenn Manöver gleich …“ entfallen. | `Manoever` mit `Kreisfahrt`, `Lenksprung`, `Spurwechsel`. Neu in 2.3: `Antrieb` mit `Verbrenner` und `Elektroantrieb`. Kein Fall dafür sind Pkw, Transporter und Lkw: Sie unterscheiden sich nur in Zahlen und sind deshalb drei Objekte der Klasse `Fahrzeugart` **(2.4)** |
+| OO6 | **Zusammensetzen vor Vererben:** Besteht eine Sache aus Teilen, hat das Objekt diese Teile. | `Fahrzeugmodell` hat vier `Rad`, jedes `Rad` hat einen `Reifen`. Ab 2.4 hat ein `Fahrzeug` zwei bis vier `Fahrzeugachse`n und je Achse zwei `Rad` |
 | OO7 | **Feste Richtung:** Klassen des Modells kennen keine Klassen der Oberfläche. | `modell/`, `manoever/`, `ausgabe/` und `steuerung/` benutzen kein PySide6 |
 
 - In QML ist jeder Baustein eine eigene Datei mit Eigenschaften und Signalen. Fachliche Berechnungen stehen dort nicht.
 - Große Zahlentabellen bleiben NumPy-Tabellen. Sie gehören aber immer einem Objekt, zum Beispiel der `Aufzeichnung`.
-- Die Klassen und ihre Beziehungen zeigen die [UML-Diagramme](doku/UML.md) U2 bis U5, U14 bis U16 und U19.
+- Die Klassen und ihre Beziehungen zeigen die [UML-Diagramme](doku/UML.md) U2 bis U5, U14 bis U16, U19, U22 und U23.
 
 ### Modularer Aufbau
 
@@ -461,11 +579,12 @@ Der gesamte Python-Code wird objektorientiert geschrieben. Es gelten diese Regel
 
 Koordinaten nach ISO 8855: x nach vorn, y nach links, z nach oben. Positives Gieren dreht nach links, positives Wanken hebt die linke Seite, positives Nicken senkt die Front. Qt Quick 3D nutzt andere Achsen (y nach oben). Die Umrechnung steht an genau einer Stelle im Programm.
 
-| Freiheitsgrade | Anzahl |
-|---|---|
-| Aufbau: längs, quer, heben, wanken, nicken, gieren | 6 |
-| Räder: Bewegung nach oben und unten | 4 |
-| Räder: Drehung | 4 |
+| Freiheitsgrade | 2 Achsen | 3 Achsen **(2.4)** | 4 Achsen **(2.4)** |
+|---|---|---|---|
+| Aufbau: längs, quer, heben, wanken, nicken, gieren | 6 | 6 | 6 |
+| Räder: Bewegung nach oben und unten | 4 | 6 | 8 |
+| Räder: Drehung | 4 | 6 | 8 |
+| **zusammen** | **14** | **18** | **22** |
 
 **Reifen:** Vereinfachte Magic Formula nach Pacejka. Die Gesamtkraft folgt aus Längsschlupf `κ` und Schräglauf `tan α`, damit Bremsen und Lenken sich die Haftung teilen:
 
@@ -478,10 +597,16 @@ B = Schräglaufsteifigkeit / (C · µ · Fz)
 - `F` wirkt gegen die Richtung des Schlupfs und wird im Verhältnis der beiden Anteile auf Längs- und Seitenkraft verteilt.
 - Bei höherer Radlast sinkt der Reibwert, und die Schräglaufsteifigkeit wächst immer langsamer. Nur so wirken Stabilisatoren und Schwerpunkthöhe richtig auf das Fahrverhalten.
 - Der Reifen baut Kraft verzögert auf (Einlauflänge 0,15 m längs, 0,5 m quer).
+- **Zwillingsreifen (2.4)** rechnet das Modell als ein Rad mit doppelter Reifenfeder. Die Spurweite gilt für die Mitte des Reifenpaars.
+- **Sehr langsame Fahrt (2.4):** Beim Einlaufen rechnet der Reifen mindestens mit 2 m/s, beim Transporter mit 3 und beim Lkw mit 5 m/s. Ohne diese Grenze schaukelt sich ein Fahrzeug bei Schritttempo künstlich auf. Bis Version 2.3 lag sie für alle bei 1 m/s. **(Prototyp)**
 
 **Fahrwerk:** Feder, Dämpfer und Stabilisator an jedem Rad. Der Dämpfer ist beim Ausfedern härter als beim Einfedern (Faktor 1,3 und 0,7). Seitenkräfte wirken über das Wankzentrum auf den Aufbau. Ein Rad kann abheben, die Radlast wird nie negativ.
 
-**Bremse und ABS:** Bremskraft 70 % vorn, 30 % hinten. Das ABS ist ein vereinfachter Schlupfregler für jedes Rad. Unter 4 km/h ist es aus.
+**Bremse und ABS:** Bremskraft 70 % vorn, 30 % hinten. Das ABS ist ein vereinfachter Schlupfregler für jedes Rad. Unter 4 km/h ist es aus. Bei Transporter und Lkw richtet sich die Verteilung nach den Achslasten beim Bremsen mit ABS. Die Druckluftbremse des Lkw braucht 0,4 s bis zur vollen Kraft. **(2.4)**
+
+**Antrieb auf mehrere Achsen (2.4):** Die Kraft des Motors verteilt sich fest nach der Achslast, als wären alle angetriebenen Achsen starr verbunden. Ohne diese Verteilung käme der 8x6 auf Schnee schlechter weg als der 8x4. **(Prototyp)** An jeder Achse wirkt links und rechts gleich viel Kraft, denn Sperren gibt es nicht.
+
+**Begrenzer (2.4):** Beim Transporter und beim Lkw sinkt die Zugkraft auf den letzten 0,5 m/s vor der Höchstgeschwindigkeit auf null.
 
 **Verbrenner (2.3):** Zugkraft und Fahrverhalten bleiben genau wie bisher. Neu sind nur Gang und Drehzahl für die Anzeige. Die Drehzahl folgt aus der Drehzahl der Antriebsräder, dem Gang und der Achsübersetzung. Die Automatik schaltet nach diesen Regeln **(Annahme, Prototyp)**:
 
@@ -490,6 +615,8 @@ hochschalten über     2000 1/min + Gas · (Höchstdrehzahl − 2000 1/min)
 runterschalten unter  1050 1/min + Gas · 1900 1/min
 mindestens 0,3 s zwischen zwei Schaltungen, nie unter der Leerlaufdrehzahl
 ```
+
+Transporter und Lkw schalten nach derselben Regel mit eigenen Zahlen **(2.4)**: statt 2000, 1050 und 1900 gelten beim Transporter 1700, 1000 und 1200, beim Lkw 1150, 850 und 300 1/min.
 
 **Elektroantrieb (2.3):** Ein Motor mit einem Gang treibt die gewählten Räder an. **(Annahme, Prototyp)**
 
@@ -501,12 +628,46 @@ mindestens 0,3 s zwischen zwei Schaltungen, nie unter der Leerlaufdrehzahl
 
 **Fahrer:** Beim Spurwechsel lenkt der berechnete Fahrer nach der Krümmung der Solllinie, mit 0,14 s Vorhalt. Dazu korrigiert er Abstand und Richtung. Das Lenkrad dreht sich höchstens mit 600 Grad pro Sekunde. Bei der Kreisfahrt schaut er 0,45 s voraus und hält den Radius. Das Auto wird dabei mit 0,5 · √(Fahrbahnfaktor) m/s² schneller. **(Umsetzung)**
 
+Für jede Fahrzeugart hat der Fahrer beim Spurwechsel eigene Zahlen, auch für Pkw neue, weil sie sich nach der Korrektur anders verhalten. Bei drei und vier Achsen rechnet er mit dem wirksamen Radstand. Das ist der Radstand eines gleich lenkenden Fahrzeugs mit zwei Achsen: 5,67 m beim 6x2, 4,97 m beim 6x4 und 5,99 m bei vier Achsen. **(2.4, Prototyp)**
+
 **Weitere Kräfte:** Luftwiderstand (cw · A = 0,65 m²), Rollwiderstand (1,1 %) und Begrenzung durch die Motorleistung. Drehen die Antriebsräder durch, begrenzt das Programm ihre Drehzahl auf 50 km/h oder das 1,5-fache des Fahrzeugtempos. **(Umsetzung)**
+
+### Korrektur der Lastverlagerung (2.4)
+
+**Beim Vorbereiten der Lkw ist ein Rechenfehler aufgefallen.** Er steckte von der ersten Fassung bis Version 2.3 im Programm und ist jetzt behoben. Die Seitenkräfte wirkten über das Wankzentrum auf die Räder, aber mit falschem Vorzeichen. Dadurch verlagerte sich in Kurven zu wenig Last auf die äußeren Räder. Beim Pkw waren es nur 62 bis 71 % der Handrechnung (Masse · Querbeschleunigung · Schwerpunkthöhe), beim beladenen Lkw wären es nur 18 % gewesen. Ein Lkw hätte dann fast nicht kippen können.
+
+Die Prüfung B3 hatte das nicht gefunden. Sie sieht nur nach, ob die Summe stimmt und ob die äußeren Räder mehr tragen. Die neue Prüfung B20 schließt diese Lücke.
+
+Die Korrektur besteht aus zwei Teilen:
+
+1. Das Vorzeichen ist berichtigt.
+2. Neigt sich der Aufbau, rückt sein Schwerpunkt nach außen. Dieses Gewicht zählt jetzt mit.
+
+Danach ergeben sich 106 bis 109 % der Handrechnung. Die 6 bis 9 % darüber sind genau der Anteil aus der Neigung. Rechnet man ihn mit, stimmen die Radlasten bei allen 16 Fahrzeugen auf 0,1 %. **(Umsetzung)** So haben sich die Pkw geändert:
+
+| Fahrzeug | Verlagerte Last, Anteil der Handrechnung ohne Neigung: bisher | korrigiert | Wanken je g: bisher | korrigiert | Kreisfahrt, größte Querbeschleunigung: bisher | korrigiert |
+|---|---|---|---|---|---|---|
+| Kleinwagen | 71 % | 108 % | 5,2 Grad | 5,9 Grad | 0,89 g | 0,84 g |
+| Limousine | 68 % | 106 % | 4,3 Grad | 4,9 Grad | 0,91 g | 0,87 g |
+| SUV | 71 % | 108 % | 5,1 Grad | 5,9 Grad | 0,84 g | 0,79 g |
+| Kleinwagen BEV | 68 % | 107 % | 4,8 Grad | 5,4 Grad | 0,88 g | 0,83 g |
+| Limousine BEV | 62 % | 106 % | 3,8 Grad | 4,4 Grad | 0,92 g | 0,89 g |
+| SUV BEV | 67 % | 107 % | 4,4 Grad | 5,2 Grad | 0,86 g | 0,82 g |
+
+- **Fast gleich geblieben sind** Bremsweg, Nicken, Lenksprung und Eigenlenkgradient. Alle Grenzen der Prüfungen B1 bis B19 gelten weiter.
+- **Anders geworden sind** die genauen Werte jeder Kurvenfahrt. Eine gespeicherte Fahrt lässt sich weiter laden und wiederholen, ergibt dann aber andere Zahlen als früher.
+- **Ergebnistext:** Bei der Limousine endet die Kreisfahrt jetzt damit, dass das innere Hinterrad durchdreht.
+- **Entscheidung:** Die Korrektur gilt für alle Fahrzeuge. Zwei verschiedene Rechenwege für Pkw und Lkw wären falsch und nicht vergleichbar.
+
+Zwei weitere Werte mussten dazu passen **(Prototyp)**:
+
+- **Kippen:** „Kippt“ meldet das Programm erst, wenn alle Räder einer Seite 200 ms in der Luft sind, nicht schon nach 50 ms. Im Test hob der SUV nach einem Lenkmanöver von Anschlag zu Anschlag bei 76 km/h zwei Räder für 130 ms an und fing sich wieder.
+- **Fahrer:** Mit neuen Zahlen kommen alle sechs Pkw beim Spurwechsel von 30 bis 60 km/h ohne Berührung durch. Bei 80 km/h berühren sie 7 bis 11 Pylonen. **(Umsetzung)**
 
 ### Berechnung
 
 - Eigenes Runge-Kutta-Verfahren 4. Ordnung mit festem Schritt von 1 ms. Dasselbe Modell und derselbe Rechenweg gelten für feste Manöver und freies Fahren.
-- Im Prototyp dauerte 1 s Fahrt auf dem Mac des Auftraggebers (Apple M1) rund 0,04 s Rechenzeit. Freies Fahren in Echtzeit ist damit möglich. **(Prototyp)** Das fertige Modell braucht rund 0,09 s. **(Umsetzung)**
+- Im Prototyp dauerte 1 s Fahrt auf dem Mac des Auftraggebers (Apple M1) rund 0,04 s Rechenzeit. Freies Fahren in Echtzeit ist damit möglich. **(Prototyp)** Das fertige Modell braucht rund 0,09 s. **(Umsetzung)** Mit drei Achsen sind es rund 0,13 s, mit vier Achsen rund 0,17 s. **(2.4, Umsetzung)**
 - Die kleinen Formeln pro Rad laufen in reinem Python. NumPy ist erst bei langen Zahlenreihen schneller.
 - Die Animation berechnet nichts selbst. Sie zeigt nur die Werte aus dem Modell.
 
@@ -543,13 +704,16 @@ Das Repo ist öffentlich und steht unter der MIT-Lizenz. Qt Quick 3D und Qt Grap
 ### Grenzen
 
 - **Typische Werte:** Das Modell zeigt richtiges Verhalten, aber nicht das Verhalten eines bestimmten Autos.
-- **Starke Neigung:** Das Modell gilt für kleine Wank- und Nickwinkel. Heben beide Räder einer Seite länger als 50 ms ab oder überschreitet der Wankwinkel 15 Grad, stoppt die Berechnung mit der Meldung „Auto kippt“. Das Umkippen selbst wird nicht berechnet.
+- **Starke Neigung:** Das Modell gilt für kleine Wank- und Nickwinkel. Heben alle Räder einer Seite länger als 200 ms ab oder überschreitet der Wankwinkel 15 Grad, stoppt die Berechnung mit einer Meldung wie „Das Auto kippt nach 1,3 s“. Das Umkippen selbst wird nicht berechnet.
 - **Sehr langsame Fahrt:** Unter etwa 4 km/h sind Reifenkräfte ungenau. Der Bremsweg endet deshalb bei 0,5 km/h.
 - **Eis und Schnee:** Nur der Reibwert ändert sich. Echte Winterreifen verhalten sich anders.
 - **Kein ESP:** Moderne Autos bleiben in vielen Situationen stabiler als das Modell. Die Hilfe weist darauf hin.
 - **Drehzahl ist berechnet, nicht gemessen (2.3):** Der Motor hat in jedem Gang dieselbe Leistung. Beim Gaswegnehmen bremst ein Verbrenner im Modell nicht, in Wirklichkeit etwas.
 - **Elektromotor vereinfacht (2.3):** Der Wirkungsgrad ist immer gleich, und die Drehmasse des Motors fehlt. Verbrauchswerte sind deshalb Richtwerte und kein Vergleich mit WLTP-Angaben.
 - **Starke Rekuperation (2.3):** Beim Spurwechsel ist der Fuß vom Gas. Mit dem größten Wert wird ein Elektroauto bei 50 km/h so langsam, dass es das Ende der Strecke nicht erreicht. Mit dem Startwert fährt es durch. **(Prototyp)** Startet die Fahrt langsamer als etwa 40 km/h, reicht auch der Startwert nicht. Das Ergebnis sagt dann: „Das Auto erreicht das Ende der Strecke nicht.“ **(Umsetzung)**
+- **Lkw vereinfacht (2.4):** Der Rahmen ist steif, das Fahrerhaus federt nicht für sich, und die Achsen einer Doppelachse gleichen ihre Last nicht aus. Ein echter Lkw verwindet sich und kippt deshalb meist etwas früher.
+- **Bremsen auf zwei Fahrbahnen (2.4):** Links trocken und rechts Schnee drehen sich auch Lkw stark, weil das Lenkrad fest bleibt und das vereinfachte ABS jedes Rad einzeln regelt. Aus 60 km/h sind es 16 bis 28 Grad, und der kurze 4x4 kippt dabei. **(Umsetzung)** Echte Lkw regeln die Vorderachse vorsichtiger.
+- **Spurwechsel mit Transporter und Lkw (2.4):** Der Transporter kommt bei 40 bis 50 km/h sauber durch, bei 30 km/h streift er eine Pylone, ab 60 km/h kippt er. Lkw kommen auf ihrer langen Strecke bei 30 bis 50 km/h sauber durch. Bei 80 km/h berühren alle mehrere Pylonen, und der 4x4 kippt. **(Umsetzung)**
 - **Vier Bilder gleichzeitig** brauchen mehr Grafikleistung. Ist der Computer zu langsam, verringert das Programm zuerst Schatten und Kantenglättung.
 - **Video:** Das Speichern läuft Bild für Bild und kann länger dauern als die Fahrt. Ein Video von 6,4 s mit vier Bildern dauert auf dem Mac des Auftraggebers rund 4 s. **(Umsetzung)** Es läuft im Bildprozess und damit auch bei minimiertem Fenster weiter.
 - **Flet:** In voller Auflösung zeigt Flet nur 17 Bilder pro Sekunde, in halber Auflösung 42 bis 44. Der allererste Start braucht Internet. **(Umsetzung)**
@@ -601,7 +765,36 @@ Neu in Version 2.3, mit dem fertigen Programm gemessen.
 | B18 | Gas wegnehmen in der Kurve auf Schnee, 60 km/h, 1,5 m/s² Querbeschleunigung, Rekuperation 2,5 m/s² | Bei der Limousine BEV mit Hinterradantrieb drängt das Heck nach außen, Schwimmwinkel über 5 Grad. Kleinwagen BEV und SUV BEV bleiben unter 2 Grad | M24 |
 | B19 | Vollgas, Bremsen und Kreisfahrt mit den drei Verbrennern, Drehzahl nachrechnen | Außerhalb der Schaltvorgänge ist die Drehzahl gleich Raddrehzahl mal Übersetzung, auf 1 % genau. Sie bleibt zwischen Leerlauf und Höchstdrehzahl, die Automatik schaltet nicht hin und her. Ausgenommen ist das Anfahren, solange die Kupplung schleift oder Räder durchdrehen ¹ | M22 |
 
-¹ Die angezeigte Drehzahl ist einen Rechenschritt (1 ms) alt. Drehen die Räder beim Anfahren durch, macht das beim Kleinwagen kurz bis zu 1,05 % aus. Zu sehen ist das nicht. **(Umsetzung)**
+¹ Die angezeigte Drehzahl ist einen Rechenschritt (1 ms) alt. Drehen die Räder beim Anfahren durch, macht das beim Kleinwagen kurz bis zu 1,05 % aus. Zu sehen ist das nicht. **(Umsetzung)** Für Lkw gibt es zwei weitere Ausnahmen beim Anfahren mit Vollgas: Bis 5 km/h schleift im 1. Gang die Kupplung. Danach durchfährt der Lkw die ersten Gänge schneller, als die Automatik mit 0,3 s Abstand schalten darf. Die Drehzahl steht dabei zusammen höchstens 0,3 s an der Höchstdrehzahl. **(2.4, Umsetzung)**
+
+Neu in Version 2.4, mit dem fertigen Programm geprüft. Alle Fahrzeuge sind voll beladen.
+
+| Nr. | Prüfung | Erwartetes Ergebnis | Gehört zu |
+|---|---|---|---|
+| B20 | Gleichmäßige Kurvenfahrt mit allen 16 Fahrzeugen, Radlasten links und rechts vergleichen | Das Moment aus den Radlasten ist Masse · Querbeschleunigung · Schwerpunkthöhe plus der Anteil aus der Neigung, auf 1 % genau | M1, M26 |
+| B21 | Radlast im Stand mit der Handrechnung vergleichen | Werte in der Tabelle unten, Abweichung höchstens 1 % | M25, M26 |
+| B22 | B1, B3, B4, B7, B9, B10, B12 und B19 mit den zehn Nutzfahrzeugen wiederholen, dazu 30 s freies Fahren mit zufälligen Tasten | Im Stand keine Bewegung. Eigenlenkgradient wie in der Tabelle, auf 10 % genau. Der Aufbau neigt sich nach außen. Mit ABS folgt das Fahrzeug der Kurve (50 km/h). Beim Bremsen auf zwei Fahrbahnen dreht es sich zur griffigen Seite (60 km/h). SciPy und eigener Rechenweg weichen höchstens 1 cm ab. Die Drehzahl folgt den angetriebenen Achsen. Kein Lkw kippt beim freien Fahren | M25, M26 |
+| B23 | Kreisfahrt, Radius 100 m, bis zur Grenze | Transporter 0,65 bis 0,75 g, Lkw 0,35 bis 0,55 g. Beim Lkw hebt das innere Antriebsrad ab | M5, M25 |
+| B24 | Vollbremsung aus 80 km/h, mit und ohne ABS | Mit ABS höchstens 20 % länger als der Idealwert, kein Rad blockiert. Ohne ABS blockieren alle Räder, und der Weg ist länger. Transporter rund 31 m, Lkw rund 38 bis 39 m | M8, M25 |
+| B25 | Doppelter Spurwechsel | Transporter bei 40 und 50 km/h, Lkw bei 30, 40 und 50 km/h ohne Berührung. Bei 80 km/h berührt jedes dieser Fahrzeuge Pylonen oder kippt. Alle sechs Pkw kommen von 30 bis 60 km/h sauber durch | M7, M25 |
+| B26 | Auf Schnee mit Vollgas von 0 auf 30 km/h | Mehr angetriebene Achsen helfen: 4x4 schneller als 4x2, 6x4 schneller als 6x2, 8x8 schneller als 8x6 und 8x6 schneller als 8x4 | M25, M26 |
+| B27 | 90 s Vollgas aus dem Stand | Kein Lkw fährt schneller als 90 km/h, der Transporter nicht schneller als 160 km/h. Lkw brauchen 18 bis 29 s auf 80 km/h | M25 |
+| B28 | Rechenzeit mit zwei, drei und vier Achsen auf Apple M1 messen | Höchstens 0,25 s für 1 s Fahrt | M9, M26 |
+
+Zahlen zu B21 und B22, jeweils je Rad:
+
+| Fahrzeug | Radlast im Stand in kN, Achse 1 / 2 / 3 / 4 | Eigenlenkgradient bei 80 km/h |
+|---|---|---|
+| Kleintransporter 3,5 t | 7,4 / 9,8 | 0,36 Grad pro g |
+| Leicht-Lkw 7,5 t | 13,2 / 23,5 | 1,11 Grad pro g |
+| Lkw 13 t | 23,0 / 40,7 | 1,16 Grad pro g |
+| Lkw 4x2 18 t | 32,9 / 55,4 | 1,10 Grad pro g |
+| Lkw 4x4 18 t | 34,3 / 53,9 | 1,13 Grad pro g |
+| Lkw 6x2 26 t | 34,3 / 56,4 / 36,8 | 1,10 Grad pro g |
+| Lkw 6x4 26 t | 35,3 / 46,1 / 46,1 | 1,12 Grad pro g |
+| Lkw 8x4 32 t | 31,9 / 31,9 / 46,6 / 46,6 | 1,17 Grad pro g |
+| Lkw 8x6 32 t | 31,9 / 31,9 / 46,6 / 46,6 | 1,15 Grad pro g |
+| Lkw 8x8 32 t | 31,9 / 31,9 / 46,6 / 46,6 | 1,13 Grad pro g |
 
 ### Animation und Bedienung
 
@@ -630,6 +823,9 @@ Diese Prüfungen laufen in der Standard-Variante. Was in den anderen Varianten z
 | A19 | **(2.3)** Limousine und Limousine BEV mit demselben Manöver berechnen und Zeiger an drei Zeitpunkten mit der CSV-Datei vergleichen | Tempo, Drehzahl und Leistung stimmen auf einen halben Teilstrich. Beim Laden steht der Zeiger links von der Null | M22, M24 |
 | A20 | **(2.3)** Instrumente und Bordcomputer mit Schalter und Taste ein- und ausblenden, beim Abspielen und beim freien Fahren | Beides reagiert sofort, die Fahrt läuft weiter. Die Zahlen passen zur CSV-Datei | M23 |
 | A21 | **(2.3)** 1 und 4 Bilder, ein und zwei Autos, großes Fenster und 1100 x 700 ansehen. PNG und Video speichern | Nichts überdeckt sich, das Auto bleibt sichtbar, alle Zahlen sind lesbar. PNG und Video zeigen dieselben Instrumente. A5 gilt weiter | M17, M18, M22, M23, G9 |
+| A22 | **(2.4)** Jedes der zehn Nutzfahrzeuge mit allen acht Kameras ansehen, auch neben einem Kleinwagen | Das ganze Fahrzeug ist im Bild. Achsen, Zwillingsreifen und gelenkte Räder stimmen mit Abschnitt 4 überein. Kein Kraftpfeil ragt aus dem Bild, die Legende nennt den Maßstab | M10, M12, M25, M26 |
+| A23 | **(2.4)** Fahrten mit drei und vier Achsen: Diagramme mit der CSV-Datei vergleichen, Datei aus der JSON-Datei wiederholen | Alle Räder sind auswählbar und stimmen überein. Dateien von Fahrzeugen mit zwei Achsen haben dieselben Spalten wie in Version 2.3 | M14, M16, M26 |
+| A24 | **(2.4)** In jeder Oberfläche zwischen Pkw, Transporter und Lkw wechseln, Werte ändern, zwei Fahrzeuge vergleichen | Regler und Startwerte passen zur Fahrzeugart. Zu hohe Tempi werden mit Bereich abgelehnt. Spurwechsel von Lkw und Pkw wird mit Grund abgelehnt. Texte nennen das richtige Fahrzeug | M3, M15, M21, M25 |
 
 ### Objektorientierter Aufbau
 
@@ -641,9 +837,10 @@ C1, C3 und C4 prüft ein Test, der den Quelltext liest. Dafür reicht Python ohn
 | C2 | Im Test ein neues Manöver und eine neue Kamera als Unterklasse anlegen und benutzen | Beides läuft, ohne dass eine vorhandene Klasse geändert wird | Q9, OO5 |
 | C3 | Zugriffe auf innere Werte (`_name`) anderer Objekte suchen | Keine gefunden | Q9, OO4 |
 | C4 | Länge aller Klassen messen | Keine Klasse hat mehr als 300 Zeilen | Q9, OO3 |
-| C5 | Jedes Manöver mit allen drei Fahrzeugen vor und nach dem Umbau rechnen | Position weicht höchstens 1 mm ab **(Annahme)**, die Ergebnistexte sind gleich | Q1, Q9 |
+| C5 | Jedes Manöver mit den drei Verbrennern vor und nach dem Umbau rechnen | Position weicht höchstens 1 mm ab **(Annahme)**, die Ergebnistexte sind gleich | Q1, Q9 |
 | C6 | Klassen und Beziehungen mit den UML-Diagrammen vergleichen, dabei OO6 und OO7 prüfen | Code und Diagramme stimmen überein | Q9, OO6, OO7 |
 | C7 | **(2.3)** Die 29 gespeicherten Referenzfahrten nach dem Einbau von Version 2.3 wiederholen | Alle Fahrten der Verbrenner sind genau gleich geblieben | Q1, M22 |
+| C8 | **(2.4)** In zwei Schritten bauen. Zuerst den Umbau auf beliebig viele Achsen ohne Korrektur prüfen, danach die Korrektur einschalten | Nach dem ersten Schritt sind 29 Fahrten der Verbrenner und 18 der Elektro-Fahrzeuge genau gleich. Nach dem zweiten Schritt gelten B1 bis B20, und die neuen Werte werden als Referenz gespeichert. Inzwischen sind 65 Fahrten gespeichert, 18 davon mit Nutzfahrzeugen | Q1, M1, M26 |
 
 ### Module, Standardmodule und Oberflächen
 
@@ -664,40 +861,54 @@ D1 bis D4, D6 und D11 laufen automatisch.
 | D11 | Variante starten, deren Bibliothek fehlt | Meldung mit dem Befehl zum Installieren, kein Absturz | Q7, Q10, MO5 |
 | D12 | A16 (Internet aus) in Flet und Dear PyGui wiederholen | Alles funktioniert wie vorher | Q6 |
 | D13 | **(2.3)** Bildrate mit eingeschalteten Instrumenten und Bordcomputer messen, wie A5 und D8 | Die Grenzen von A5 und D8 gelten weiter. In Flet sind die Zahlen auch im bewegten Bild lesbar | M21, M22, Q4 |
+| D14 | **(2.4)** Bildrate mit zwei Lkw mit vier Achsen messen, wie A5 und D8, mit Kraftpfeilen und Instrumenten | Die Grenzen von A5 und D8 gelten weiter | M21, M26, Q4 |
 
 Das Programm ist abgenommen, wenn alle Prüfungen A bis D erfüllt sind. A18 gehört dazu, weil die SOLL-Funktionen gebaut sind.
 
 ### Stand der Abnahme
 
-Stand 01.01.2027, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. 119 sind vorhanden, alle sind bestanden.
+Stand 02.01.2027 für Version 2.4, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -m tests.alle` führt alle automatischen Prüfungen aus. Alle 162 sind bestanden, 141 ohne Fenster und 21 mit Fenster.
 
 | Prüfungen | Stand |
 |---|---|
-| B1 bis B13 | bestanden, automatisch. Rechenzeit rund 0,09 s je Sekunde Fahrt |
+| B1 bis B13 | bestanden, automatisch, auch nach der Korrektur der Lastverlagerung. Rechenzeit rund 0,1 s je Sekunde Fahrt |
 | A1, A4, A6 bis A9, A12, A15, A18 | bestanden, automatisch |
 | A2, A3 | bestanden, automatisch und auf Bildern angesehen |
-| A5 | bestanden: 60 Bilder pro Sekunde, mit einem und mit vier Bildern, mit und ohne Instrumente |
+| A5 | bestanden: 60 Bilder pro Sekunde, mit einem und mit vier Bildern. Mit Pkw gemessen in Version 2.3, mit Lkw in Version 2.4 (D14) |
 | A10 | zum Teil: Fünf Minuten mit zufälligen Tasten sind automatisch geprüft. Ob sich die Lenkung ohne Verzögerung anfühlt, muss ein Mensch sagen |
 | A11 | zum Teil: Der Aufbau der Datei ist geprüft, Excel selbst noch nicht |
 | A13, A14 | zum Teil: Länge, Größe und Schärfe sind geprüft, PowerPoint noch nicht |
-| A16, D12 | bestanden, alle drei Varianten mit gesperrtem Netz |
+| A16, D12 | bestanden mit Version 2.3, alle drei Varianten mit gesperrtem Netz. Version 2.4 benutzt keine weitere Bibliothek |
 | A17 | offen, braucht eine Person ohne Vorwissen |
 | A19, A20 | bestanden, automatisch. Die Anzeige stimmt zu allen geprüften Zeitpunkten mit der CSV-Datei überein |
 | A21 | bestanden, automatisch und auf Bildern angesehen, auch bei 1100 x 700 Punkt |
+| A22 | bestanden, automatisch und auf Bildern aller zehn Fahrzeuge aus allen acht Kameras angesehen |
+| A23 | bestanden, automatisch |
+| A24 | bestanden, automatisch in allen drei Varianten. Regler, Listen und Diagramme sind in jeder Variante auf Bildern angesehen |
 | B14 | bestanden, automatisch, alle Manöver mit den drei Elektro-Fahrzeugen |
 | B15 | bestanden: 8,4 / 6,0 / 5,4 s |
 | B16 | bestanden: größte Abweichung 8 %. Auf Eis blockiert kein Rad |
-| B17 | bestanden: Energie auf 0,1 % genau, Verbrauch 14,8 / 16,3 / 17,6 kWh je 100 km |
-| B18 | bestanden: Kleinwagen BEV 0,1, Limousine BEV 13,2, SUV BEV 0,4 Grad |
-| B19 | bestanden, mit der Ausnahme beim Anfahren aus Fußnote 1 |
+| B17 | bestanden: Energie auf 0,1 % genau, Verbrauch 14,7 / 16,3 / 17,6 kWh je 100 km |
+| B18 | bestanden: Kleinwagen BEV 0,1, Limousine BEV 11,1, SUV BEV 0,4 Grad |
+| B19 | bestanden, mit den Ausnahmen beim Anfahren aus Fußnote 1 |
+| B20, B21 | bestanden: Radlasten aller 16 Fahrzeuge in der Kurve auf 0,1 % genau, im Stand auf 1 % genau |
+| B22 | bestanden. Eigener Rechenweg und SciPy weichen 0,3 bis 1,4 mm ab |
+| B23 | bestanden: Transporter 0,70 g, Lkw 0,39 bis 0,52 g |
+| B24 | bestanden: Transporter 30,5 m, Lkw 38,0 bis 38,9 m, ohne ABS überall rund 2 bis 3 m mehr |
+| B25 | bestanden, alle 16 Fahrzeuge |
+| B26 | bestanden: 4x2 8,3 s und 4x4 6,1 s, 6x2 12,5 s und 6x4 7,3 s, 8x4 8,9 s, 8x6 7,1 s und 8x8 6,1 s |
+| B27 | bestanden: 80 km/h nach 18 bis 29 s, kein Lkw schneller als 89,5 km/h |
+| B28 | bestanden: 0,10 s mit zwei, 0,13 s mit drei und 0,17 s mit vier Achsen |
 | C1 bis C4 | bestanden, automatisch |
-| C5 | bestanden: 29 Fahrten vor und nach dem Umbau genau gleich |
+| C5 | bestanden mit Version 2.2: 29 Fahrten vor und nach dem Umbau genau gleich |
 | C6 | bestanden: alle Klassen, Oberklassen und gezeigten Methoden mit dem Code verglichen |
-| C7 | bestanden: 29 Fahrten vor und nach Version 2.3 genau gleich |
+| C7 | bestanden mit Version 2.3: 29 Fahrten vorher und nachher genau gleich |
+| C8 | bestanden: 47 Fahrten nach dem Umbau genau gleich, nach der Korrektur neu gespeichert, dazu 18 Fahrten mit Nutzfahrzeugen |
 | D1 bis D6, D10, D11 | bestanden, automatisch. Die Tabellen zu D5 sind zusätzlich durchgesehen |
 | D7 | bestanden, automatisch über die Bedienelemente. Echte Tastatur noch offen (O5) |
-| D8, D13 | bestanden, mit eingeschalteten Instrumenten und Bordcomputer: Dear PyGui 54 bis 55, Flet 42 bis 44 Bilder pro Sekunde. Im bewegten Bild von Flet sind alle Zahlen lesbar |
+| D8, D13 | bestanden mit Version 2.3, mit eingeschalteten Instrumenten und Bordcomputer: Dear PyGui 54 bis 55, Flet 42 bis 44 Bilder pro Sekunde. Im bewegten Bild von Flet sind alle Zahlen lesbar |
 | D9 | bestanden mit einer kleinen Abweichung bei G7, siehe [Oberflächen](doku/OBERFLAECHEN.md#gestaltungsregeln-g1-bis-g8) |
+| D14 | bestanden, mit Lkw 8x8 und Lkw 8x4, Instrumenten und Bordcomputer: FluentWinUI3 60 Bilder pro Sekunde mit einem und mit vier Bildern, Dear PyGui 48 und Flet 42 mit vier Bildern |
 | alles auf Windows | offen (O2) |
 
 ## 8. Softwaredokumentation
@@ -705,7 +916,7 @@ Stand 01.01.2027, auf dem Mac des Auftraggebers (Apple M1). Der Befehl `python -
 | Dokument | Diagramme |
 |---|---|
 | [ARCHITEKTUR.md](doku/ARCHITEKTUR.md) | Kontext, Komponenten, Pakete, Verteilung |
-| [UML.md](doku/UML.md) | Anwendungsfälle (U1), Klassen (U2 bis U5, U14 bis U16, U19), Sequenzen (U6 bis U9, U17, U18, U21), Aktivität (U10), Zustände (U11 bis U13, U20) |
+| [UML.md](doku/UML.md) | Anwendungsfälle (U1), Klassen (U2 bis U5, U14 bis U16, U19, U22), Objekte (U23), Sequenzen (U6 bis U9, U17, U18, U21), Aktivität (U10), Zustände (U11 bis U13, U20) |
 | [OBERFLAECHEN.md](doku/OBERFLAECHEN.md) | Bilder der drei Varianten, Messwerte, Vergleich |
 
 Welche Anforderung zu welchem Baustein, Diagramm und Test gehört, steht in der [Zuordnung](doku/ARCHITEKTUR.md#10-zuordnung-anforderung-baustein-diagramm-prüfung).
@@ -722,13 +933,22 @@ Regeln für die Pflege:
 
 | Dokument | Version | Entscheidung | Datum |
 |---|---|---|---|
-| SPEC.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
-| doku/ARCHITEKTUR.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
-| doku/UML.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
-| doku/OBERFLAECHEN.md | 2.3 | freigegeben und gebaut | 01.01.2027 |
+| alle vier Dokumente | 2.4 | freigegeben am 01.01.2027, gebaut | 02.01.2027 |
+| alle vier Dokumente | 2.3 | freigegeben und gebaut | 01.01.2027 |
 | alle vier Dokumente | 2.2 | freigegeben und gebaut | 01.01.2027 |
 
-Version 2.3 braucht **keine neue Bibliothek**. Mit der Freigabe gelten diese vier Festlegungen:
+Version 2.4 brauchte **keine neue Bibliothek**. Mit der Freigabe gelten diese sechs Festlegungen, der 8x6 ist dabei ausdrücklich bestätigt:
+
+| Festlegung | Grund | Andere Möglichkeit |
+|---|---|---|
+| „Lkw 2x4“ ist der 4x2, „Lkw 6x8“ ist der 8x6 | übliche Schreibweise, beide Angaben waren gleich vertauscht | „6x8“ als 6x6 mit 26 t |
+| Die Lastverlagerung ist für alle Fahrzeuge korrigiert, auch für Pkw | Der frühere Wert war falsch | nur bei Transporter und Lkw. Dann wären die Pkw falsch geblieben |
+| Alle Nutzfahrzeuge sind voll beladen | Die Klassen heißen nach dem Gesamtgewicht, und beladen sind sie am anspruchsvollsten | zusätzlich leere Fahrzeuge in der Liste |
+| Die Antriebsformel eines Lkw ist fest | Sie steht im Namen und hängt an Achsen und Gewicht | Regler für die angetriebenen Achsen |
+| Lkw fahren den Spurwechsel auf einer 2,5-mal so langen Strecke | Für Lkw gibt es keine passende Norm, die Pkw-Strecke ist zu kurz | Spurwechsel für Lkw sperren |
+| Kippen gilt, wenn alle Räder einer Seite 200 ms in der Luft sind | Bei 50 ms gibt es nach der Korrektur Fehlalarme | 50 ms beibehalten |
+
+Zu Version 2.3 gehörten diese vier Festlegungen. Auch sie brauchte keine neue Bibliothek.
 
 | Festlegung | Grund | Andere Möglichkeit |
 |---|---|---|

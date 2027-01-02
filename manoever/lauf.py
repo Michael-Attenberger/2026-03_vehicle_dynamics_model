@@ -5,7 +5,7 @@ from modell.einheiten import zahl_text
 
 class Lauf:
     """Rechnet in kleinen Stücken, damit die Oberfläche flüssig bleibt. Welches Manöver es ist, muss er nicht wissen."""
-    KIPPT = "Auto kippt"
+    KIPPT = "kippt"
 
     def __init__(self, auftrag):
         auftrag.pruefen()
@@ -67,5 +67,5 @@ class Lauf:
         self.grund = self.manoever.grund
         if self.sim.gekippt:
             self.grund = self.KIPPT
-            self.ergebnis = (f"Auto kippt nach {zahl_text(self.sim.t, 1)} s, die Berechnung stoppt hier. "
-                             f"{self.ergebnis}")
+            self.ergebnis = (f"{self.manoever.satzanfang} kippt nach {zahl_text(self.sim.t, 1)} s, die Berechnung stoppt "
+                             f"hier. {self.ergebnis}")

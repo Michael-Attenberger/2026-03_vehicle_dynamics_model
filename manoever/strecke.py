@@ -1,4 +1,4 @@
-"""Strecken: Gassen und Pylonen, und die Prüfung, ob das Auto sie berührt."""
+"""Strecken: Gassen und Pylonen, und die Prüfung, ob das Fahrzeug sie berührt."""
 from math import cos, pi, sin
 
 import numpy as np
@@ -63,16 +63,19 @@ class Strecke:
 
 
 class Spurwechselstrecke(Strecke):
-    """Doppelter Spurwechsel in Anlehnung an ISO 3888-2: drei Gassen, passend zur Fahrzeugbreite."""
-    GASSEN_X = ((0.0, 12.0), (25.5, 36.5), (49.0, 61.0))     # Anfang und Ende der Gassen in m
-    ENDE = 61.0
+    """Doppelter Spurwechsel in Anlehnung an ISO 3888-2: drei Gassen, passend zur Fahrzeugbreite.
 
-    def __init__(self, breite):
+    Für Lkw gilt die Norm nicht. Für sie sind alle Längen um den Längenfaktor größer (Entscheidung E31)."""
+    GASSEN_X = ((0.0, 12.0), (25.5, 36.5), (49.0, 61.0))     # Anfang und Ende der Gassen in m
+
+    def __init__(self, breite, laengenfaktor=1.0):
+        self.laengenfaktor = laengenfaktor
+        orte = [(x0 * laengenfaktor, x1 * laengenfaktor) for x0, x1 in self.GASSEN_X]
+        self.ende = orte[-1][1]
         ein, mitte, aus = 1.1 * breite + 0.25, breite + 1.0, max(3.0, 1.3 * breite + 0.25)
         self.versatz = ein / 2 + 1.0 + mitte / 2
         # Je Gasse: Anfang, Ende, Mitte, Breite
-        self.gassen = [(*self.GASSEN_X[0], 0.0, ein), (*self.GASSEN_X[1], self.versatz, mitte),
-                       (*self.GASSEN_X[2], 0.0, aus)]
+        self.gassen = [(*ort, lage, weite) for ort, lage, weite in zip(orte, (0.0, self.versatz, 0.0), (ein, mitte, aus))]
         super().__init__([(x, mitte + seite * (weite / 2 + self.PYLONEN_RADIUS))
                           for x0, x1, mitte, weite in self.gassen for x in np.linspace(x0, x1, 5) for seite in (1, -1)],
                          [(x0, mitte + seite * weite / 2, x1, mitte + seite * weite / 2)
@@ -82,9 +85,10 @@ class Spurwechselstrecke(Strecke):
         """Ideallinie: seitliche Lage, Steigung und Krümmung.
 
         Die beiden Bögen beginnen etwas vor dem Ende der Gasse und enden etwas nach dem
-        Beginn der nächsten. `frueh` ist dieser Vorlauf an der Einfahrt in m."""
-        for x0, x1, unten, oben in ((12.0 - frueh, 25.5 + 3.0, 0.0, self.versatz),
-                                    (36.5 - 2.4, 49.0 + 2.0, self.versatz, 0.0)):
+        Beginn der nächsten. `frueh` ist dieser Vorlauf an der Einfahrt in m, gemessen auf der kurzen Strecke."""
+        f = self.laengenfaktor
+        for x0, x1, unten, oben in (((12.0 - frueh) * f, (25.5 + 3.0) * f, 0.0, self.versatz),
+                                    ((36.5 - 2.4) * f, (49.0 + 2.0) * f, self.versatz, 0.0)):
             if x < x0:
                 return unten, 0.0, 0.0
             if x < x1:

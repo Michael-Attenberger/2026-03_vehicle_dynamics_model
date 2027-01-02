@@ -2,7 +2,7 @@
 from PySide6.QtCore import Property, QEvent, QObject, QTimer, QUrl, Signal, Slot
 from PySide6.QtGui import QKeySequence
 
-from steuerung import MESSGROESSEN, Gestaltung
+from steuerung import Gestaltung
 from szene import DiagrammBruecke
 
 
@@ -219,7 +219,9 @@ class FluentBruecke(QObject):
                  "schritt": g.schritt, "stellen": g.stellen} for k, g in groessen.items()]
 
     def _antrieb(self):
-        return self._st.einstellungen.antriebe.index(self._st.einstellungen.regler["antrieb"])
+        """Nummer der Antriebsart, -1 wenn sie beim gewählten Fahrzeug fest ist."""
+        antrieb = self._st.einstellungen.regler.get("antrieb")
+        return self._st.einstellungen.antriebe.index(antrieb) if antrieb else -1
 
     def _tempo(self):
         """Nummer des Eintrags, der am besten zum Tempo passt."""
@@ -229,13 +231,16 @@ class FluentBruecke(QObject):
         text = self._st.fahrten.text(welche)
         return text._asdict() if text else {}
 
+    def _messgroessen(self):
+        return [{"name": name, "text": text} for name, text in self._st.fahrten.messgroessen.items()]
+
     def _kameras(self):
         anzeige = self._st.anzeige
         return [{"nummer": n, "frei": anzeige.ist_frei(i)} for i, n in enumerate(anzeige.gezeigt)]
 
     fahrzeuge = Property("QStringList", lambda s: s._st.einstellungen.fahrzeuge, notify=einstellungGeaendert)
     fahrzeug = Property(str, lambda s: s._st.einstellungen.fahrzeug, notify=einstellungGeaendert)
-    reglerListe = Property("QVariantList", lambda s: s._liste(s._st.einstellungen.reglerListe), constant=True)
+    reglerListe = Property("QVariantList", lambda s: s._liste(s._st.einstellungen.reglerListe), notify=manoeverGeaendert)
     reglerWerte = Property("QVariantMap", lambda s: s._st.einstellungen.regler, notify=einstellungGeaendert)
     antriebe = Property("QStringList", lambda s: list(Gestaltung.ANTRIEBSNAMEN.values()), constant=True)
     antrieb = Property(int, lambda s: s._antrieb(), notify=einstellungGeaendert)
@@ -249,6 +254,7 @@ class FluentBruecke(QObject):
                               notify=manoeverGeaendert)
     parameterWerte = Property("QVariantMap", lambda s: s._st.einstellungen.parameter, notify=einstellungGeaendert)
     hatAbs = Property(bool, lambda s: s._st.einstellungen.art.hat_abs, notify=manoeverGeaendert)
+    textWinkel = Property(str, lambda s: s._st.einstellungen.textWinkel, notify=manoeverGeaendert)
     absAn = Property(bool, lambda s: s._st.einstellungen.abs_an, notify=einstellungGeaendert)
     lenkradAuto = Property(bool, lambda s: s._st.einstellungen.lenkrad_auto, notify=einstellungGeaendert)
 
@@ -283,6 +289,6 @@ class FluentBruecke(QObject):
     verstaerkung = Property(int, lambda s: s._st.anzeige.verstaerkung, notify=anzeigeGeaendert)
     verstaerkungen = Property("QStringList", lambda s: [name for _, name in Gestaltung.VERSTAERKUNGEN], constant=True)
 
-    messgroessen = Property("QStringList", lambda s: list(MESSGROESSEN), constant=True)
+    messgroessen = Property("QVariantList", _messgroessen, notify=fahrtGeaendert)
     tipps = Property("QVariantMap", lambda s: dict(Gestaltung.TIPPS), constant=True)
     hilfetext = Property(str, lambda s: Gestaltung.hilfetext(), constant=True)

@@ -1,7 +1,7 @@
 """Freies Fahren: Tasten werden zu Lenkrad, Gas und Bremse."""
 from math import radians
 
-from modell import Eingaben, Lenkung, Simulation, Startzustand
+from modell import Eingaben, Simulation, Startzustand
 from modell.einheiten import zahl_text
 
 from .manoever import Manoever
@@ -52,9 +52,10 @@ class Tasten:
 
     def eingaben(self, sim):
         fz, gedrueckt = sim.fahrzeug, self._gedrueckt
-        # Bei hohem Tempo weniger Lenkwinkel, sonst wäre das Auto mit Tasten nicht zu fahren
-        grenze = (min(Lenkung.GROESSTER_WINKEL, fz.radstand * 14 / max(1.0, sim.tempo) ** 2 + radians(4))
-                  * fz.lenkuebersetzung)
+        art = fz.art
+        # Bei hohem Tempo weniger Lenkwinkel, sonst wäre das Fahrzeug mit Tasten nicht zu fahren
+        grenze = (min(art.lenkwinkel, fz.wirksamer_radstand * art.querbeschleunigung / max(1.0, sim.tempo) ** 2
+                      + art.lenkzugabe) * fz.lenkuebersetzung)
         richtung = ("links" in gedrueckt) - ("rechts" in gedrueckt)
         if richtung:
             rate = self.LENKEN if richtung * self._lenkrad >= 0 else self.LENKEN + self.ZURUECK

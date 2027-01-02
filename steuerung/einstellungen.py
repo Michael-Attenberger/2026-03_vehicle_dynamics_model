@@ -3,6 +3,7 @@ from math import isfinite
 
 from manoever import Auftrag, Manoeverkatalog
 from modell import Fahrbahn, Fahrzeug, Fahrzeugkatalog
+from modell.einheiten import zahl_text
 
 
 class Einstellungen:
@@ -16,7 +17,7 @@ class Einstellungen:
         self.links = self.rechts = "trocken"
         self.abs_an = self.lenkrad_auto = True
         self.art = next(a for a in self._arten if a.schluessel == "spurwechsel")
-        self._parameter = {a.schluessel: {k: float(g.startwert) for k, g in a.stellgroessen.items()} for a in self._arten}
+        self._parameter = {}                 # (Fahrzeugart, Manöver) -> Werte. Jede Fahrzeugart merkt sich ihre eigenen.
         self.fahrzeug = self._basis = ""
         self._regler = {}
         self.setzeFahrzeug("Limousine")
@@ -51,21 +52,38 @@ class Einstellungen:
 
     @property
     def reglerListe(self):
-        """Schlüssel -> Stellgroesse aller Regler. Welche das gewählte Fahrzeug hat, steht in `regler`."""
-        return Fahrzeug.REGLER
+        """Schlüssel -> Stellgroesse der Regler, die das gewählte Fahrzeug hat, mit seinen Grenzen."""
+        return {k: g for k, g in self._original.stellgroessen.items() if k != "antrieb"}
 
     @property
     def parameterListe(self):
-        """Schlüssel -> Stellgroesse des gewählten Manövers."""
-        return self.art.stellgroessen
+        """Schlüssel -> Stellgroesse des gewählten Manövers, mit den Grenzen des gewählten Fahrzeugs."""
+        return self.art.groessen_fuer(self._original)
 
     @property
     def regler(self):
+        """Reglerstellung. Bei Lkw fehlt „antrieb“, denn dort gehören die angetriebenen Achsen fest zum Fahrzeug."""
         return dict(self._regler)
 
     @property
     def parameter(self):
-        return dict(self._parameter[self.art.schluessel])
+        return dict(self._werte)
+
+    @property
+    def textWinkel(self):
+        """Beschriftung des Schalters für den vorgeschlagenen Lenkradwinkel."""
+        return f"Winkel für {zahl_text(self._original.art.lenksprung, 0)} m/s² berechnen"
+
+    @property
+    def _original(self):
+        """Das gewählte Fahrzeug, bevor Regler verstellt wurden."""
+        return self._fahrzeuge.hole(self._basis)
+
+    @property
+    def _werte(self):
+        """Werte des gewählten Manövers für diese Fahrzeugart, am Anfang die Startwerte."""
+        fahrzeug = self._original
+        return self._parameter.setdefault((fahrzeug.art.name, self.art.schluessel), self.art.startwerte(fahrzeug))
 
     # --- Fahrzeug und Regler ---
     def setzeFahrzeug(self, name):
@@ -75,8 +93,9 @@ class Einstellungen:
             self._basis, regler = name, {}
         else:
             return
-        self._regler = self._fahrzeuge.hole(self._basis).reglerwerte | regler
+        self._regler = self._original.reglerwerte | regler
         self.fahrzeug = name
+        self._geaendert.ausloesen("manoever")        # andere Regler und andere Grenzen
         self._nachfuehren()
 
     @staticmethod
@@ -99,9 +118,11 @@ class Einstellungen:
 
     def setzeRegler(self, schluessel, text):
         """Übernimmt einen Wert aus Regler oder Eingabefeld. Ergebnis: War er erlaubt?"""
-        if schluessel == "antrieb":
-            return self._uebernehmen(Fahrzeug.ANTRIEB, self._regler, schluessel, text)
-        return self._uebernehmen(Fahrzeug.REGLER[schluessel], self._regler, schluessel, self._zahl(text))
+        vorhanden = self._original.stellgroessen
+        if schluessel not in vorhanden:
+            return False                             # den Regler hat dieses Fahrzeug nicht
+        wert = text if schluessel == "antrieb" else self._zahl(text)
+        return self._uebernehmen(vorhanden[schluessel], self._regler, schluessel, wert)
 
     def setzeAusgangswerte(self):
         """Stellt alle Regler auf die Werte des gewählten Fahrzeugs."""
@@ -141,8 +162,7 @@ class Einstellungen:
         """Übernimmt Tempo, Radius oder Lenkradwinkel. Ergebnis: War der Wert erlaubt?"""
         if schluessel == "lenkrad":
             self.lenkrad_auto = False
-        return self._uebernehmen(self.art.stellgroessen[schluessel], self._parameter[self.art.schluessel], schluessel,
-                                 self._zahl(text))
+        return self._uebernehmen(self.parameterListe[schluessel], self._werte, schluessel, self._zahl(text))
 
     def setzeAbs(self, an):
         self.abs_an = bool(an)
@@ -156,8 +176,8 @@ class Einstellungen:
     def _nachfuehren(self):
         """Nach jeder Änderung: Vorschlag des Manövers übernehmen, zum Beispiel den Lenkradwinkel für 4 m/s²."""
         if self.lenkrad_auto and "lenkrad" in self.art.stellgroessen:
-            werte = self._parameter[self.art.schluessel]
-            werte.update(self.art.vorschlag(self._fahrzeuge.hole(self._basis).mit_reglern(self._regler), werte))
+            werte = self._werte
+            werte.update(self.art.vorschlag(self._original.mit_reglern(self._regler), werte))
         self._geaendert.ausloesen("einstellung")
 
     # --- Auftrag ---
@@ -170,9 +190,9 @@ class Einstellungen:
         """Stellt alles so ein wie in einem geladenen Auftrag."""
         self._basis = auftrag.fahrzeug
         self.fahrzeug = auftrag.bezeichnung if auftrag.bezeichnung in self._eigene else auftrag.fahrzeug
-        self._regler = self._fahrzeuge.hole(auftrag.fahrzeug).reglerwerte | auftrag.regler
+        self._regler = self._original.reglerwerte | auftrag.regler
         self.links, self.rechts, self.abs_an = auftrag.links, auftrag.rechts, auftrag.abs_an
         self.art, self.lenkrad_auto = auftrag.art, False
-        self._parameter[auftrag.manoever] = dict(auftrag.parameter)
+        self._werte.update(auftrag.parameter)
         self._geaendert.ausloesen("manoever")
         self._geaendert.ausloesen("einstellung")

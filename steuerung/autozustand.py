@@ -1,7 +1,6 @@
 """AutoZustand: ein Auto zum gezeigten Zeitpunkt."""
 from math import degrees
 
-from modell import Aufzeichnung
 from modell.einheiten import schwimmwinkel, tempo_kmh
 
 from .bildzustand import Autolage
@@ -18,6 +17,7 @@ class AutoZustand:
         self._zeile = self._tafel = None
         self.x = self.y = self.z = self.wank = self.nick = self.gier = self.gier_weich = 0.0
         self.zuschauerplatz = (0.0, -12.0)
+        self.bildmass = (4.7, 1.7)       # Länge und Höhe in m, die ins Bild passen müssen, auch die von Fahrt B
         self.lage = None                 # Autolage für die 3D-Szene
 
     @property
@@ -35,13 +35,13 @@ class AutoZustand:
         """Stellt das Auto auf die Lage zu dieser Zeit."""
         if self.lauf is None:
             return
-        self._zeile = self.lauf.aufzeichnung.zeile_bei(zeit)
-        w, fz = Aufzeichnung.als_woerter(self._zeile), self.fahrzeug
+        aufzeichnung, fz = self.lauf.aufzeichnung, self.fahrzeug
+        self._zeile = aufzeichnung.zeile_bei(zeit)
+        w = aufzeichnung.als_woerter(self._zeile)
         self.x, self.y, self.z = w["x"], w["y"], w["z"]
         self.wank, self.nick, self.gier = degrees(w["wank"]), degrees(w["nick"]), degrees(w["gier"])
         self.gier_weich = degrees(w["gier_kamera"])
-        a, b, s = fz.sp_laengs, fz.sp_laengs - fz.radstand, fz.spurweite / 2
-        raeder = zip(((a, s), (a, -s), (b, s), (b, -s)), w["hub"], w["drehung"], w["last"], w["laengs"], w["seite"], w["lage"])
+        raeder = zip(fz.radorte, w["hub"], w["drehung"], w["last"], w["laengs"], w["seite"], w["lage"])
         self.lage = Autolage(
             (self.x, self.y, self.z, self.wank, self.nick, self.gier, degrees(w["lenkrad"]) / fz.lenkuebersetzung,
              float(tempo_kmh(w["u"], w["v"])), schwimmwinkel(w["u"], w["v"])),
@@ -52,4 +52,4 @@ class AutoZustand:
     @property
     def messwerte(self):
         """Aufzeichnung mit genau der gezeigten Zeile, für die Legenden der Diagramme. None = kein Auto."""
-        return None if self._zeile is None else Aufzeichnung.aus_zeilen([self._zeile])
+        return None if self._zeile is None else self.lauf.aufzeichnung.mit_zeilen([self._zeile])

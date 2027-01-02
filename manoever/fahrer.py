@@ -14,9 +14,10 @@ class Fahrer(ABC):
 class Spurwechselfahrer(Fahrer):
     """Lenkt nach der Krümmung der Solllinie kurz voraus und korrigiert Abstand und Richtung.
 
-    Die Zahlen stammen aus einer Suche mit Limousine und SUV bei 30 bis 60 km/h. Ziel war der größte
-    Abstand zu den Pylonen."""
-    VORHALT = 0.14               # in s
+    Sieben Zahlen aus der `Fahrzeugart` sagen, wie: Vorhalt in s. Vorlauf an der Einfahrt in m bei langsamer Fahrt,
+    sein Anstieg mit dem Tempo und sein größter Wert. Stärke der Korrektur nach Abstand und nach Richtung. Tempo in
+    m/s, ab dem die Korrektur schwächer wird. Die Zahlen stammen aus einer Suche mit mehreren Fahrzeugen jeder Art.
+    Ziel war der größte Abstand zu den Pylonen."""
 
     def __init__(self, strecke):
         self._strecke = strecke
@@ -26,12 +27,12 @@ class Spurwechselfahrer(Fahrer):
         cg, sg = cos(gier), sin(gier)
         vx, vy = u * cg - v * sg, u * sg + v * cg
         u = max(3.0, u)
-        frueh = min(2.7, max(1.6, 1.6 + (u - 8.3) / 4.2 * 1.1))
+        vorhalt, vorlauf, anstieg, laengster, nach_lage, nach_richtung, schwaecher_ab = fz.art.fahrer
+        frueh = min(laengster, max(vorlauf, vorlauf + (u - 8.3) / 4.2 * anstieg))
         lage, steigung, _ = self._strecke.solllinie(sim.x, frueh)
-        kruemmung = self._strecke.solllinie(sim.x + self.VORHALT * vx, frueh)[2]
-        schwaecher = min(1.0, 14 / u)
-        winkel = ((fz.radstand + fz.eigenlenkgradient * u * u) * kruemmung
-                  + schwaecher * (0.07 * (lage - sim.y) + 0.84 * (atan(steigung) - atan2(vy, max(vx, 0.1)))))
+        kruemmung = self._strecke.solllinie(sim.x + vorhalt * vx, frueh)[2]
+        winkel = ((fz.wirksamer_radstand + fz.eigenlenkgradient * u * u) * kruemmung + min(1.0, schwaecher_ab / u)
+                  * (nach_lage * (lage - sim.y) + nach_richtung * (atan(steigung) - atan2(vy, max(vx, 0.1)))))
         return winkel * fz.lenkuebersetzung
 
 
@@ -50,7 +51,7 @@ class Kreisfahrer(Fahrer):
         # So weit läge der vorausberechnete Punkt auch bei perfekter Fahrt außerhalb des Kreises
         erwartet = hypot(radius, self.VORAUSSCHAU * tempo) - radius
         aussen = hypot(x, y - radius) - radius - erwartet
-        grund = fz.radstand / radius + fz.eigenlenkgradient * tempo ** 2 / radius
+        grund = fz.wirksamer_radstand / radius + fz.eigenlenkgradient * tempo ** 2 / radius
         return (grund + 0.05 * aussen - 0.15 * (sim.gierrate - tempo / radius)) * fz.lenkuebersetzung
 
     def abstand(self, sim):

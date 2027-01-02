@@ -2,7 +2,7 @@
 
 1. Links **Fahrzeug**, **Fahrbahn** und **Manöver** wählen.
 2. **Fahrt A berechnen** klicken. Die Fahrt startet danach von selbst.
-3. Zum Vergleichen etwas ändern, zum Beispiel die Fahrbahn, und **Fahrt B berechnen** klicken. Fahrt B erscheint als durchsichtiges, orangefarbenes Auto und als gestrichelte Linie.
+3. Zum Vergleichen etwas ändern, zum Beispiel die Fahrbahn, und **Fahrt B berechnen** klicken. Fahrt B erscheint als durchsichtiges, orangefarbenes Fahrzeug und als gestrichelte Linie.
 4. Oben rechts Bild, Video, Diagramme oder Messwerte speichern.
 
 ## Bedienung
@@ -30,8 +30,21 @@ Pfeiltasten oder W, A, S, D lenken, geben Gas und bremsen. Die Leertaste ist die
 
 Drei Fahrzeuge haben einen Elektromotor und eine Batterie. Ihr Name endet auf BEV. Die Batterie macht sie schwerer und senkt den Schwerpunkt. Nimmt man das Gas weg, bremst der Motor das Auto und lädt dabei die Batterie. Wie stark, stellt der Regler **Rekuperation** in den Fahrzeugdaten ein. Bei 0 rollt das Auto frei.
 
+## Transporter und Lkw
+
+Zehn Fahrzeuge sind Nutzfahrzeuge, vom Kleintransporter mit 3,5 t bis zum Lkw mit 32 t. Alle sind voll beladen.
+
+- **Bezeichnung:** Die erste Zahl nennt alle Räder, die zweite die angetriebenen. Ein 6x4 hat sechs Räder, vier davon treiben an. Zwillingsreifen zählen als ein Rad.
+- **Regler:** Jede Fahrzeugart hat eigene Grenzen und Startwerte. „Vorn“ meint alle gelenkten Achsen, „hinten“ alle übrigen. Beim Lkw stehen die angetriebenen Achsen fest.
+- **Räder:** Bei zwei Achsen heißen sie VL, VR, HL und HR (vorn links bis hinten rechts). Ab drei Achsen zählt die Achse: 1L ist die erste Achse links, 3R die dritte rechts. Die Diagramme haben dann je einen Eintrag für Achse 1 und 2 und für Achse 3 und 4.
+- **Kraftpfeile:** Ein Lkw-Rad trägt etwa zehnmal so viel wie ein Pkw-Rad. Der Maßstab richtet sich nach dem schwersten Fahrzeug im Bild und steht in der Legende.
+- **Tempo:** Ein Begrenzer hält Lkw bei höchstens 90 km/h.
+- **Spurwechsel:** Lkw fahren eine 2,5-mal so lange Strecke. Mit einem Pkw oder Transporter lässt sich diese Fahrt deshalb nicht vergleichen.
+- **Kippen:** Der Schwerpunkt liegt hoch. In schnellen Kurven kippt ein Lkw, bevor er rutscht. Meist hebt zuerst das innere Antriebsrad ab.
+
 ## Fachbegriffe
 
+- **Achslast:** So viel Gewicht trägt eine Achse, also beide Räder zusammen.
 - **Gieren:** Das Auto dreht sich um die Hochachse, also nach links oder rechts.
 - **Wanken:** Das Auto neigt sich zur Seite. In der Linkskurve neigt es sich nach rechts.
 - **Nicken:** Das Auto neigt sich nach vorn oder hinten. Beim Bremsen sinkt die Front.
@@ -54,12 +67,13 @@ Drei Fahrzeuge haben einen Elektromotor und eine Batterie. Ihr Name endet auf BE
 
 ## Grenzen des Modells
 
-- Die Fahrzeuge haben **typische Werte**. Sie entsprechen keinem bestimmten Auto. Das Programm eignet sich nicht für Gutachten.
+- Die Fahrzeuge haben **typische Werte**. Sie entsprechen keinem bestimmten Auto oder Lkw. Das Programm eignet sich nicht für Gutachten.
 - Es gibt **kein ESP**. Moderne Autos bleiben in vielen Situationen stabiler als das Modell.
 - Die Automatik mit ihren Gängen bestimmt nur die **angezeigte Drehzahl**. Die Antriebskraft hängt allein von Gas und Tempo ab, auch beim Schalten.
 - Beschleunigung und Verbrauch der Elektroautos sind Richtwerte. Heizung, Wetter und Alter der Batterie fehlen.
 - Beim Spurwechsel rollt das Auto ohne Gas. Elektroautos werden dabei langsamer. Unter etwa 40 km/h bleiben sie vor dem Ende der Strecke stehen.
+- Beim Lkw ist der Rahmen steif, und die Ladung verrutscht nicht. Ein echter Lkw kippt meist etwas früher.
 - Das ABS ist vereinfacht und regelt besser als viele echte Systeme.
 - Schnee und Eis ändern nur den Reibwert. Winterreifen verhalten sich anders.
-- Das Umkippen selbst wird nicht berechnet. Bei „Auto kippt“ stoppt die Fahrt.
+- Das Umkippen selbst wird nicht berechnet. Sobald das Fahrzeug kippt, stoppt die Fahrt.
 - Unter etwa 4 km/h sind die Reifenkräfte ungenau.

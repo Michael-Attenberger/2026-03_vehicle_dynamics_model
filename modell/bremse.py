@@ -19,23 +19,26 @@ class AbsRegler:
     """Vereinfachter Schlupfregler: hält das Rad knapp unter dem Schlupf mit der größten Bremskraft."""
     ENDE = 4 / 3.6              # darunter ist das ABS aus, in m/s
 
+    def __init__(self, verstaerkung):
+        """So stark greift der Regler ein, in Nm je Einheit Schlupf bei einem Rad mit 0,32 m Radius."""
+        self._verstaerkung = verstaerkung
+
     def begrenze(self, moment, lage):
         """Bremsmoment in Nm, bei dem das Rad nicht blockiert. Was der Motor schon bremst, zählt mit."""
         reifen, radius = lage.rad.reifen, lage.rad.radius
         ziel = 0.75 * reifen.bester_schlupf(lage.last, lage.faktor)
-        erlaubt = -lage.laengskraft * radius + 1.5e4 * radius / 0.32 * (lage.schlupf + ziel) * lage.last / reifen.nennlast
+        erlaubt = (-lage.laengskraft * radius
+                   + self._verstaerkung * radius / 0.32 * (lage.schlupf + ziel) * lage.last / reifen.nennlast)
         return min(moment, max(0.0, erlaubt + min(0.0, lage.antrieb)))
 
 
 class Bremse:
-    """Baut den Druck in 0,15 s auf und verteilt die Kraft 70 % vorn, 30 % hinten."""
-    KRAFT = 1.5                 # größte Bremskraft in Vielfachen des Gewichts
-    VORN = 0.70
-    AUFBAU = 0.15               # Zeit bis zur vollen Bremskraft in s
+    """Baut den Druck langsam auf und verteilt die Kraft auf die Achsen. Die Zahlen stehen in der `Fahrzeugart`."""
 
     def __init__(self, fahrzeug, schritt, regler=None):
-        self._groesstes = (fahrzeug.masse, fahrzeug.radradius)
-        self._aufbau = schritt / self.AUFBAU
+        self._anteile = tuple(teil / 2 for teil in fahrzeug.bremsanteile for _ in ("links", "rechts"))
+        self._groesstes = (fahrzeug.masse, fahrzeug.radradius, fahrzeug.art.bremskraft)
+        self._aufbau = schritt / fahrzeug.art.bremsaufbau
         self._regler = regler
         self.pedal = 0.0        # wirksame Bremse von 0 bis 1
 
@@ -47,12 +50,12 @@ class Bremse:
         """Bremsmoment je Rad mit dem Vorzeichen der Drehung in Nm und je Rad, ob es fest steht.
 
         Das Vorzeichen gilt für den ganzen Schritt. Dreht das Rad durch null, bleibt es stehen."""
-        masse, radius = self._groesstes
-        gesamt = self.pedal * self.KRAFT * masse * G * radius
+        masse, radius, kraft = self._groesstes
+        gesamt = self.pedal * kraft * masse * G * radius
         regeln = self._regler is not None and tempo > AbsRegler.ENDE
         momente, fest = [], []
-        for lage in raeder:
-            m = gesamt * (self.VORN if lage.rad.gelenkt else 1 - self.VORN) / 2
+        for lage, anteil in zip(raeder, self._anteile):
+            m = gesamt * anteil
             if regeln and m > 0:
                 m = self._regler.begrenze(m, lage)
             angriff = lage.antrieb - lage.laengskraft * radius

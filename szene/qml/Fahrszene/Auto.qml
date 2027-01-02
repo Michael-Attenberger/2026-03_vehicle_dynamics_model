@@ -31,42 +31,34 @@ Node {
             id: aufbau
             eulerRotation.x: auto.w[3] * auto.verstaerkung
             readonly property real sp: auto.masse.schwerpunkt ?? 0.5
-            Model {
-                geometry: Karosserie { auto: auto.zustand; teil: "blech" }
-                materials: Stoff { baseColor: auto.lack; roughness: 0.32; metalness: 0.15; clearcoatAmount: 0.6 }
+            // Jeder Teil ist entweder Pkw oder Nutzfahrzeug, das andere Netz bleibt leer
+            component Teil: Node {
+                id: stueck
+                property string teil
+                property Material stoff
+                readonly property QtObject wagen: auto.zustand
+                Model { geometry: Karosserie { auto: stueck.wagen; teil: stueck.teil } materials: stueck.stoff }
+                Model { geometry: Nutzfahrzeug { auto: stueck.wagen; teil: stueck.teil } materials: stueck.stoff }
             }
-            Model {
-                geometry: Karosserie { auto: auto.zustand; teil: "glas" }
-                materials: Stoff { baseColor: "#1b242e"; roughness: 0.12 }
+            Teil { teil: "blech"; stoff: Stoff { baseColor: auto.lack; roughness: 0.32; metalness: 0.15; clearcoatAmount: 0.6 } }
+            Teil { teil: "glas"; stoff: Stoff { baseColor: "#1b242e"; roughness: 0.12 } }
+            Teil {
+                teil: "dach"
+                stoff: Stoff { baseColor: auto.lack; roughness: 0.32; metalness: 0.15; cullMode: PrincipledMaterial.NoCulling }
             }
-            Model {
-                geometry: Karosserie { auto: auto.zustand; teil: "dach" }
-                materials: Stoff { baseColor: auto.lack; roughness: 0.32; metalness: 0.15; cullMode: PrincipledMaterial.NoCulling }
-            }
-            Model {
-                visible: !auto.durchsichtig
-                geometry: Karosserie { auto: auto.zustand; teil: "innen" }
-                materials: Stoff { baseColor: "#23272d"; roughness: 0.9 }
-            }
-            // Dunkler Unterboden zwischen den Rädern
-            Model {
-                source: "#Cube"
-                x: auto.masse.mitte ?? 0; z: 0.42 - aufbau.sp
-                scale: Qt.vector3d((auto.masse.laenge ?? 4) * 0.86 / 100, (auto.masse.breite ?? 1.8) * 0.62 / 100, 0.42 / 100)
-                materials: Stoff { baseColor: "#17191c"; roughness: 1 }
-            }
+            Teil { teil: "innen"; visible: !auto.durchsichtig; stoff: Stoff { baseColor: "#23272d"; roughness: 0.9 } }
+            Teil { teil: "aufbau"; stoff: Stoff { baseColor: Qt.tint(auto.lack, "#73ffffff"); roughness: 0.5 } }
+            Teil { teil: "rahmen"; stoff: Stoff { baseColor: "#17191c"; roughness: 1 } }
             // Leuchten vorn und hinten, damit die Fahrtrichtung klar ist
             Repeater3D {
-                model: [[1, 1], [1, -1], [-1, 1], [-1, -1]]
+                model: auto.masse.leuchten
                 Model {
                     required property var modelData
-                    readonly property bool vorn: modelData[0] > 0
-                    readonly property real hoch: auto.masse.form === "suv" ? 0.86 : 0.66
+                    required property int index
+                    readonly property bool vorn: index < 2
                     source: "#Cube"
-                    x: vorn ? (auto.masse.vorn ?? 2) - 0.17 : (auto.masse.vorn ?? 2) - (auto.masse.laenge ?? 4) + 0.03
-                    y: modelData[1] * (auto.masse.breite ?? 1.8) * (vorn ? 0.32 : 0.36)
-                    z: hoch + (vorn ? 0 : 0.08) - aufbau.sp
-                    scale: Qt.vector3d(vorn ? 0.0022 : 0.0010, 0.0030, 0.0011)
+                    x: modelData[0]; y: modelData[1]; z: modelData[2] - aufbau.sp
+                    scale: Qt.vector3d(modelData[3] / 100, modelData[4] / 100, modelData[5] / 100)
                     materials: Stoff {
                         baseColor: vorn ? "#f6f8ff" : "#c01818"
                         emissiveFactor: vorn ? Qt.vector3d(0.7, 0.7, 0.7) : Qt.vector3d(0.35, 0.02, 0.02)
@@ -75,11 +67,13 @@ Node {
             }
             // Lenkrad, dreht sich mit dem Lenkradwinkel
             Node {
+                readonly property var ort: auto.masse.lenkrad ?? [0, 0, 1, 1]
                 visible: !auto.durchsichtig
-                x: (auto.masse.mitte ?? 0) + 0.42; y: 0.37; z: (auto.masse.form === "suv" ? 1.18 : 0.98) - aufbau.sp
+                x: ort[0]; y: ort[1]; z: ort[2] - aufbau.sp
+                scale: Qt.vector3d(ort[3], ort[3], ort[3])
                 eulerRotation.y: -68
                 Node {
-                    eulerRotation.z: auto.w[6] * 15.5
+                    eulerRotation.z: auto.w[6] * (auto.masse.lenkuebersetzung ?? 15.5)
                     Repeater3D {
                         model: 20
                         Model {
@@ -103,25 +97,34 @@ Node {
 
     // Räder: lenken, drehen und federn unabhängig vom Aufbau
     Repeater3D {
-        model: 4
+        model: auto.masse.raeder
         Node {
             id: rad
             required property int index
-            readonly property var r: auto.zustand.raeder[index]
+            required property var modelData
+            readonly property var r: auto.zustand.raeder[index] ?? [0, 0, 0, 0, 0, 0, 0, 0]
             readonly property real radius: auto.masse.radradius ?? 0.32
+            readonly property real reifen: auto.masse.reifenbreite ?? 0.21
+            readonly property real abstand: modelData.zwilling ? reifen + 0.035 : 0       // zwischen den beiden Reifen
+            readonly property real breite: abstand + reifen
             readonly property int lage: r[7]
             x: r[0]; y: r[1]; z: radius + r[2]
-            eulerRotation.z: index < 2 ? auto.w[6] : 0
+            eulerRotation.z: modelData.lenkt * auto.w[6]
             Node {
                 eulerRotation.y: rad.r[3]
-                Model {
-                    source: "#Cylinder"
-                    scale: Qt.vector3d(rad.radius * 2 / 100, 0.21 / 100, rad.radius * 2 / 100)
-                    materials: Stoff { baseColor: "#1a1b1d"; roughness: 0.95 }
+                Repeater3D {
+                    model: rad.modelData.zwilling ? [-0.5, 0.5] : [0]
+                    Model {
+                        required property real modelData
+                        source: "#Cylinder"
+                        y: modelData * rad.abstand
+                        scale: Qt.vector3d(rad.radius * 2 / 100, rad.reifen / 100, rad.radius * 2 / 100)
+                        materials: Stoff { baseColor: "#1a1b1d"; roughness: 0.95 }
+                    }
                 }
                 Model {
                     source: "#Cylinder"
-                    scale: Qt.vector3d(rad.radius * 1.30 / 100, 0.222 / 100, rad.radius * 1.30 / 100)
+                    scale: Qt.vector3d(rad.radius * 1.30 / 100, (rad.breite + 0.012) / 100, rad.radius * 1.30 / 100)
                     materials: Stoff {
                         baseColor: rad.lage === 1 ? "#e02020" : rad.lage === 2 ? "#ff9d00" : "#b9bec5"
                         roughness: 0.35; metalness: rad.lage ? 0 : 0.5
@@ -135,7 +138,7 @@ Node {
                         Model {
                             source: "#Cube"
                             x: rad.radius * 0.40
-                            scale: Qt.vector3d(rad.radius * 0.34 / 100, 0.228 / 100, rad.radius * 0.17 / 100)
+                            scale: Qt.vector3d(rad.radius * 0.34 / 100, (rad.breite + 0.018) / 100, rad.radius * 0.17 / 100)
                             materials: Stoff { baseColor: "#33373c" }
                         }
                     }

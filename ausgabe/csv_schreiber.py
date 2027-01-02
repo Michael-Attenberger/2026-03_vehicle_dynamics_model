@@ -3,7 +3,6 @@ import csv
 
 import numpy as np
 
-from modell import Rad
 from modell.einheiten import kilowattstunden, schlupf_prozent, schwimmwinkel, tempo_kmh, umdrehungen, zahl_text
 
 
@@ -40,7 +39,7 @@ class CsvSchreiber:
                 ("Schräglaufwinkel {} [Grad]", grad(np.arctan(a.je_rad("schraeg"))), 4),
                 ("Drehzahl {} [1/min]", umdrehungen(a.je_rad("drehzahl")), 2),
                 ("Federweg {} [mm]", 1e3 * a.je_rad("federweg"), 3)):
-            liste += [(name.format(rad), tabelle[:, i], stellen) for i, rad in enumerate(Rad.NAMEN)]
+            liste += [(name.format(rad), tabelle[:, i], stellen) for i, rad in enumerate(a.radnamen)]
         # Neues steht immer rechts, damit vorhandene Auswertungen weiter passen
         return liste + [
             ("Strecke [m]", d("weg"), 3), ("Motordrehzahl [1/min]", umdrehungen(d("motordrehzahl")), 1),

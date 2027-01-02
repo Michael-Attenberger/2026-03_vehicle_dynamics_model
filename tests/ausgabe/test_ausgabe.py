@@ -1,4 +1,4 @@
-"""Abnahme A11 (Aufbau der CSV-Datei), A12 und Dateinamen."""
+"""Abnahme A11 (Aufbau der CSV-Datei), A12, A23 und Dateinamen."""
 import csv
 import tempfile
 import unittest
@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from ausgabe import CsvSchreiber, Ergebnisordner
+from modell.einheiten import G
 
 from ..hilfe import auftrag, fahre
 
@@ -39,6 +40,19 @@ class Ausgabe(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             CsvSchreiber().schreiben(ziel, lauf.aufzeichnung)
         self.assertEqual(ziel.read_bytes(), roh)
+
+    def test_a23_drei_und_vier_achsen(self):
+        for name, raeder in (("Kleintransporter 3,5 t", "VL VR HL HR"), ("Lkw 6x2 26 t", "1L 1R 2L 2R 3L 3R"),
+                             ("Lkw 8x8 32 t", "1L 1R 2L 2R 3L 3R 4L 4R")):
+            ziel = self.ordner.mit_endung(self.ordner.freier_pfad(auftrag(name, "bremsen"), (".csv",)), ".csv")
+            lauf = fahre(name, "bremsen")
+            CsvSchreiber().schreiben(ziel, lauf.aufzeichnung)
+            with open(ziel, encoding="utf-8-sig", newline="") as f:
+                kopf, *werte = csv.reader(f, delimiter=";")
+            self.assertEqual([k for k in kopf if k.startswith("Radlast ")], [f"Radlast {rad} [N]" for rad in raeder.split()])
+            self.assertEqual(len(kopf), 14 + 7 * len(raeder.split()) + 7)
+            last = sum(float(w.replace(",", ".")) for k, w in zip(kopf, werte[50]) if k.startswith("Radlast "))
+            self.assertAlmostEqual(last / (lauf.fahrzeug.masse * G), 1, delta=0.01)
 
     def test_was_es_nicht_gibt_bleibt_leer(self):
         nur_verbrenner, nur_elektro = {"Gang"}, {"Ladezustand [%]", "Verbrauchte Energie [kWh]", "Zurückgewonnene Energie [kWh]"}

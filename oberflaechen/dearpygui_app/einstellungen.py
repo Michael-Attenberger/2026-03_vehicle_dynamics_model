@@ -13,7 +13,7 @@ class Einstellungsspalte:
     def __init__(self, steuerung, bausteine, thema, breite):
         self._st, self._b, self._thema = steuerung, bausteine, thema
         self._e = steuerung.einstellungen
-        self._parameter = {}
+        self._parameter, self._regler = {}, {}
         self._breite = breite
         with dpg.group():
             with dpg.child_window(width=breite, height=-self.FUSS, border=False):
@@ -30,7 +30,7 @@ class Einstellungsspalte:
                 self._knopf_b = bausteine.knopf("", lambda: steuerung.berechne("B"), sperrbar=True, height=36)
                 self._b_weg = bausteine.knopf("x", steuerung.fahrten.entferneB, Gestaltung.TIPPS["b_weg"], True,
                                               height=36, width=36)
-        self._baue_parameter()
+        self._baue_felder()
         self.faerben()
 
     # --- Karten ---
@@ -40,11 +40,11 @@ class Einstellungsspalte:
             self._fahrzeug = b.auswahl(e.fahrzeuge, lambda i: e.setzeFahrzeug(e.fahrzeuge[i]), True, width=-1)
             self._mehr = b.knopf("Fahrzeugdaten ändern …", self._auf_zu, width=-1)
             with dpg.group(show=False) as self._daten:
-                self._regler = {k: Zahlenfeld(b, g, lambda text, k=k: e.setzeRegler(k, text))
-                                for k, g in e.reglerListe.items()}
-                dpg.add_text("Antriebsart")
-                self._antrieb = b.auswahl(Gestaltung.ANTRIEBSNAMEN.values(),
-                                          lambda i: e.setzeRegler("antrieb", e.antriebe[i]), True, width=-1)
+                self._reglerplatz = dpg.add_group()
+                with dpg.group() as self._antriebszeile:
+                    dpg.add_text("Antriebsart")
+                    self._antrieb = b.auswahl(Gestaltung.ANTRIEBSNAMEN.values(),
+                                              lambda i: e.setzeRegler("antrieb", e.antriebe[i]), True, width=-1)
                 b.knopf("Ausgangswerte", e.setzeAusgangswerte, Gestaltung.TIPPS["ausgangswerte"], True, width=-1)
                 with dpg.group(horizontal=True):
                     self._name = b.eingabe(lambda text: None, True, hint="Eigener Name", width=170)
@@ -79,16 +79,21 @@ class Einstellungsspalte:
         dpg.configure_item(self._daten, show=offen)
         dpg.configure_item(self._mehr, label="Fahrzeugdaten schließen" if offen else "Fahrzeugdaten ändern …")
 
-    def _baue_parameter(self):
-        """Felder des gewählten Manövers, zum Beispiel Tempo und Radius."""
-        dpg.delete_item(self._platz, children_only=True)
-        dpg.push_container_stack(self._platz)
-        self._parameter = {k: Zahlenfeld(self._b, g, lambda text, k=k: self._e.setzeParameter(k, text))
-                           for k, g in self._e.parameterListe.items()}
+    def _baue_felder(self):
+        """Regler des gewählten Fahrzeugs und Felder des gewählten Manövers, mit den passenden Grenzen."""
+        self._regler = self._felder(self._reglerplatz, self._e.reglerListe, self._e.setzeRegler)
+        self._parameter = self._felder(self._platz, self._e.parameterListe, self._e.setzeParameter)
         self._auto = None
         if "lenkrad" in self._parameter:
-            self._auto = self._b.schalter("Winkel für 4 m/s² berechnen", self._e.setzeLenkradAuto, True)
+            self._auto = self._b.schalter(self._e.textWinkel, self._e.setzeLenkradAuto, True, parent=self._platz)
+
+    def _felder(self, platz, liste, tun):
+        """Ersetzt die Zahlenfelder in `platz`. tun(schlüssel, text) übernimmt eine Eingabe."""
+        dpg.delete_item(platz, children_only=True)
+        dpg.push_container_stack(platz)
+        felder = {k: Zahlenfeld(self._b, g, lambda text, k=k: tun(k, text)) for k, g in liste.items()}
         dpg.pop_container_stack()
+        return felder
 
     # --- Auffrischen ---
     def faerben(self):
@@ -99,7 +104,7 @@ class Einstellungsspalte:
     def auffrischen(self, worte):
         """Übernimmt Änderungen der Steuerung. `worte` sagt, was sich geändert hat."""
         if "manoever" in worte:
-            self._baue_parameter()
+            self._baue_felder()
         if worte & {"ablauf", "manoever", "fahrt"}:
             self._ablauf()
         if worte & {"einstellung", "manoever", "ablauf"}:
@@ -122,10 +127,11 @@ class Einstellungsspalte:
         dpg.configure_item(self._fahrzeug, items=e.fahrzeuge)
         dpg.set_value(self._fahrzeug, e.fahrzeug)
         for k, feld in self._regler.items():
-            dpg.configure_item(feld.element, show=k in e.regler)         # Rekuperation gibt es nur bei Elektroautos
-            if k in e.regler:
-                feld.setze(e.regler[k])
-        dpg.set_value(self._antrieb, Gestaltung.ANTRIEBSNAMEN[e.regler["antrieb"]])
+            feld.setze(e.regler[k], not frei)
+        antrieb = e.regler.get("antrieb")                                # fehlt bei Lkw, dort steht er im Namen
+        dpg.configure_item(self._antriebszeile, show=bool(antrieb))
+        if antrieb:
+            dpg.set_value(self._antrieb, Gestaltung.ANTRIEBSNAMEN[antrieb])
         for feld, text, name, belag in zip(self._belaege, self._seiten, e.seiten, (e.links, e.rechts)):
             dpg.set_value(feld, belag)
             dpg.set_value(text, name)

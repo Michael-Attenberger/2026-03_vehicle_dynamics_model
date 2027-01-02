@@ -8,7 +8,7 @@ from PySide6.QtGui import QGuiApplication, QSurfaceFormat
 from PySide6.QtQml import QQmlEngine
 from PySide6.QtQuick3D import QQuick3D
 
-from . import boden, karosserie, spur  # noqa: F401  (meldet die 3D-Formen bei QML an)
+from . import boden, karosserie, nutzfahrzeug, spur  # noqa: F401  (meldet die 3D-Formen bei QML an)
 from .bildspeicher import Bildspeicher
 from .diagrammbruecke import DiagrammBruecke
 from .szenenbruecke import SzenenBruecke

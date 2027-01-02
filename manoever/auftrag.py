@@ -48,7 +48,7 @@ class Auftrag:
         fahrzeug = Fahrzeugkatalog.standard().hole(self.fahrzeug)
         if self.links not in Fahrbahn.FAKTOREN or self.rechts not in Fahrbahn.FAKTOREN:
             raise ValueError("Die Fahrbahn ist unbekannt.")
-        groessen = self.art.stellgroessen
+        groessen = self.art.groessen_fuer(fahrzeug)
         if set(self.parameter) != set(groessen):
             raise ValueError("Das Manöver ist unbekannt.")
         for meldung in (fahrzeug.pruefe_regler(self.regler),

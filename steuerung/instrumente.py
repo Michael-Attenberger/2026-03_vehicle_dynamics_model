@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from math import ceil, inf
 
 from modell import Elektrodaten, Verbrennerdaten
-from modell.einheiten import kilowattstunden, tempo_kmh, umdrehungen, zahl_text
+from modell.einheiten import KMH, kilowattstunden, tempo_kmh, umdrehungen, zahl_text
 
 
 @dataclass(frozen=True)
 class Zeigerskala:
-    """Skala des zweiten Rundinstruments. Die Skala des Tachos ist immer gleich und steht in der 3D-Szene."""
+    """Skala eines Rundinstruments."""
     einheit: str
     von: float
     bis: float
@@ -29,14 +29,17 @@ class Instrumentenwerte:
     skala: Zeigerskala
     titel: str                   # Überschrift des Bordcomputers
     zeilen: tuple                # Zeilen des Bordcomputers: Name und Wert
+    tacho: Zeigerskala = Zeigerskala("km/h", 0.0, 260.0, 20.0)
 
 
 class Tafel(ABC):
     """Weiß, was ein Auto mit dieser Art von Antrieb anzeigt."""
     DATEN = None                 # Antriebsdaten, zu denen die Tafel passt
+    LANGSAM = 100 * KMH          # Fahrzeuge bis zu diesem Höchsttempo haben eine kürzere Skala
 
     def __init__(self, fahrzeug, titel):
         self._titel, self._skala = titel, self._baue_skala(fahrzeug)
+        self._tacho = Zeigerskala("km/h", 0.0, *((120.0, 10.0) if fahrzeug.hoechsttempo <= self.LANGSAM else (260.0, 20.0)))
 
     @classmethod
     def fuer(cls, fahrzeug, titel):
@@ -49,7 +52,8 @@ class Tafel(ABC):
         mittel = 3.6 * weg / zeit if zeit > 0 else tempo
         fahrt = (("Strecke", self._mit_vorsatz(weg, "m")), ("Fahrzeit", f"{zahl_text(zeit, 1)} s"),
                  ("Ø Tempo", f"{mittel:.0f} km/h"))
-        return Instrumentenwerte(tempo, *self._zweites(zeile), self._skala, self._titel, fahrt + self._zeilen(zeile))
+        return Instrumentenwerte(tempo, *self._zweites(zeile), self._skala, self._titel, fahrt + self._zeilen(zeile),
+                                 self._tacho)
 
     @staticmethod
     def _mit_vorsatz(wert, einheit):
@@ -72,9 +76,12 @@ class Tafel(ABC):
 class Verbrennertafel(Tafel):
     """Motordrehzahl, Gang und Leistung."""
     DATEN = Verbrennerdaten
+    SKALEN = ((3000.0, 250.0), (5000.0, 500.0), (7000.0, 500.0))     # Ende und Abstand der Striche in 1/min
 
     def _baue_skala(self, fahrzeug):
-        return Zeigerskala("1/min", 0.0, 7000.0, 500.0, 1000.0, rot_ab=umdrehungen(fahrzeug.antriebsdaten.hoechstdrehzahl))
+        rot = umdrehungen(fahrzeug.antriebsdaten.hoechstdrehzahl)
+        ende, strich = next((s for s in self.SKALEN if s[0] >= rot + 500), self.SKALEN[-1])
+        return Zeigerskala("1/min", 0.0, ende, strich, 1000.0, rot_ab=rot)
 
     def _zweites(self, zeile):
         drehzahl = umdrehungen(zeile["motordrehzahl"])

@@ -1,22 +1,26 @@
-"""Bewegungsgleichungen des Zweispurmodells mit 14 Freiheitsgraden und das Rechenverfahren."""
+"""Bewegungsgleichungen des Zweispurmodells mit 14, 18 oder 22 Freiheitsgraden und das Rechenverfahren."""
 from math import cos, sin, tanh
 
+from .einheiten import G
 from .rad import Rad
-from .zustand import ANZAHL, DREH, HUB, HUBRATE, SCHLUPF, SCHRAEG, Bewegung
+from .zustand import Bewegung, Zustandsplan
 
 
 class Fahrzeugmodell:
-    """Das Auto aus Sicht der Mechanik: ein Aufbau auf vier Rädern."""
-    LUFT = 0.5 * 1.2 * 0.65          # halbe Luftdichte mal cw·A
-    ROLL = 0.011                     # Rollwiderstand
+    """Das Fahrzeug aus Sicht der Mechanik: ein Aufbau auf vier, sechs oder acht Rädern."""
 
     def __init__(self, fahrzeug):
         fz = self.fahrzeug = fahrzeug
-        self.raeder = tuple(Rad(fz, i) for i in range(4))
-        vl, vr, hl, hr = self.raeder
-        # Je Achse: linkes Rad, rechtes Rad, Stabilisator, Höhe des Wankzentrums
-        self._achsen = ((vl, vr, fz.stabi[0], fz.wankzentrum[0]), (hl, hr, fz.stabi[1], fz.wankzentrum[1]))
-        self._aufbau = fz.masse - 4 * fz.masse_rad
+        self.plan = Zustandsplan.fuer(len(fz.radorte))
+        self.raeder = tuple(Rad(fz, i, self.plan) for i in range(self.plan.raeder))
+        # Je Achse: linkes Rad, rechtes Rad und die Werte der Achse
+        self._achsen = tuple(zip(self.raeder[::2], self.raeder[1::2], fz.achsen))
+        self._aufbau = fz.masse - sum(2 * achse.masse_rad for achse in fz.achsen)
+        # Neigt sich der Aufbau, rückt sein Schwerpunkt nach außen. Moment in Nm je rad Wankwinkel, mit der Höhe
+        # des Schwerpunkts über den Wankzentren, nach der Achslast gemittelt
+        lasten = fz.radlasten_stand
+        hebel = sum((fz.sp_hoehe - a.wankzentrum) * last for a, last in zip(fz.achsen, lasten)) / sum(lasten)
+        self._pendel = self._aufbau * G * hebel
 
     def radorte(self, x, y, cos_gier, sin_gier):
         """Punkte (x, y) auf der Fahrbahn, an denen die Räder stehen."""
@@ -28,30 +32,33 @@ class Fahrzeugmodell:
         lenk, antrieb, bremse, fest, faktor = stellwerte
         z, wank, nick, gier = s[2], s[3], s[4], s[5]
         u, v, vz, wr, nr, gr = s[6], s[7], s[8], s[9], s[10], s[11]
-        d = [0.0] * ANZAHL
-        cl, sl = cos(lenk), sin(lenk)
-        hoehe, masse_rad = fz.sp_hoehe, fz.masse_rad
+        hub, hubrate, drehung = self.plan.hub, self.plan.hubrate, self.plan.dreh
+        ab_schlupf, ab_schraeg = self.plan.schlupf, self.plan.schraeg
+        d = [0.0] * self.plan.anzahl
+        hoehe, rollen = fz.sp_hoehe, fz.art.rollwiderstand
         fx_sum = fy_sum = mz = fz_sum = mx = my = 0.0
         kraefte = []
-        for links, rechts, stabi_steif, wankzentrum in self._achsen:
+        for links, rechts, werte in self._achsen:
+            wankzentrum, lenkwinkel = werte.wankzentrum, lenk * werte.lenkanteil
+            cl, sl = cos(lenkwinkel), sin(lenkwinkel)
             # Einfederung und ihre Geschwindigkeit, positiv beim Einfedern
             li, re, x = links.nummer, rechts.nummer, links.x
-            weg = (s[HUB + li] - (z - x * nick + links.y * wank), s[HUB + re] - (z - x * nick + rechts.y * wank))
-            rate = (s[HUBRATE + li] - (vz - x * nr + links.y * wr), s[HUBRATE + re] - (vz - x * nr + rechts.y * wr))
-            stabi = stabi_steif * (weg[0] - weg[1])
+            weg = (s[hub + li] - (z - x * nick + links.y * wank), s[hub + re] - (z - x * nick + rechts.y * wank))
+            rate = (s[hubrate + li] - (vz - x * nr + links.y * wr), s[hubrate + re] - (vz - x * nr + rechts.y * wr))
+            stabi = werte.stabi * (weg[0] - weg[1])
             achse = []
             for rad, einfederung, geschwindigkeit, stuetze in ((links, weg[0], rate[0], stabi),
                                                                (rechts, weg[1], rate[1], -stabi)):
                 i, y, radius = rad.nummer, rad.y, rad.radius
                 feder = rad.federkraft(einfederung, geschwindigkeit) + stuetze
-                last = rad.radlast(s[HUB + i])
+                last = rad.radlast(s[hub + i])
                 vx, vy = rad.geschwindigkeit(u, v, gr, cl, sl)
-                dreh = s[DREH + i]
-                d[SCHLUPF + i], d[SCHRAEG + i] = rad.schlupfrate(s, dreh, vx, vy)
+                dreh = s[drehung + i]
+                d[ab_schlupf + i], d[ab_schraeg + i] = rad.schlupfrate(s, dreh, vx, vy)
                 fx, fy = rad.bodenkraft(s, last, faktor[i])
                 if not fest[i]:
-                    d[DREH + i] = (antrieb[i] - bremse[i] - fx * radius
-                                   - self.ROLL * last * radius * tanh(5 * dreh)) / fz.j_rad
+                    d[drehung + i] = (antrieb[i] - bremse[i] - fx * radius
+                                      - rollen * last * radius * tanh(5 * dreh)) / werte.j_rad
                 bx, by = (fx * cl - fy * sl, fx * sl + fy * cl) if rad.gelenkt else (fx, fy)
                 fx_sum += bx
                 fy_sum += by
@@ -61,12 +68,14 @@ class Fahrzeugmodell:
                 my += -x * feder - hoehe * bx
                 achse.append((rad, by, feder, last))
                 kraefte.append((fx, fy, last))
-            # Seitenkraft, die über das Wankzentrum direkt auf die Räder wirkt
-            ab = (achse[0][1] + achse[1][1]) * wankzentrum / fz.spurweite
-            for (rad, _, feder, last), stuetz in zip(achse, (-ab, ab)):
-                d[HUB + rad.nummer] = s[HUBRATE + rad.nummer]
-                d[HUBRATE + rad.nummer] = (last - rad.last_stand - feder + stuetz) / masse_rad
-        fx_sum -= self.LUFT * u * abs(u)
+            # Seitenkraft, die über das Wankzentrum direkt auf die Räder wirkt: In einer Linkskurve drückt sie das
+            # rechte Rad auf die Straße und entlastet das linke
+            ab = (achse[0][1] + achse[1][1]) * wankzentrum / werte.spurweite
+            for (rad, _, feder, last), stuetz in zip(achse, (ab, -ab)):
+                d[hub + rad.nummer] = s[hubrate + rad.nummer]
+                d[hubrate + rad.nummer] = (last - rad.last_stand - feder + stuetz) / werte.masse_rad
+        fx_sum -= fz.luft * u * abs(u)
+        mx += self._pendel * wank
         ax, ay = fx_sum / fz.masse, fy_sum / fz.masse
         cg, sg = cos(gier), sin(gier)
         d[0], d[1], d[2] = u * cg - v * sg, u * sg + v * cg, vz

@@ -1,4 +1,4 @@
-"""Abnahme A6 bis A9, A12, A15 und A18 ohne Fenster, dazu Tastatur und Meldungen."""
+"""Abnahme A6 bis A9, A12, A15, A18 und A24 ohne Fenster, dazu Tastatur und Meldungen."""
 import unittest
 
 import numpy as np
@@ -93,9 +93,11 @@ class Eingabe(unittest.TestCase):
 
     def test_rekuperation(self):
         """Der Regler gehört zu den Elektroautos. Er gilt nur für sie."""
-        self.assertIn("rekuperation", self.e.reglerListe)
+        self.assertNotIn("rekuperation", self.e.reglerListe)
         self.assertNotIn("rekuperation", self.e.regler)
+        self.assertFalse(self.e.setzeRegler("rekuperation", "1"))
         self.e.setzeFahrzeug("SUV BEV")
+        self.assertIn("rekuperation", self.e.reglerListe)
         self.assertEqual(self.e.regler["rekuperation"], 0.8)
         self.e.setzeRegler("rekuperation", "3")
         self.assertTrue(self.st.fehler)
@@ -110,6 +112,53 @@ class Eingabe(unittest.TestCase):
         self.assertNotIn("rekuperation", self.e.regler)
         self.e.setzeFahrzeug("Sparsam")
         self.assertEqual(self.e.regler["rekuperation"], 1.5)
+
+    def test_a24_fahrzeugarten(self):
+        """Regler, Grenzen, Startwerte und Texte passen zur Fahrzeugart. Jede Art merkt sich ihre Werte."""
+        e, st = self.e, self.st
+        self.stand.manoever("Vollbremsung geradeaus")
+        e.setzeParameter("tempo", "120")
+        self.stand.worte.clear()
+        e.setzeFahrzeug("Lkw 8x4 32 t")
+        self.assertIn("manoever", self.stand.worte)                      # die Oberflächen bauen ihre Felder neu
+        self.assertEqual((e.parameter["tempo"], e.parameterListe["tempo"].groesster), (80, 90))
+        self.assertNotIn("antrieb", e.regler)
+        self.assertEqual((e.reglerListe["masse"].kleinster, e.reglerListe["masse"].groesster), (14500, 32000))
+        self.assertFalse(e.setzeParameter("tempo", "120"))
+        self.assertIn("30 bis 90 km/h", st.meldung)
+        self.assertFalse(e.setzeRegler("masse", "1600"))
+        self.assertIn("14500 bis 32000 kg", st.meldung)
+        e.setzeParameter("tempo", "60")
+        e.setzeFahrzeug("Kleintransporter 3,5 t")
+        self.assertEqual((e.parameter["tempo"], e.parameterListe["tempo"].groesster, e.regler["antrieb"]), (100, 160, "hinten"))
+        e.setzeFahrzeug("SUV")
+        self.assertEqual(e.parameter["tempo"], 120)
+        e.setzeFahrzeug("Lkw 13 t")
+        self.assertEqual(e.parameter["tempo"], 60)
+        self.stand.manoever("Lenksprung")
+        self.assertIn("2 m/s²", e.textWinkel)
+        e.setzeFahrzeug("SUV")
+        self.assertIn("4 m/s²", e.textWinkel)
+
+    def test_a24_zwei_fahrzeuge(self):
+        """Bremsen kann man Pkw und Lkw vergleichen, den Spurwechsel nicht, weil die Strecke eine andere ist."""
+        st = self.st
+        lauf = self.stand.rechne(manoever="Stationäre Kreisfahrt", fahrzeug="Lkw 4x2 18 t")
+        self.assertIn("Der Lkw", lauf.ergebnis)
+        self.assertNotIn("Auto", lauf.ergebnis)
+        self.stand.rechne("B", fahrzeug="Kleinwagen")
+        self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [4, 4])
+        self.stand.rechne(manoever="Doppelter Spurwechsel", fahrzeug="Lkw 8x8 32 t")
+        for name, erlaubt in (("Kleinwagen", False), ("Kleintransporter 3,5 t", False), ("Lkw 6x2 26 t", True)):
+            self.e.setzeFahrzeug(name)
+            st.berechne("B")
+            self.assertEqual(st.beschaeftigt, erlaubt, name)
+            self.assertEqual("2,5-mal so langen Strecke" in st.meldung, not erlaubt, st.meldung)
+            self.stand.warten()
+        self.assertEqual([len(auto.raeder) for auto in st.takt(0).autos], [8, 6])
+        # Eine neue Fahrt A mit anderer Strecke lässt Fahrt B wegfallen
+        self.stand.rechne(manoever="Doppelter Spurwechsel", fahrzeug="Kleinwagen")
+        self.assertIsNone(st.fahrten.b)
 
     def test_a12_laden(self):
         erst = self.stand.rechne(manoever="Bremsen in der Kurve", fahrzeug="SUV", links="nass", tempo=70)

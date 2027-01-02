@@ -12,8 +12,8 @@ class Einstellungsspalte:
     def __init__(self, steuerung, bausteine, breite):
         self._st, self._b = steuerung, bausteine
         self._e = steuerung.einstellungen
-        self._parameter, self._auto = {}, None
-        self._platz = ft.Column(spacing=8, tight=True)
+        self._parameter, self._regler, self._auto = {}, {}, None
+        self._platz, self._reglerplatz = (ft.Column(spacing=8, tight=True) for _ in range(2))
         karten = ft.Column([self._fahrzeugkarte(), self._fahrbahnkarte(), self._manoeverkarte(), self._anzeigekarte()],
                            spacing=8, scroll=ft.ScrollMode.AUTO, expand=True)
         b, symbole = bausteine, ft.Icons
@@ -23,20 +23,19 @@ class Einstellungsspalte:
         self._b_weg = b.knopf("", steuerung.fahrten.entferneB, Gestaltung.TIPPS["b_weg"], symbole.CLOSE, ft.IconButton, True)
         self.element = ft.Column([karten, self._knopf_a, ft.Row([self._knopf_b, self._b_weg], spacing=4)],
                                  width=breite, spacing=8, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-        self._baue_parameter()
+        self._baue_felder()
 
     # --- Karten ---
     def _fahrzeugkarte(self):
         b, e, tipps = self._b, self._e, Gestaltung.TIPPS
         self._fahrzeug = b.auswahl(e.fahrzeuge, lambda i: e.setzeFahrzeug(e.fahrzeuge[i]), True, expand=True)
         self._mehr = b.knopf("Fahrzeugdaten ändern", self._auf_zu, symbol=ft.Icons.TUNE, art=ft.OutlinedButton, expand=True)
-        self._regler = {k: Zahlenfeld(b, g, lambda text, k=k: e.setzeRegler(k, text)) for k, g in e.reglerListe.items()}
         self._antrieb = b.auswahl(Gestaltung.ANTRIEBSNAMEN.values(), lambda i: e.setzeRegler("antrieb", e.antriebe[i]),
                                   True, expand=True)
         self._name = b.eingabe(lambda text: None, True, hint_text="Eigener Name", expand=True)
+        self._antriebszeile = ft.Row([b.text("Antriebsart", width=84), self._antrieb])
         self._daten = ft.Column([
-            *(feld.element for feld in self._regler.values()),
-            ft.Row([b.text("Antriebsart", width=84), self._antrieb]),
+            self._reglerplatz, self._antriebszeile,
             ft.Row([b.knopf("Ausgangswerte", e.setzeAusgangswerte, tipps["ausgangswerte"], ft.Icons.RESTART_ALT,
                             ft.OutlinedButton, True, expand=True)]),
             ft.Row([self._name, b.knopf("Sichern", lambda: e.sichereFahrzeug(self._name.value or ""), sperrbar=True)])],
@@ -78,14 +77,17 @@ class Einstellungsspalte:
         offen = self._daten.visible = not self._daten.visible
         self._mehr.content = "Fahrzeugdaten schließen" if offen else "Fahrzeugdaten ändern"
 
-    def _baue_parameter(self):
-        """Felder des gewählten Manövers, zum Beispiel Tempo und Radius."""
-        self._b.vergessen([t for feld in self._parameter.values() for t in feld.teile] + [self._auto])
-        self._parameter = {k: Zahlenfeld(self._b, g, lambda text, k=k: self._e.setzeParameter(k, text))
-                           for k, g in self._e.parameterListe.items()}
+    def _baue_felder(self):
+        """Regler des gewählten Fahrzeugs und Felder des gewählten Manövers, mit den passenden Grenzen."""
+        e, alte = self._e, (*self._regler.values(), *self._parameter.values())
+        self._b.vergessen([t for feld in alte for t in feld.teile] + [self._auto])
+        self._regler, self._parameter = (
+            {k: Zahlenfeld(self._b, g, lambda text, k=k, tun=tun: tun(k, text)) for k, g in liste.items()}
+            for liste, tun in ((e.reglerListe, e.setzeRegler), (e.parameterListe, e.setzeParameter)))
+        self._reglerplatz.controls = [feld.element for feld in self._regler.values()]
         zeilen, self._auto = [feld.element for feld in self._parameter.values()], None
         if "lenkrad" in self._parameter:
-            zeile, self._auto = self._b.schalter("Winkel für 4 m/s² berechnen", self._e.setzeLenkradAuto, True)
+            zeile, self._auto = self._b.schalter(e.textWinkel, e.setzeLenkradAuto, True)
             zeilen.append(zeile)
         self._platz.controls = zeilen
 
@@ -93,7 +95,7 @@ class Einstellungsspalte:
     def auffrischen(self, worte):
         """Übernimmt Änderungen der Steuerung. `worte` sagt, was sich geändert hat."""
         if "manoever" in worte:
-            self._baue_parameter()
+            self._baue_felder()
         if worte & {"ablauf", "manoever", "fahrt"}:
             self._ablauf()
         if worte & {"einstellung", "manoever", "ablauf"}:
@@ -117,10 +119,11 @@ class Einstellungsspalte:
         self._b.fuellen(self._fahrzeug, e.fahrzeuge)
         self._fahrzeug.value = e.fahrzeug
         for k, feld in self._regler.items():
-            feld.element.visible = k in e.regler             # Rekuperation gibt es nur bei Elektroautos
-            if k in e.regler:
-                feld.setze(e.regler[k])
-        self._antrieb.value = Gestaltung.ANTRIEBSNAMEN[e.regler["antrieb"]]
+            feld.setze(e.regler[k], not frei)
+        antrieb = e.regler.get("antrieb")                    # fehlt bei Lkw, dort steht er im Namen
+        self._antriebszeile.visible = bool(antrieb)
+        if antrieb:
+            self._antrieb.value = Gestaltung.ANTRIEBSNAMEN[antrieb]
         for feld, text, name, belag in zip(self._belaege, self._seiten, e.seiten, (e.links, e.rechts)):
             feld.value, text.value = belag, name
         self._manoever.value = e.art.name

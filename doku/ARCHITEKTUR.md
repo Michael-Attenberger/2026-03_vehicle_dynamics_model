@@ -1,10 +1,10 @@
 # Softwarearchitektur: Fahrdynamik-Modell
 
-Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
+Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Gehört zu [SPEC.md](../SPEC.md). Klassen und Abläufe stehen in [UML.md](UML.md), Bilder der Oberflächen in [OBERFLAECHEN.md](OBERFLAECHEN.md).
 
 Dieses Dokument richtet sich an alle, die das Programm freigeben, bauen oder später ändern. Die Gliederung folgt der verbreiteten Vorlage arc42.
 
-Beschrieben ist das **fertige Programm 2.3**. Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und in [Abschnitt 13](#13-änderungen-in-version-23) gesammelt. Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
+Beschrieben ist das **fertige Programm 2.4**. Was mit Version 2.4 dazukam, ist mit **(2.4)** gekennzeichnet und steht in [Abschnitt 14](#14-änderungen-in-version-24). Was mit Version 2.3 dazukam, ist mit **(2.3)** gekennzeichnet und steht in [Abschnitt 13](#13-änderungen-in-version-23). Was sich gegenüber der ersten Fassung vom 31.12.2026 geändert hat, zeigt [Abschnitt 12](#12-umbau-des-vorhandenen-programms).
 
 ## 1. Ziele
 
@@ -177,11 +177,11 @@ Diese Tabelle prüft D1 automatisch. Was nicht darin steht, ist verboten. Die St
 
 | Baustein | Oberklassen («abstract») | Weitere Klassen | Diagramm |
 |---|---|---|---|
-| Rechenkern | – | `Simulation`, `Fahrzeugmodell`, `RungeKutta4`, `Rad`, `Reifen`, `Lenkung`, `Antrieb`, `Bremse`, `AbsRegler`, `Startzustand`, `Aufzeichnung`, `Fahrbahn`, `Fahrzeug`, `Fahrzeugkatalog`, `EigenesFahrzeug`, `Stellgroesse`, `Auswahl`. Nur Daten: `Eingaben`, `Stellwerte`, `Fahrzustand`, `Bewegung`, `Radlage`. **(2.3):** `Antrieb` und `Antriebsdaten` werden Oberklassen, dazu `Verbrenner`, `Elektroantrieb`, `Getriebe`, `Batterie`, `Verbrennerdaten`, `Elektrodaten`, `Antriebsstand` | [U2](UML.md#u2-klassen-des-rechenkerns), [U19](UML.md#u19-klassen-des-antriebs) |
+| Rechenkern | – | `Simulation`, `Fahrzeugmodell`, `RungeKutta4`, `Rad`, `Reifen`, `Lenkung`, `Antrieb`, `Bremse`, `AbsRegler`, `Startzustand`, `Aufzeichnung`, `Fahrbahn`, `Fahrzeug`, `Fahrzeugkatalog`, `EigenesFahrzeug`, `Stellgroesse`, `Auswahl`. Nur Daten: `Eingaben`, `Stellwerte`, `Fahrzustand`, `Bewegung`, `Radlage`. **(2.3):** `Antrieb` und `Antriebsdaten` werden Oberklassen, dazu `Verbrenner`, `Elektroantrieb`, `Getriebe`, `Batterie`, `Verbrennerdaten`, `Elektrodaten`, `Antriebsstand`. **(2.4):** `Fahrzeugachse`, `Fahrzeugart`, `Zustandsplan` | [U2](UML.md#u2-klassen-des-rechenkerns), [U19](UML.md#u19-klassen-des-antriebs), [U22](UML.md#u22-klassen-des-fahrzeugs-mit-zwei-bis-vier-achsen) |
 | Manöver | `Manoever`, `Bremsmanoever`, `Fahrer` | `Auftrag`, `Lauf`, `Manoeverkatalog`, `Tasten`, `Tempomat`, `Strecke` und die Unterklassen | [U3](UML.md#u3-klassen-der-manöver), [U15](UML.md#u15-klassen-von-fahrer-und-strecke) |
 | Ausgabe | – | `Ergebnisordner`, `CsvSchreiber` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe) |
 | Steuerung | `Oberflaeche`, `Bildquelle`, `Aufnahme`, `Kamera`, `Messgroesse` | `Steuerung`, `Einstellungen`, `Fahrten`, `Wiedergabe`, `LiveFahrt`, `Export`, `Anzeige`, `Tastatur`, `AutoZustand`, `Ereignis`, `Gestaltung` und die Unterklassen von Kamera und Messgröße. Nur Daten: `Bildzustand`, `Autolage`, `Buehne`, `Spurdaten`, `Kamerabild`, `Kamerastellung`, `Diagrammdaten`, `Diagrammblatt`, `Ablesung`, `Achse`, `Fahrttext`, `Farben`, `Bild`, `Aufnahmestand`. **(2.3):** `Tafel` als Oberklasse von `Verbrennertafel` und `Elektrotafel`, dazu `Instrumentenwerte` und `Zeigerskala` | [U4](UML.md#u4-klassen-von-steuerung-und-ausgabe), [U14](UML.md#u14-klassen-der-kameras-und-diagramme), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
-| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
+| 3D-Szene | – | `Bildprozess`, `Bildarbeiter`, `Zeichner`, `Bildspeicher`, `SzenenBruecke`, `AutoBruecke`, `DiagrammBruecke`, `VideoSchreiber`, `Belag`, `Netz` und Unterklassen, dazu eine QML-Datei je Baustein. **(2.3):** `Instrumente.qml`, `Rundinstrument.qml`, `Bordcomputer.qml`. **(2.4):** `Fahrzeugform` als Oberklasse von `Karosserie` und `Nutzfahrzeug` | [U5](UML.md#u5-bausteine-der-3d-szene), [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 | Oberflächen | – | `Oberflaechenkatalog`, `Eintrag`, `FluentOberflaeche`, `FluentBruecke`, `FletOberflaeche`, `DearPyGuiOberflaeche`. In Flet und Dear PyGui je eine Klasse pro Teil des Fensters, dazu `Anzeigeprogramm` (Flet) und `Nebentakt` (Dear PyGui) | [U16](UML.md#u16-klassen-der-austauschbaren-oberflächen) |
 
 ### Verwendete Muster
@@ -211,7 +211,7 @@ Diese Tabelle prüft D1 automatisch. Was nicht darin steht, ist verboten. Die St
 | Elektroantrieb **(2.3)** | [U20](UML.md#u20-zustände-des-elektroantriebs) |
 | Vom Motor zum Zeiger **(2.3)** | [U21](UML.md#u21-vom-motor-zum-zeiger) |
 
-**Zeitbudget beim freien Fahren:** Bei 60 Bildern pro Sekunde bleiben 16,7 ms je Bild. Das Modell braucht auf einem Apple M1 rund 0,09 s Rechenzeit je Sekunde Fahrt, also etwa 1,5 ms je Bild. Der Rest bleibt für das Zeichnen.
+**Zeitbudget beim freien Fahren:** Bei 60 Bildern pro Sekunde bleiben 16,7 ms je Bild. Das Modell braucht auf einem Apple M1 rund 0,09 s Rechenzeit je Sekunde Fahrt, also etwa 1,5 ms je Bild. Der Rest bleibt für das Zeichnen. Ein Lkw mit vier Achsen braucht rund 0,17 s, also etwa 2,9 ms je Bild **(2.4)**.
 
 ## 7. Verteilung
 
@@ -255,7 +255,8 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 
 - **Achsen:** Überall gilt ISO 8855 (x nach vorn, y nach links, z nach oben). Nur die Wurzelknoten der 3D-Szene drehen in die Achsen von Qt.
 - **Einheiten:** Innen gelten Meter, Sekunde, Kilogramm, Newton und Radiant. Umgerechnet in km/h, Grad und Prozent wird erst bei Anzeige und Ausgabe.
-- **Räder:** Die Reihenfolge ist immer vorn links, vorn rechts, hinten links, hinten rechts.
+- **Räder:** Die Reihenfolge ist immer vorn links, vorn rechts, hinten links, hinten rechts. Allgemein gilt: Achse für Achse von vorn nach hinten, immer links vor rechts. Das passt zu zwei, drei und vier Achsen. **(2.4)**
+- **Nirgends eine feste Vier (2.4):** Wie viele Räder ein Fahrzeug hat, sagt nur das `Fahrzeug`. Steuerung, 3D-Szene und Ausgabe zählen nicht selbst.
 - **Zeit:** Die Fahrt kennt nur ihre eigene Zeit. Die Uhr des Computers bestimmt nur, wann ein Bild gezeigt wird.
 - **Ein Takt:** Die Oberfläche ruft bei jedem Bild `steuerung.takt(dt)` auf. Beim Rechnen und Speichern läuft der Takt auch bei minimiertem Fenster weiter ([U8](UML.md#u8-video-speichern)). Lange Berechnungen werden in Stücke geteilt. Es gibt nur einen einzigen zusätzlichen Thread, den `Nebentakt` in Dear PyGui. Eine Sperre sorgt dafür, dass er nie gleichzeitig mit dem Hauptprogramm arbeitet.
 - **Nur Daten wandern zwischen Prozessen:** Der Bildprozess bekommt unveränderliche `Bildzustand`-Objekte und gibt Bilder zurück. Er rechnet keine Fahrt.
@@ -295,12 +296,19 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | E24 | **(2.3)** Instrumente einmal in QML in der `Bildwand` zeichnen | gleich in allen Oberflächen, automatisch in PNG und Video | je Oberfläche eigene Instrumente bauen, also dreimal | In Flet sind sie im bewegten Bild halb so fein wie das übrige 3D-Bild |
 | E25 | **(2.3)** Rekuperation beim Bremsen ändert die Bremskraft je Rad nicht, nur die Aufteilung zwischen Motor und Reibbremse | Bremsweg und ABS bleiben vergleichbar, so arbeiten auch echte Autos | Motor bremst zusätzlich zur Reibbremse | Beim Hinterradantrieb wird weniger Energie zurückgewonnen, weil hinten nur 30 % gebremst wird |
 | E26 | **(2.3)** Werte für Instrumente beim Rechnen aufzeichnen | Zeitlupe und Zurückspringen zeigen exakt dieselben Zahlen wie die CSV-Datei | Gang und Energie erst beim Abspielen berechnen | sieben Zahlen mehr je Zeile |
+| E27 | **(2.4)** Ein `Fahrzeug` hat eine Liste von `Fahrzeugachse`n statt fester Werte für vorn und hinten | Zwei, drei und vier Achsen laufen durch denselben Rechenkern | eigener Rechenkern für Lkw | Alle Stellen mit genau vier Rädern ändern sich. Der Umbau wird zuerst ohne neue Physik geprüft (C8) |
+| E28 | **(2.4)** Pkw, Transporter und Lkw sind drei Objekte der Klasse `Fahrzeugart`, keine Unterklassen von `Fahrzeug` | Sie unterscheiden sich nur in Zahlen und Namen, nicht im Verhalten | drei Unterklassen ohne eigene Methoden | Eine neue Art, zum Beispiel ein Bus, ist ein neues Objekt |
+| E29 | **(2.4)** Die Lastverlagerung wird für alle Fahrzeuge korrigiert | Der frühere Rechenweg war falsch, siehe [SPEC](../SPEC.md#korrektur-der-lastverlagerung-24) | nur für Lkw korrigieren | Kurvenfahrten ergeben andere Zahlen als in Version 2.3. Die Referenzfahrten sind neu gespeichert |
+| E30 | **(2.4)** Zwillingsreifen sind im Modell ein Rad | halb so viele Räder zu rechnen, kaum ein Unterschied im Ergebnis | jeden Reifen einzeln rechnen | Die 3D-Szene zeichnet trotzdem beide Reifen |
+| E31 | **(2.4)** Lkw fahren den Spurwechsel auf einer eigenen, 2,5-mal so langen Strecke | Für schwere Lkw gibt es keine passende Norm | Pkw-Strecke für alle, oder Spurwechsel sperren | Lkw und Pkw lassen sich beim Spurwechsel nicht vergleichen |
+| E32 | **(2.4)** Maßstab der Kraftpfeile und Skala des Tachos folgen aus den Fahrzeugdaten | Pfeile eines Lkw wären sonst über 10 m lang. Es braucht keine Abfrage nach der Fahrzeugart. | fester Maßstab, oder Regler für den Nutzer | Die Legende muss den Maßstab nennen |
+| E33 | **(2.4)** Ab drei Achsen heißen die Räder 1L, 1R, 2L und so weiter, bei zwei Achsen bleiben VL, VR, HL, HR | Alte Auswertungen der CSV-Dateien funktionieren weiter | überall neue Namen | zwei Schreibweisen, beide stehen in der Hilfe |
 
 ## 10. Zuordnung: Anforderung, Baustein, Diagramm, Prüfung
 
 | Anforderung | Klassen | Diagramm | Prüfung |
 |---|---|---|---|
-| M1 Fahrzeugmodell | `Simulation`, `Fahrzeugmodell`, `Rad`, `Reifen`, `RungeKutta4` | U2, U10 | B1 bis B4, B7, B12, B13 |
+| M1 Fahrzeugmodell | `Simulation`, `Fahrzeugmodell`, `Rad`, `Reifen`, `RungeKutta4` | U2, U10, U22 | B1 bis B4, B7, B12, B13, B20 |
 | M2, M3 Fahrzeug wählen und ändern | `Fahrzeugkatalog`, `Fahrzeug`, `Stellgroesse`, `Auswahl` | U1, U2 | B2, A9, A15 |
 | M4 Fahrbahn | `Fahrbahn` | U2 | B10, A8 |
 | M5 Kreisfahrt | `Kreisfahrt`, `Kreisfahrer`, `Tempomat` | U3, U12, U15 | B4, B5 |
@@ -323,13 +331,15 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | M22 Instrumente **(2.3)** | `Getriebe`, `Tafel` und Unterklassen, `Instrumente.qml`, `Rundinstrument.qml` | U1, U4, U5, U19, U21 | B19, A19, A21, C7, D13 |
 | M23 Bordcomputer **(2.3)** | `Batterie`, `Tafel`, `Anzeige`, `Tastatur`, `Bordcomputer.qml` | U1, U4, U5, U21 | B17, A20, A21 |
 | M24 Elektroantrieb **(2.3)** | `Antrieb`, `Elektroantrieb`, `Elektrodaten`, `Batterie` | U2, U10, U19, U20 | B14 bis B18, A19 |
+| M25 Nutzfahrzeuge **(2.4)** | `Fahrzeugart`, `Fahrzeugkatalog`, `Spurwechselstrecke`, `Fahrzeugform`, `Nutzfahrzeug`, `Auto.qml` | U5, U15, U22, U23 | B21 bis B27, A22, A24 |
+| M26 Zwei bis vier Achsen **(2.4)** | `Fahrzeugachse`, `Zustandsplan`, `Fahrzeugmodell`, `Aufzeichnung`, `Radgroesse`, `CsvSchreiber` | U2, U14, U22, U23 | B20 bis B22, B26, B28, A22, A23, C8, D14 |
 | S1 Neigung verstärken | `Auto.qml`, `Ansicht.qml` | U5 | A18 |
 | S2 Eigene Fahrzeuge | `Fahrzeugkatalog` | U1, U2 | A18 |
 | S3 Freie Fahrt wiederholen | `FreieFahrt`, `Auftrag` | U3, U9 | A18 |
 | S4 Reibungskreis | `Reibungskreis`, `Diagramm.qml` | U14 | A18 |
 | Q6 Ohne Internet | alle | Verteilung | A16, D12 |
 | Q7 Wenig Abhängigkeiten | `Oberflaechenkatalog` | Verteilung, U17 | D5, D11 |
-| Q9 Objektorientiert | alle Python-Klassen | U2 bis U5, U14 bis U16 | C1 bis C6 |
+| Q9 Objektorientiert | alle Python-Klassen | U2 bis U5, U14 bis U16, U19, U22, U23 | C1 bis C6 |
 | Q10 Modular | alle Module | Komponenten, Pakete, U16, U17 | D1 bis D4, D11 |
 | Q11 Standardmodule zuerst | alle Module | – | D5 |
 
@@ -354,6 +364,11 @@ Alles läuft auf einem Computer. Der Bildprozess startet in Flet und Dear PyGui 
 | R15 | **(2.3)** Die Werte der Elektro-Fahrzeuge und Getriebe sind typische Annahmen | Verbrauch und Drehzahl gelten für kein bestimmtes Auto | Hinweis in der Hilfe, alle Werte stehen lesbar in `fahrzeuge.json` |
 | R16 | **(2.3)** Zeiger und Zahlen müssen in jedem Bild neu gezeichnet werden | Die Bildrate könnte sinken | Gemessen (D13): Mit und ohne Instrumente ist die Bildrate gleich, kein Zwischenspeicher nötig |
 | R17 | **(2.3)** Instrumente verdecken einen Teil des Bildes | Auto oder Strecke sind schlechter zu sehen | Platz in den Ecken, abschaltbar, Prüfung A21 |
+| R18 | **(2.4)** Die Korrektur der Lastverlagerung ändert alle Kurvenfahrten, auch die der Pkw | Zahlen aus früheren Vorträgen passen nicht mehr genau zum Programm | Die SPEC zeigt bisherige und neue Werte nebeneinander. Alte CSV-Dateien bleiben unverändert |
+| R19 | **(2.4)** Der Umbau auf beliebig viele Achsen berührt fast den ganzen Rechenkern | Neue Fehler könnten sich einschleichen | **Erledigt** mit zwei getrennten Schritten (C8): Nach dem ersten sind alle 47 Fahrten genau gleich geblieben |
+| R20 | **(2.4)** Werte der Nutzfahrzeuge sind typische Annahmen | Zahlen gelten für keinen bestimmten Lkw | Hinweis in der Hilfe, alle Werte stehen lesbar in `fahrzeuge.json` |
+| R21 | **(2.4)** Acht Räder je Fahrzeug bedeuten mehr Rechenzeit und mehr zu zeichnen | Freies Fahren oder Animation könnten ruckeln | Gemessen: 0,17 s je Sekunde Fahrt, erlaubt sind 0,25 s (B28). Zwei Lkw laufen in FluentWinUI3 mit 60, in Dear PyGui mit 48 und in Flet mit 42 Bildern pro Sekunde, erlaubt sind 30 (D14) |
+| R22 | **(2.4)** Prüfung B3 hat den Fehler bei der Lastverlagerung nicht gefunden | Weitere Fehler dieser Art sind denkbar | B20 rechnet das ganze Moment nach. Für neue Kräfte gehört künftig immer ein Vergleich mit der Handrechnung dazu |
 
 ## 12. Umbau des vorhandenen Programms
 
@@ -407,3 +422,41 @@ Die Modulgrenzen und die [Tabelle der erlaubten Importe](#erlaubte-importe) sind
 | Daten | `daten/fahrzeuge.json`, `daten/hilfe.md` | drei neue Fahrzeuge, Getriebewerte, neue Begriffe in der Hilfe |
 
 **Alte Dateien bleiben gültig:** Gespeicherte Fahrten und eigene Fahrzeuge aus Version 2.2 lassen sich weiter laden und ergeben dieselben Werte. Umgekehrt kennt Version 2.2 die neuen Fahrzeuge nicht und lehnt solche Dateien mit einer Meldung ab.
+
+## 14. Änderungen in Version 2.4
+
+Die Modulgrenzen und die [Tabelle der erlaubten Importe](#erlaubte-importe) sind geblieben, wie sie waren. Neue Bibliotheken waren nicht nötig.
+
+Gebaut wurde in dieser Reihenfolge:
+
+1. **Umbau:** Der Rechenkern arbeitet mit einer Liste von Achsen. Alle 47 Vergleichsfahrten sind dabei genau gleich geblieben.
+2. **Korrektur:** Lastverlagerung, Kippregel, Reifen bei Schritttempo und Fahrer. Danach wurden neue Referenzfahrten gespeichert.
+3. **Fahrzeuge:** zehn neue Einträge mit ihren Regeln für Tempo, Regler und Strecke.
+4. **Anzeige:** 3D-Formen, Kameras, Pfeile, Instrumente, Diagramme und die drei Oberflächen.
+
+| Modul | Datei | Änderung |
+|---|---|---|
+| Rechenkern | `modell/achse.py` | neu: `Fahrzeugachse` mit Ort, Federung, Reifen, Anteil an Lenkung und Antrieb |
+| | `modell/fahrzeugart.py` | neu: `Fahrzeugart` mit drei Objekten für Pkw, Transporter und Lkw |
+| | `modell/zustand.py` | neu: `Zustandsplan` sagt, welche Zahl im Zustand wozu gehört |
+| | `modell/fahrzeug.py` | Achsen statt „vorn“ und „hinten“, Verteilung der Bremskraft, Höchstgeschwindigkeit, Reglergrenzen je Fahrzeugart |
+| | `modell/bewegung.py` | Schleife über alle Achsen, **Korrektur der Lastverlagerung** |
+| | `modell/rad.py`, `modell/lenkung.py`, `modell/bremse.py` | Anteile der Achse, mehrere gelenkte Achsen, Mindesttempo beim Einlaufen des Reifens, Druckluftbremse |
+| | `modell/antrieb.py`, `modell/getriebe.py` | Antrieb nach Achslast, Begrenzer, Schaltdrehzahlen je Fahrzeug |
+| | `modell/startzustand.py` | Gleichgewicht mit 15, 19 oder 23 Unbekannten statt immer 15 |
+| | `modell/simulation.py`, `modell/aufzeichnung.py` | Kippen ab 200 ms, Spalten für jedes Rad |
+| Manöver | `manoever/fahrer.py`, `manoever/strecke.py` | Zahlen des Fahrers und Länge der Strecke kommen aus der `Fahrzeugart` |
+| | `manoever/kreisfahrt.py`, `manoever/lauf.py`, die übrigen Manöver | erste und letzte Achse auswerten, Texte mit „der Lkw“ oder „der Transporter“, Tempo bis zur Höchstgeschwindigkeit |
+| Ausgabe | `ausgabe/csv_schreiber.py` | Spaltennamen 1L, 1R und so weiter ab drei Achsen |
+| Steuerung | `steuerung/einstellungen.py`, `steuerung/fahrten.py` | Startwerte je Fahrzeugart merken, Vergleich beim Spurwechsel prüfen |
+| | `steuerung/messgroesse.py` | `Radgroesse` für Achse 1 und 2 oder Achse 3 und 4 |
+| | `steuerung/kamera.py`, `steuerung/instrumente.py` | Abstand nach Fahrzeuggröße, Skala des Tachos |
+| | `steuerung/autozustand.py`, `steuerung/bildzustand.py`, `steuerung/wiedergabe.py` | beliebig viele Räder, Maßstab der Pfeile, Größe des größeren Fahrzeugs |
+| 3D-Szene | `szene/fahrzeugform.py` | neu: `Fahrzeugform`, die Oberklasse von `Karosserie` und `Nutzfahrzeug` |
+| | `szene/nutzfahrzeug.py` | neu: `Nutzfahrzeug` mit Kastenwagen, Koffer und Kippmulde |
+| | `szene/karosserie.py`, `szene/netz.py` | `Karosserie` nur noch für Pkw, `Netz` kann auch ebene Flächen und Kästen |
+| | `szene/spur.py`, `szene/szenenbruecke.py`, `szene/diagrammbruecke.py`, `Auto.qml`, `Kraefte.qml`, `Instrumente.qml`, `Bordcomputer.qml` | beliebig viele Räder, Zwillingsreifen, Maßstab und Skala aus den Daten, Platz für lange Namen |
+| Oberflächen | Flet und Dear PyGui: `diagramm.py`, `einstellungen.py`. FluentWinUI3: `bruecke.py`, `Main.qml`, `Einstellungen.qml`, `Fahrzeugdaten.qml` | Listen und Regler richten sich nach dem gewählten Fahrzeug |
+| Daten | `daten/fahrzeuge.json`, `daten/hilfe.md` | zehn neue Fahrzeuge, neue Begriffe in der Hilfe |
+
+**Alte Dateien bleiben lesbar:** Gespeicherte Fahrten und eigene Fahrzeuge aus Version 2.2 und 2.3 lassen sich laden. Kurvenfahrten ergeben wegen der Korrektur andere Werte als damals.

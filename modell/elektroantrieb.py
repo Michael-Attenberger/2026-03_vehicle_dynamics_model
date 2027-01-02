@@ -38,21 +38,20 @@ class Elektroantrieb(Antrieb):
     PEDAL_NULL = 0.1            # bei dieser Pedalstellung rollt das Auto
     NEBENVERBRAUCH = 500.0      # Licht und Steuergeräte in W
     LADEN_AB, LADEN_VOLL = 5 * KMH, 15 * KMH     # dazwischen wächst die Wirkung, damit es keinen Ruck gibt
-    RAMPE = 0.5                 # vor der Höchstgeschwindigkeit fällt die Kraft auf diesem Stück ab, in m/s
 
     def __init__(self, fahrzeug, daten, schritt):
         super().__init__(fahrzeug)
         self._daten, self._schritt = daten, schritt
         self._null = self.PEDAL_NULL if daten.rekuperation > 0 else 0.0
         self._moment = daten.drehmoment * daten.uebersetzung             # größtes Moment an den Rädern in Nm
-        self._regler = AbsRegler()
+        self._regler = AbsRegler(fahrzeug.art.abs_verstaerkung)
         self._batterie = Batterie(daten.kapazitaet)
         self._motordrehzahl = self._leistung = 0.0
 
     # --- Antreiben ---
     def _zugkraft(self, umfang):
         kraft = min(self._moment / self._fz.radradius, self._fz.leistung / max(1.0, umfang))
-        return kraft * max(0.0, min(1.0, (self._daten.hoechsttempo - umfang) / self.RAMPE))
+        return self._abgeregelt(kraft, umfang, self._daten.hoechsttempo)
 
     def moment_fuer(self, gas, groesstes):
         return max(0.0, gas - self._null) / (1 - self._null) * groesstes
@@ -93,7 +92,7 @@ class Elektroantrieb(Antrieb):
 
     # --- Messen ---
     def beginnen(self, gas, raeder):
-        self._messen(raeder, [0.0] * 4)
+        self._messen(raeder, [0.0] * len(raeder))
 
     def nachfuehren(self, gas, raeder, bremse):
         self._messen(raeder, bremse)

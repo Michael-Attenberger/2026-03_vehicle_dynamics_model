@@ -1,5 +1,6 @@
 """Gemeinsame Oberklassen aller Manöver."""
 from abc import ABC, abstractmethod
+from dataclasses import replace
 from math import sqrt
 
 import numpy as np
@@ -36,9 +37,31 @@ class Manoever(ABC):
         return Stellgroesse("Tempo", "km/h", kleinstes, groesstes, 5, 0, startwert)
 
     @classmethod
+    def groessen_fuer(cls, fahrzeug):
+        """Schlüssel -> Stellgroesse für dieses Fahrzeug. Schneller als seine Höchstgeschwindigkeit geht es nicht."""
+        hoechstens = fahrzeug.hoechsttempo / KMH
+        return {k: replace(g, groesster=round(min(g.groesster, hoechstens))) if k == "tempo" else g
+                for k, g in cls.stellgroessen.items()}
+
+    @classmethod
+    def startwerte(cls, fahrzeug):
+        """Womit man bei dieser Fahrzeugart anfängt."""
+        return {k: float(g.startwert) for k, g in cls.stellgroessen.items()} | fahrzeug.art.startwerte.get(cls.schluessel, {})
+
+    @classmethod
     def vorschlag(cls, fahrzeug, parameter=None):
         """Sinnvolle Werte für dieses Fahrzeug. Vorhandene Werte bleiben, wo es geht."""
-        return {k: float(g.startwert) for k, g in cls.stellgroessen.items()} | dict(parameter or {})
+        return cls.startwerte(fahrzeug) | dict(parameter or {})
+
+    @classmethod
+    def hindernis(cls, a, b):
+        """Warum sich diese beiden Fahrzeuge bei diesem Manöver nicht vergleichen lassen. Leer = es geht."""
+        return ""
+
+    @property
+    def satzanfang(self):
+        """„Das Auto“ oder „Der Lkw“."""
+        return self._fahrzeug.art.satzanfang
 
     @property
     def radius(self):

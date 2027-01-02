@@ -26,7 +26,8 @@ class DiagrammBruecke(QObject):
 
     @Slot(str, "QVariantList", "QVariantList", result="QVariantMap")
     def fuelle(self, groesse, serien_a, serien_b):
-        """Schreibt die Linien und liefert Einheit, Achsen und Art des Diagramms."""
+        """Schreibt die Linien und liefert Namen, Einheit, Achsen und Art des Diagramms. Gibt es die Messgröße beim
+        gezeigten Fahrzeug nicht, steht in `groesse` der Ersatz."""
         daten = self._diagramm(groesse)
         for serien, kurven in zip((serien_a, serien_b), daten.kurven):
             for i, serie in enumerate(serien):
@@ -35,7 +36,8 @@ class DiagrammBruecke(QObject):
                     serie.replaceNp(np.ascontiguousarray(x, float), np.ascontiguousarray(y, float))
                 else:
                     serie.clear()
-        return {"einheit": daten.einheit, "kreis": daten.kreis, "raeder": daten.je_rad, "mitB": bool(daten.kurven[1]),
+        return {"groesse": daten.name, "titel": daten.titel, "einheit": daten.einheit, "kreis": daten.kreis,
+                "raeder": list(daten.radnamen), "mitB": daten.mit_b,
                 "x0": daten.x.von, "x1": daten.x.bis, "xs": daten.x.schritt, "xstellen": daten.x.stellen,
                 "y0": daten.y.von, "y1": daten.y.bis, "ys": daten.y.schritt, "ystellen": daten.y.stellen}
 

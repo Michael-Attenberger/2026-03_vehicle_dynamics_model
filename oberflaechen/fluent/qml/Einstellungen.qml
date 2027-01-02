@@ -63,7 +63,7 @@ ColumnLayout {
                 }
                 Schalter {
                     visible: steuerung.parameterWerte.lenkrad !== undefined
-                    text: "Winkel für 4 m/s² berechnen"
+                    text: steuerung.textWinkel
                     an: steuerung.lenkradAuto; onGeschaltet: (an) => steuerung.setzeLenkradAuto(an)
                 }
                 Schalter { visible: steuerung.hatAbs; text: "ABS"; an: steuerung.absAn; onGeschaltet: (an) => steuerung.setzeAbs(an) }

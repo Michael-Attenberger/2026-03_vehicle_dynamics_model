@@ -1,6 +1,6 @@
 # Oberflächen: drei Varianten im Vergleich
 
-Version 2.3 vom 01.01.2027, **freigegeben und gebaut am 01.01.2027**. Neu sind die [Instrumente](#instrumente-und-bordcomputer) in allen Bildern. Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
+Version 2.4 vom 02.01.2027, **freigegeben am 01.01.2027 und gebaut**. Neu sind [Transporter und Lkw](#transporter-und-lkw) in allen drei Oberflächen. Gehört zu [SPEC.md](../SPEC.md) (M20 und M21) und [ARCHITEKTUR.md](ARCHITEKTUR.md).
 
 Dieses Dokument zeigt die drei fertigen Oberflächen und hilft bei der Wahl.
 
@@ -69,6 +69,7 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 |---|---|---|---|
 | 3D-Bilder pro Sekunde | **60** | 42 bis 44, halb so fein | **54 bis 55** |
 | dasselbe in voller Auflösung | 60 | 17 ¹ | 54 bis 55 |
+| 3D-Bilder pro Sekunde mit zwei Lkw **(2.4)** ² | **60** | 42, halb so fein | **48** |
 | Arbeitsspeicher ¹ | rund 0,65 GB | rund 0,7 GB | rund 0,75 GB |
 | Neue Pakete | **keine** | 17 | 1 |
 | Zusätzlicher Platz | **keiner** | 151 MB Zusatzprogramm und rund 6 MB | rund 8 MB |
@@ -79,7 +80,9 @@ Gemessen mit den fertigen Programmen auf dem Mac des Auftraggebers mit Apple M1.
 | Hell und dunkel | eingebaut | eingebaut | selbst festgelegt |
 | Windows | noch nicht getestet | noch nicht getestet | noch nicht getestet |
 
-¹ gemessen mit Version 2.2, seitdem nicht wiederholt
+¹ gemessen mit Version 2.2, seitdem nicht wiederholt. Die Messwerte ohne Fußnote stammen aus Version 2.3.
+
+² gemessen mit Version 2.4, mit dem Lkw 8x8 und dem Lkw 8x4.
 
 **Zu den Messwerten:** Instrumente und Bordcomputer waren eingeschaltet. Ohne sie ist die Bildrate gleich. Jeder Wert stammt aus 3 bis 5 s Wiedergabe mit sichtbarem Fenster. „Volle Auflösung“ sind bei Flet und Dear PyGui rund 2200 x 700 Bildpunkte für alle vier Bilder zusammen, bei FluentWinUI3 ein Fenster mit 1920 x 1080. Beim Arbeitsspeicher sind alle beteiligten Prozesse zusammengezählt. Die Werte gelten nur für diesen Mac.
 
@@ -111,6 +114,22 @@ Alle drei Oberflächen zeigen sie gleich, weil sie zur 3D-Szene gehören. Beide 
 - Der Bordcomputer ist hier eingeschaltet. Beim Start ist er aus.
 - Ist ein Bild sehr klein, stehen dort Zahlen statt Zeiger. So bleibt das Auto sichtbar.
 - Genaue Regeln für Skalen, Platz und Tasten stehen in der [SPEC, Abschnitt 5](../SPEC.md#instrumente-und-bordcomputer).
+
+## Transporter und Lkw
+
+Auch die zehn Nutzfahrzeuge sehen in allen drei Oberflächen gleich aus. Hier sechs davon beim Bremsen:
+
+![Sechs 3D-Bilder: Kleintransporter, Leicht-Lkw, Lkw 4x2 und 6x2 mit Koffer, Lkw 6x4 und 8x8 mit Kippmulde, an jedem Rad Kraftpfeile](bilder/nutzfahrzeuge.png)
+
+In der Bedienung ändert sich je nach gewähltem Fahrzeug:
+
+| Stelle im Fenster | Pkw | Transporter | Lkw |
+|---|---|---|---|
+| Fahrzeugdaten | Grenzen für Pkw | eigene Grenzen, zum Beispiel 2200 bis 3500 kg | eigene Grenzen je Fahrzeug |
+| Antriebsart | wählbar | wählbar | fehlt, sie steht im Namen |
+| Manöver | Startwerte für Pkw | eigene Startwerte | eigene Startwerte, höchstens 90 km/h |
+| Liste der Diagramme | ein Eintrag „Radlasten“ | wie Pkw | bei drei und vier Achsen zwei Einträge: Achse 1 und 2, Achse 3 und 4 |
+| Tacho | bis 260 km/h | bis 260 km/h | bis 120 km/h |
 
 ## Gestaltungsregeln G1 bis G8
 

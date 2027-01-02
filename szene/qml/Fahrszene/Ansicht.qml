@@ -82,8 +82,10 @@ Item {
         Schild {
             anchors.horizontalCenter: parent.horizontalCenter
             function sammeln(lage) {
-                const treffer = Stil.radnamen.filter((n, i) => szenenBruecke.A.raeder[i][7] === lage)
-                return treffer.length === 4 ? "alle vier" : treffer.join(", ")
+                const namen = szenenBruecke.buehne.radnamen ?? [], raeder = szenenBruecke.A.raeder
+                const treffer = namen.filter((n, i) => raeder[i] !== undefined && raeder[i][7] === lage)
+                const alle = { 4: "alle vier", 6: "alle sechs", 8: "alle acht" }
+                return treffer.length > 0 && treffer.length === namen.length ? alle[namen.length] : treffer.join(", ")
             }
             readonly property string fest: sammeln(1)
             readonly property string hoch: sammeln(2)
@@ -97,13 +99,13 @@ Item {
     Rectangle {
         visible: ansicht.legende && ansicht.pfeile
         anchors { right: parent.right; top: parent.top; margins: ansicht.rand }
-        width: spalte.implicitWidth + 16; height: spalte.implicitHeight + (ansicht.knapp ? 4 : 12)
+        width: spalte.implicitWidth + (ansicht.knapp ? 10 : 16); height: spalte.implicitHeight + (ansicht.knapp ? 4 : 12)
         radius: 4; color: "#e8ffffff"
         Grid {
             id: spalte
             anchors.centerIn: parent
             columns: ansicht.height < 500 ? 2 : 1     // in niedrigen Bildern nebeneinander
-            columnSpacing: 12; rowSpacing: ansicht.knapp ? 0 : 2
+            columnSpacing: ansicht.knapp ? 6 : 12; rowSpacing: ansicht.knapp ? 0 : 2
             component Zeile: Row {
                 property color farbe
                 property string name
@@ -114,7 +116,12 @@ Item {
             Zeile { visible: szenenBruecke.kraefte; farbe: Stil.radlast; name: "Radlast" }
             Zeile { visible: szenenBruecke.kraefte; farbe: Stil.laengskraft; name: "Längskraft" }
             Zeile { visible: szenenBruecke.kraefte; farbe: Stil.seitenkraft; name: "Seitenkraft" }
-            Text { visible: szenenBruecke.kraefte; text: "1 m Pfeil = 5000 N"; font.pixelSize: Stil.klein; color: Stil.hell.text_leise }
+            Text {
+                readonly property string kraft: szenenBruecke.buehne.kraftJeMeter ?? 5000
+                visible: szenenBruecke.kraefte
+                text: "1 m Pfeil = " + (kraft.length > 4 ? kraft.slice(0, -3) + " " + kraft.slice(-3) : kraft) + " N"
+                font.pixelSize: Stil.klein; color: Stil.hell.text_leise
+            }
             Zeile { visible: szenenBruecke.schwimmwinkel; farbe: Stil.fahrzeugachse; name: "Fahrzeugachse" }
             Zeile { visible: szenenBruecke.schwimmwinkel; farbe: Stil.fahrtrichtung; name: "Fahrtrichtung" }
         }
